@@ -47,6 +47,7 @@ docker compose down      # fjern containeren, data bliver stadig gemt
 ```
 
 Databasen kan nås på `localhost:27017`. Kopier `.env.example` til `.env`, hvis du vil ændre forbindelsesadressen. Brug ikke `docker compose down -v`, medmindre du vil slette al data.
+Hvis port 27017 er optaget, så ret det første tal i `ports` i `docker-compose.yml`, fx til `127.0.0.1:27018:27017`, og brug den samme port i adressen i `.env`.
 
 ## Test
 
