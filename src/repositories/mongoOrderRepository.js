@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import { toBill, toOrder } from './mongoOrderMapper.js';
+import createMongoKitchenNotificationRepository from './mongoKitchenNotificationRepository.js';
 
 const returnUpdated = { returnDocument: 'after' };
 
@@ -57,6 +58,7 @@ async function closeBill(id) {
 
 export default function createMongoOrderRepository() {
     return {
+        ...createMongoKitchenNotificationRepository(),
         create: async (data) => {
             const doc = await Order.create({ ...data, createdAt: new Date(data.createdAt) });
             return toOrder(doc.toObject());
