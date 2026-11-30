@@ -1,10 +1,6 @@
-export async function calculateTotal(dishIds, menuRepository) {
-    const menuItems = await menuRepository.findAll();
-    return dishIds.reduce((sum, dishId) => {
-        const menuItem = menuItems.find((item) => String(item.id) === dishId);
-        return sum + menuItem.price;
-    }, 0);
-}
+import createOrderUpdateService from './orderUpdateService.js';
+import { calculateTotal, findActiveOrder } from './orderRules.js';
+export { calculateTotal, findActiveOrder };
 
 async function createOrder(orderRepository, menuRepository, orderInput) {
     const { tableNumber, dishIds, notes } = orderInput;
@@ -38,70 +34,6 @@ async function getKitchenOrders(orderRepository) {
     return orderRepository.findSent();
 }
 
-export async function findActiveOrder(orderRepository, id) {
-    const order = await orderRepository.findById(id);
-    if (!order) {
-        return { error: 'order-not-found' };
-    }
-    if (order.paid) {
-        return { error: 'order-paid' };
-    }
-    return { order };
-}
-
-async function getValidDishIds(menuRepository, dishIds, currentDishIds) {
-    if (dishIds === undefined) {
-        return currentDishIds;
-    }
-
-    const validDishIds = await menuRepository.filterValidIds(dishIds);
-    if (validDishIds.length !== dishIds.length) {
-        return null;
-    }
-    return validDishIds;
-}
-
-function getUpdatedNotes(notes, dishIds, order) {
-    if (notes !== undefined) {
-        return notes;
-    }
-    if (dishIds !== undefined) {
-        return dishIds.map(() => '');
-    }
-    return order.notes ?? order.dishIds.map(() => '');
-}
-
-async function updateOrder(orderRepository, menuRepository, orderInput) {
-    const { id, dishIds, notes } = orderInput;
-    const result = await findActiveOrder(orderRepository, id);
-    if (result.error) {
-        return result;
-    }
-
-    const currentOrder = result.order;
-    const validDishIds = await getValidDishIds(
-        menuRepository,
-        dishIds,
-        currentOrder.dishIds,
-    );
-    if (validDishIds === null) {
-        return { error: 'dish-not-found' };
-    }
-    if (notes !== undefined && notes.length !== validDishIds.length) {
-        return { error: 'invalid-order' };
-    }
-
-    const total = dishIds === undefined
-        ? currentOrder.total
-        : await calculateTotal(validDishIds, menuRepository);
-    const updatedOrder = await orderRepository.update(id, {
-        dishIds: validDishIds,
-        notes: getUpdatedNotes(notes, dishIds, currentOrder),
-        total,
-    });
-    return { order: updatedOrder };
-}
-
 async function closeOrder(orderRepository, id) {
     const result = await findActiveOrder(orderRepository, id);
     if (result.error) {
@@ -112,7 +44,24 @@ async function closeOrder(orderRepository, id) {
     return { order: closedOrder };
 }
 
+async function cancelOrder(orderRepository, id) {
+    const result = await findActiveOrder(orderRepository, id);
+    if (result.error) {
+        return result;
+    }
+
+    const order = await orderRepository.updateStatus(id, 'cancelled');
+    await orderRepository.addKitchenNotification({
+        type: 'ORDER_CANCELLED',
+        orderId: order.id,
+        table: order.tableNumber,
+        dishIds: order.dishIds,
+    });
+    return { order };
+}
+
 export default function createOrderService(orderRepository, menuRepository) {
+    const updateOrder = createOrderUpdateService(orderRepository, menuRepository);
     return {
         createOrder: (tableNumber, dishIds, notes) =>
             createOrder(orderRepository, menuRepository, {
@@ -122,12 +71,8 @@ export default function createOrderService(orderRepository, menuRepository) {
             }),
         sendOrder: (id) => sendOrder(orderRepository, id),
         getKitchenOrders: () => getKitchenOrders(orderRepository),
-        updateOrder: (id, dishIds, notes) =>
-            updateOrder(orderRepository, menuRepository, {
-                id,
-                dishIds,
-                notes,
-            }),
+        updateOrder,
         closeOrder: (id) => closeOrder(orderRepository, id),
+        cancelOrder: (id) => cancelOrder(orderRepository, id),
     };
 }
