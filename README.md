@@ -18,11 +18,14 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Samlet pris | Totalprisen regnes på serveren ud fra menuen |
 | Betaling | Luk en bestilling som betalt |
 | Del regningen | Del en bestilling op i flere regninger, og betal dem hver for sig |
+| Annullering | Annuller en bestilling, så længe den ikke er betalt eller allerede annulleret |
+| Notifikationer til køkkenet | Køkkenet får besked, når en bestilling annulleres, eller en ret fjernes fra den |
+| Login | Log ind med en firecifret adgangskode som ejer eller tjener. Siderne kræver login |
 | Vejr | Aktuelt vejr og 7 dages prognose fra Open-Meteo, vist på en vejrside |
 | Sikring af API'et | Tydelige fejlsvar, grænse på forespørgslens størrelse og et health check |
-| Database | Bestillinger gemmes i MongoDB, når `MONGODB_URI` er sat |
+| Database | Bestillinger og notifikationer til køkkenet gemmes i MongoDB, når `MONGODB_URI` er sat |
 
-Endnu ikke lavet: kvitteringer, login og menustyring for ejeren, og historik på bestillinger (issue #70). Uden `MONGODB_URI` ligger data i hukommelsen og forsvinder, når serveren genstartes.
+Endnu ikke lavet: kvitteringer og menustyring for ejeren, og historik og tjener på bestillinger (issue #70). Uden `MONGODB_URI` ligger data i hukommelsen og forsvinder, når serveren genstartes. Login og brugere ligger altid i hukommelsen, så man skal logge ind igen efter en genstart.
 
 ## Kom i gang
 
@@ -74,8 +77,11 @@ npm run postman
 | POST | `/api/orders` | Opretter en bestilling |
 | PATCH | `/api/orders/:id` | Ændrer retter eller noter |
 | POST | `/api/orders/:id/close` | Markerer bestillingen som betalt |
+| POST | `/api/orders/:id/cancel` | Annullerer bestillingen og giver køkkenet besked |
 | POST | `/api/orders/:id/split` | Deler regningen op |
 | POST | `/api/bills/:billId/close` | Markerer én regning som betalt |
+| GET | `/api/kitchen/notifications` | Køkkenets notifikationer om annulleringer og fjernede retter |
+| POST | `/api/login` | Logger ind med en firecifret adgangskode |
 | GET | `/api/weather` | Aktuelt vejr og prognose |
 
 Statuskoder, eksempler på request og svar og reglerne bag står i [teknisk beskrivelse](docs/technical-description.md).
