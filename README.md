@@ -20,8 +20,9 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Del regningen | Del en bestilling op i flere regninger, og betal dem hver for sig |
 | Vejr | Aktuelt vejr og 7 dages prognose fra Open-Meteo, vist på en vejrside |
 | Sikring af API'et | Tydelige fejlsvar, grænse på forespørgslens størrelse og et health check |
+| Database | Bestillinger gemmes i MongoDB, når `MONGODB_URI` er sat |
 
-Endnu ikke lavet: kvitteringer, login og menustyring for ejeren, og en rigtig database (MongoDB med Mongoose, issue #49). Data ligger i hukommelsen og forsvinder, når serveren genstartes.
+Endnu ikke lavet: kvitteringer, login og menustyring for ejeren, og historik på bestillinger (issue #70). Uden `MONGODB_URI` ligger data i hukommelsen og forsvinder, når serveren genstartes.
 
 ## Kom i gang
 
@@ -38,7 +39,7 @@ npm start
 
 ## Database (MongoDB i Docker)
 
-Appen bruger endnu ikke databasen, fordi bestillinger ligger i hukommelsen (se issue #49). Opsætningen er klar, så alle har den samme MongoDB lokalt. Du skal have Docker installeret.
+Bestillinger gemmes i MongoDB via Mongoose, når `MONGODB_URI` er sat. Uden den kører appen med data i hukommelsen, så den kan stadig startes uden Docker. Du skal have Docker installeret for at bruge databasen.
 
 ```bash
 docker compose up -d     # start databasen
@@ -46,7 +47,7 @@ docker compose stop      # stop den, data bliver gemt
 docker compose down      # fjern containeren, data bliver stadig gemt
 ```
 
-Databasen kan nås på `localhost:27017`. Kopier `.env.example` til `.env`, hvis du vil ændre forbindelsesadressen. Brug ikke `docker compose down -v`, medmindre du vil slette al data.
+Databasen kan nås på `localhost:27017`. Kopier `.env.example` til `.env` for at få appen til at bruge databasen, og start den med `npm start`. Uden `.env` kører appen med data i hukommelsen. Brug ikke `docker compose down -v`, medmindre du vil slette al data.
 Hvis port 27017 er optaget, så ret det første tal i `ports` i `docker-compose.yml`, fx til `127.0.0.1:27018:27017`, og brug den samme port i adressen i `.env`.
 
 ## Test
@@ -55,6 +56,7 @@ Hvis port 27017 er optaget, så ret det første tal i `ports` i `docker-compose.
 npm test          # Vitest og supertest, kører uden at starte serveren
 npm run lint      # ESLint
 npm run check     # begge dele, skal være grøn før noget merges
+npm run test:mongo  # tester Mongo laget mod en rigtig database, kræver docker compose up -d
 ```
 
 API'et kan også testes med Postman. Samlingen ligger i `docs/postman`. Start serveren med `npm start` i én terminal, og kør samlingen i en anden:
@@ -86,7 +88,7 @@ src/
   routes/        kobler URL'er til controllers
   controllers/   læser forespørgslen og vælger statuskode
   services/      forretningsregler (pris, regning, vejr)
-  repositories/  data (i hukommelsen indtil MongoDB)
+  repositories/  data (MongoDB, eller hukommelsen uden MONGODB_URI)
   middleware/    logger, validering, fejlhåndtering
 test/          tests med Vitest og supertest
 docs/          teknisk beskrivelse, Postman samling og AI log
