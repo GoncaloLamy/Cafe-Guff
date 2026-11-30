@@ -28,7 +28,8 @@
   },
   "homepage": "https://github.com/GoncaloLamy/Cafe-Guff#readme",
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "mongoose": "^9.13.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
