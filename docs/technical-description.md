@@ -8,7 +8,7 @@ Café Guf er et bestillingssystem til en café. Tjenerne opretter bestillinger p
 | --- | --- |
 | Server | Node.js og Express 5, ES modules |
 | Frontend | HTML, CSS og JavaScript med `fetch` |
-| Data | I hukommelsen (nulstilles når serveren genstartes). MongoDB med Mongoose er planlagt i issue #49 |
+| Data | MongoDB med Mongoose, når `MONGODB_URI` er sat. Ellers i hukommelsen (nulstilles når serveren genstartes) |
 | Tests | Vitest og supertest |
 | API test | Postman, kan også køres med newman |
 | Kvalitet | ESLint med faste grænser |
@@ -23,10 +23,13 @@ npm start
 
 Serveren starter på port 3000. En anden port kan sættes med miljøvariablen `PORT`. Frontenden åbnes på `http://localhost:3000`, og vejrsiden på `http://localhost:3000/weather`.
 
+Vil du gemme bestillinger i MongoDB, kopiér `.env.example` til `.env` og skriv adressen til databasen i `MONGODB_URI`. Uden `.env` bruger serveren hukommelsen.
+
 ```text
 npm test          kører testene
 npm run lint      kører ESLint
 npm run check     kører begge, og skal være grøn før noget merges
+npm run test:mongo  kører Mongo testene mod en rigtig database i Docker
 ```
 
 ## Mappestruktur
@@ -34,17 +37,19 @@ npm run check     kører begge, og skal være grøn før noget merges
 ```text
 public/                frontend (index.html, weather.html, css, js)
 src/
-  server.js            starter serveren med repositories
+  server.js            starter serveren, vælger lager ud fra MONGODB_URI
   app.js               createApp(), samler routes og middleware
-  config/              port
+  config/              port og forbindelse til databasen
   routes/              kobler URL'er til controllers
   controllers/         læser req, vælger statuskode, sender res
   services/            forretningsregler (pris, regning, vejr)
-  repositories/        data i hukommelsen
+  repositories/        data i hukommelsen eller i MongoDB
   middleware/          logger, validering, notFound, errorHandler
-  models/              pladsholdere til MongoDB
+  models/              Mongoose skema for bestillinger (Order.js)
 test/
   integration/         endpoint tests med supertest
+  unit/                tests med falske afhængigheder
+  mongo/               tests mod en rigtig MongoDB (npm run test:mongo)
 docs/
   postman/             Postman collection
   technical-description.md
@@ -58,7 +63,7 @@ Hvert lag kender kun laget under sig.
 1. **Routes** kobler en URL og en metode til en controller funktion.
 2. **Controllers** tager imod forespørgslen og vælger statuskode.
 3. **Services** har reglerne: totalpris fra menuen, opdeling af regning og kald til vejr API'et.
-4. **Repositories** gemmer data. I dag ligger de i hukommelsen, og de kan senere skiftes til MongoDB uden at services ændres.
+4. **Repositories** gemmer data. `createOrderRepository` vælger MongoDB, hvis der er en URI, ellers hukommelsen. Begge har de samme funktioner, så services ikke ændres.
 
 Afhængigheder gives ind som parametre i `createApp({ menuRepository, orderRepository, fetch })`. Det gør, at tests kan bruge falske repositories og en falsk `fetch`, uden at serveren skal lytte på en port og uden internet.
 
@@ -147,7 +152,9 @@ Svaret indeholder aktuel temperatur, vindhastighed, vindretning, regn, følt tem
 
 ## Test
 
-Testene ligger i `test/integration` og bruger supertest, så serveren ikke behøver køre. De er skrevet som Arrange, Act, Assert og navngivet efter mønstret `ting_scenarie_forventet`, fx `closeBill_alreadyPaidBill_returns409`. Fejltilfælde (400, 404, 409) testes sammen med det, der går godt.
+Testene ligger i `test/integration` (endpoints med supertest, så serveren ikke behøver køre), `test/unit` (med falske afhængigheder) og `test/mongo`. De er skrevet som Arrange, Act, Assert og navngivet efter mønstret `ting_scenarie_forventet`, fx `closeBill_alreadyPaidBill_returns409`. Fejltilfælde (400, 404, 409) testes sammen med det, der går godt.
+
+Mongo testene kører mod en rigtig database i Docker (`cafeguf_test`) med `npm run test:mongo`. De er ikke med i `npm test` og `npm run check`, så CI ikke behøver en database.
 
 Postman collectionen ligger i `docs/postman`. Den dækker de stories, der er lavet, og kan køres uden Postman, mens serveren kører i en anden terminal:
 
@@ -170,7 +177,7 @@ ESLint kører med disse grænser, og tests er undtaget fra dem:
 
 ## Afgrænsninger i dag
 
-1. Data forsvinder ved genstart, fordi der endnu ikke er en database (#49).
+1. Uden `MONGODB_URI` forsvinder data ved genstart. Historik, annullering og tjener på bestillinger er ikke lavet (#70).
 2. Der er endnu intet login. Filerne er pladsholdere markeret `TODO` (Story 18).
 3. Kvitteringer er endnu ikke lavet. Filerne er pladsholdere markeret `TODO` (Story 15 og 17).
 4. Menuen kan kun læses gennem API'et.

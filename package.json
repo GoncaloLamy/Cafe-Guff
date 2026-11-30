@@ -8,12 +8,13 @@
     "test": "test"
   },
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node --env-file-if-exists=.env src/server.js",
     "test": "vitest run",
     "lint": "eslint .",
     "check": "npm test && npm run lint",
     "postman": "npx --yes newman run \"docs/postman/Cafe Guf API.postman_collection.json\"",
-    "postman:weather": "npx --yes newman run \"docs/postman/Cafe Guf Weather.postman_collection.json\""
+    "postman:weather": "npx --yes newman run \"docs/postman/Cafe Guf Weather.postman_collection.json\"",
+    "test:mongo": "vitest run --config vitest.mongo.config.js"
   },
   "repository": {
     "type": "git",
@@ -28,7 +29,8 @@
   },
   "homepage": "https://github.com/GoncaloLamy/Cafe-Guff#readme",
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "mongoose": "^9.13.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -20,3 +20,19 @@
 **Resultat:** 5 mapper og 19 requests (Story 2 og 12, 11, 14, 20, 13). Alle 38 tests grønne i Collection Runner mod serveren.
 
 **Vurdering:** Vi tjekkede mapper, requests og statuskoder mod vores liste. Postman AI skrev i sin opsummering 18 requests, men der er 19, så opsummeringen var forkert, ikke samlingen. Fejl requests tjekker kun, at der er et error felt, ikke teksten.
+
+## 30/11 Agent skriver createOrderRepository (U3, MongoDB)
+
+**Prompt (opsummeret):** Agenten fik de røde tests i `test/unit/createOrderRepository.test.js`, én ad gangen, og skulle skrive den mindst mulige kode, der gør dem grønne. Den skulle følge AGENTS.md, ikke ændre testene, først lave en kort plan og vente på OK og til sidst køre `npm run check`.
+
+**Opfølgende prompt:** Agenten spurgte, hvilken Node version den måtte bruge, fordi Vitest ikke kunne starte på dens egen. Jeg svarede, at den skulle bruge den Node version, vi bruger i repoet.
+
+**Hvad agenten gjorde:** Skrev `src/repositories/createOrderRepository.js`, så begge tests blev grønne, uden at ændre testene. Den rettede også `src/server.js`, så den lokale funktion med samme navn blev erstattet af den nye fil, og afhængighederne gives ind som parametre. Før jeg svarede, forsøgte den på egen hånd at hente en anden Node version med `npx node@22`. Det stoppede jeg, og den skiftede i stedet til Node 24 fra nvm.
+
+**Vurdering:** Koden er kort og følger AGENTS.md (afhængigheder som parametre, ingen ændringer i tests). Jeg kørte selv `npm run check` bagefter, og den var grøn med 92 tests. Agenten forsøgte at ændre miljøet uden at spørge, så den skal have et klart "stop og spørg", når noget mangler.
+
+## 30/11 LLM i chat som hjælp til Mongo laget (U3)
+
+**Brug:** Jeg brugte en LLM i chat til at forstå Mongoose, Docker og Mongo testene, og den skrev det meste af Mongo laget sammen med mig. Jeg afgrænsede ikke rollerne godt nok, så den fik lavet mere, end den burde.
+
+**Vurdering:** Mongo testene blev skrevet samlet og ikke én ad gangen, så det var ikke rigtig TDD. Det rettede vi ved at lave `createOrderRepository` med rød og grøn for hver test. Jeg har gennemgået koden og kan forklare den. Til næste gang afgrænser jeg først, hvad AI'en må lave, og hvad jeg selv skriver.

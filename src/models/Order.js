@@ -1,1 +1,22 @@
-// TODO: Story 2, 3, 4, 5, 6, 9, 10, 11, 14, 20, 21, 22
+import mongoose from 'mongoose';
+
+const billSchema = new mongoose.Schema({
+    tableNumber: { type: Number, required: true },
+    dishIds: [String],
+    price: { type: Number, required: true },
+    paid: { type: Boolean, default: false },
+});
+
+const orderSchema = new mongoose.Schema({
+    tableNumber: { type: Number, required: true },
+    dishIds: [String],
+    notes: [String],
+    total: { type: Number, required: true },
+    createdAt: { type: Date, required: true },
+    paid: { type: Boolean, default: false },
+    status: { type: String, enum: ['new', 'in_progress', 'ready'] },
+    sentAt: Date,
+    bills: [billSchema],
+});
+
+export default mongoose.model('Order', orderSchema);
