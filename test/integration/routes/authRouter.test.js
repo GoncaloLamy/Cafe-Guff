@@ -113,6 +113,7 @@ describe('Auth Router', () => {
     })
 
     it('Every waiter and admin should have a unique code', async () => {
+        
         const agent = request.agent(app);
         const response3 = await agent.post('/api/login').send(credentials);
         expect(response3.status).toBe(200);
