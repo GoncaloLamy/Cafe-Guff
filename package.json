@@ -13,7 +13,8 @@
     "lint": "eslint .",
     "check": "npm test && npm run lint",
     "postman": "npx --yes newman run \"docs/postman/Cafe Guf API.postman_collection.json\"",
-    "postman:weather": "npx --yes newman run \"docs/postman/Cafe Guf Weather.postman_collection.json\""
+    "postman:weather": "npx --yes newman run \"docs/postman/Cafe Guf Weather.postman_collection.json\"",
+    "test:mongo": "vitest run --config vitest.mongo.config.js"
   },
   "repository": {
     "type": "git",
