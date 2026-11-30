@@ -36,6 +36,18 @@ npm start
 
 Åbn derefter `http://localhost:3000`. Vejrsiden ligger på `http://localhost:3000/weather`. En anden port kan sættes med miljøvariablen `PORT`.
 
+## Database (MongoDB i Docker)
+
+Appen bruger endnu ikke databasen, fordi bestillinger ligger i hukommelsen (se issue #49). Opsætningen er klar, så alle har den samme MongoDB lokalt. Du skal have Docker installeret.
+
+```bash
+docker compose up -d     # start databasen
+docker compose stop      # stop den, data bliver gemt
+docker compose down      # fjern containeren, data bliver stadig gemt
+```
+
+Databasen kan nås på `localhost:27017`. Kopier `.env.example` til `.env`, hvis du vil ændre forbindelsesadressen. Brug ikke `docker compose down -v`, medmindre du vil slette al data.
+
 ## Test
 
 ```bash
