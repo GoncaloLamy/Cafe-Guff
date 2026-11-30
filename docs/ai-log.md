@@ -36,3 +36,11 @@
 **Brug:** Jeg brugte en LLM i chat til at forstå Mongoose, Docker og Mongo testene, og den skrev det meste af Mongo laget sammen med mig. Jeg afgrænsede ikke rollerne godt nok, så den fik lavet mere, end den burde.
 
 **Vurdering:** Mongo testene blev skrevet samlet og ikke én ad gangen, så det var ikke rigtig TDD. Det rettede vi ved at lave `createOrderRepository` med rød og grøn for hver test. Jeg har gennemgået koden og kan forklare den. Til næste gang afgrænser jeg først, hvad AI'en må lave, og hvad jeg selv skriver.
+
+## 30/11 Agent retter Mongo til Story 22 (Mattias' branch)
+
+**Prompt (kort):** Mongo manglede `addKitchenNotification` og `findKitchenNotifications`, så annullering gav 500 med MONGODB_URI sat. Jeg skrev først fem røde Mongo-tests. Agenten skulle derefter skrive minimal kode, der gør dem grønne, uden at ændre tests eller package.json. Plan først, så ok.
+
+**Svar:** Agenten lavede en Mongoose-model og et notifikations-repository, føjede dem til Mongo-ordrerepositoriet og tilføjede `cancelled` i status-enum. Agentens Node var 18, som er for gammel til Vitest 5, så den stoppede og spurgte i stedet for at skifte Node. Jeg valgte, at den skrev koden uden at køre Vitest, og at jeg kørte testene selv.
+
+**Vurdering:** Fire tests var røde og blev grønne, og den femte var grøn med det samme, fordi Mongoose ikke validerer enum ved opdateringer. Enum-ændringen er stadig rigtig, men testen beviser den ikke. Annulleringstesten mod Mongo (tredje commit) blev skrevet efter koden og er derfor en sikring mod fejlen og ikke rød-først. 18 Mongo-tests og 102 i check er grønne.
