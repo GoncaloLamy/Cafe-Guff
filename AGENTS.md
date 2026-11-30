@@ -6,7 +6,7 @@ Node.js and Express 5 REST API with a plain HTML frontend. Orders are stored in 
 
 1. Run `npm run check`. It must be green (tests and lint).
 2. Tell us which files you changed, and anything we did not ask for.
-3. If lint fails, fix the code. Never use `eslint-disable`. If a lint rule does not fit, stop and ask. Changes to `eslint.config.js` need their own issue.
+3. If lint fails, fix the code. Limits: 40 lines per function, 120 lines per file (tests are exempt), 4 parameters, complexity 6. Never use `eslint-disable`. If a lint rule does not fit, stop and ask. Changes to `eslint.config.js` need their own issue.
 
 ## Working method
 
