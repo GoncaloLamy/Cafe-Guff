@@ -35,9 +35,69 @@ describe('formatWaitingTime', () => {
         expect(result).toBe('1 Min');
     });
 
-    it.todo('formatWaitingTime_90Seconds_returns1Min30Sek');
-    it.todo('formatWaitingTime_3600Seconds_returns1Time');
-    it.todo('formatWaitingTime_3720Seconds_returns1Time2Min');
-    it.todo('formatWaitingTime_25Hours_staysInHoursAndNeverShowsDays');
-    it.todo('formatWaitingTime_negativeSeconds_returns0Sek');
+    it('formatWaitingTime_90Seconds_returns1Min30Sek', () => {
+        // Arrange
+        const seconds = 90;
+
+        // Act
+        const result = formatWaitingTime(seconds);
+
+        // Assert
+        expect(result).toBe('1 Min, 30 Sek');
+    });
+    it('formatWaitingTime_3600Seconds_returns1Time', () => {
+        // Arrange
+        const seconds = 3600;
+
+        // Act
+        const result = formatWaitingTime(seconds);
+
+        // Assert
+        expect(result).toBe('1 Time');
+    });
+
+    it('formatWaitingTime_3720Seconds_returns1Time2Min', () => {
+        // Arrange
+        const seconds = 3720;
+
+        // Act
+        const result = formatWaitingTime(seconds);
+
+        // Assert
+        expect(result).toBe('1 Time, 2 Min');
+    });
+
+    it('formatWaitingTime_25Hours_staysInHoursAndNeverShowsDay', () => {
+        // Arrange
+        const seconds = 25 * 60 * 60;
+
+        // Act
+        const result = formatWaitingTime(seconds);
+
+        // Assert
+        expect(result).toBe('25 Timer');
+
+    });
+
+    it('formatWaitingTime_negativeSeconds_returns0Sek', () => {
+        // Arrange
+        const seconds = -10;
+
+        // Act
+        const result = formatWaitingTime(seconds);
+
+        // Assert
+        expect(result).toBe('0 Sek');
+    });
+
+    it('formatWaitingTime_150Seconds_returns2Min30Sek', () => {
+        // Arrange
+        const seconds = 150;
+
+        // Act
+        const result = formatWaitingTime(seconds);
+
+        // Assert
+        expect(result).toBe('2 Min, 30 Sek');
+    });
 });
