@@ -45,6 +45,7 @@ describe('formatWaitingTime', () => {
         // Assert
         expect(result).toBe('1 Min, 30 Sek');
     });
+
     it('formatWaitingTime_3600Seconds_returns1Time', () => {
         // Arrange
         const seconds = 3600;
@@ -67,7 +68,7 @@ describe('formatWaitingTime', () => {
         expect(result).toBe('1 Time, 2 Min');
     });
 
-    it('formatWaitingTime_25Hours_staysInHoursAndNeverShowsDay', () => {
+    it('formatWaitingTime_25Hours_staysInHoursAndNeverShowsDays', () => {
         // Arrange
         const seconds = 25 * 60 * 60;
 
@@ -76,7 +77,6 @@ describe('formatWaitingTime', () => {
 
         // Assert
         expect(result).toBe('25 Timer');
-
     });
 
     it('formatWaitingTime_negativeSeconds_returns0Sek', () => {
