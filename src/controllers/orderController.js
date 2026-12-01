@@ -15,9 +15,19 @@ async function sendOrder(orderService, req, res) {
     return res.status(200).json(formatOrder(result.order));
 }
 
+function getKitchenIndicator(sentAt) {
+    const waitingTime = Date.now() - new Date(sentAt).getTime();
+    if (waitingTime >= 30 * 60 * 1000) return 'red';
+    if (waitingTime >= 15 * 60 * 1000) return 'yellow';
+    return 'green';
+}
+
 async function getKitchenOrders(orderService, res) {
     const orders = await orderService.getKitchenOrders();
-    return res.status(200).json(orders.map((order) => formatOrder(order)));
+    return res.status(200).json(orders.map((order) => ({
+        ...formatOrder(order),
+        indicator: getKitchenIndicator(order.sentAt),
+    })));
 }
 
 async function getKitchenNotifications(kitchenService, res) {
@@ -75,6 +85,7 @@ export default function createOrderController(orderService, billService, kitchen
         kitchenNotifications: (req, res) => getKitchenNotifications(kitchenService, res),
         start: (req, res) => updateKitchenOrder(kitchenService.startOrder, req, res),
         ready: (req, res) => updateKitchenOrder(kitchenService.markReady, req, res),
+        pickup: (req, res) => updateKitchenOrder(kitchenService.pickupOrder, req, res),
         update: (req, res) => updateOrder(orderService, req, res),
         close: (req, res) => closeOrder(orderService, req, res),
         cancel: (req, res) => cancelOrder(orderService, req, res),

@@ -21,6 +21,7 @@ export function toOrder(doc) {
         createdAt: doc.createdAt.toISOString(),
         paid: doc.paid,
         status: doc.status,
+        sentAt: doc.sentAt?.toISOString() ?? null,
         bills: doc.bills.map(toBill),
     };
 }

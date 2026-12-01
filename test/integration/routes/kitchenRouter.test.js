@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { createApp } from '../../../src/app.js';
 
 const orderBody = { table: 3, dishIds: [1, 2], notes: ['no onions', ''] };
@@ -218,3 +218,108 @@ describe("Story 10, Status on order", () => {
 
 })
 
+describe('Story 4, Ventetid på bestilling hos køkkenet', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('getKitchenOrders_waited14Minutes59Seconds_indicatorIsGreen', async () => {
+        // Arrange
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-01-15T12:30:00.000Z'));
+        const app = createApp();
+        await createSentOrder(app);
+        vi.setSystemTime(new Date('2026-01-15T12:44:59.000Z'));
+
+        // Act
+        const res = await request(app).get('/api/kitchen/orders');
+
+        // Assert
+        expect(res.body[0].indicator).toBe('green');
+    });
+
+    it('getKitchenOrders_waited15Minutes_indicatorIsYellow', async () => {
+        // Arrange
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-01-15T12:30:00.000Z'));
+        const app = createApp();
+        await createSentOrder(app);
+        vi.setSystemTime(new Date('2026-01-15T12:45:00.000Z'));
+
+        // Act
+        const res = await request(app).get('/api/kitchen/orders');
+
+        // Assert
+        expect(res.body[0].indicator).toBe('yellow');
+    });
+
+    it('getKitchenOrders_waited29Minutes59Seconds_indicatorIsYellow', async () => {
+        // Arrange
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-01-15T12:30:00.000Z'));
+        const app = createApp();
+        await createSentOrder(app);
+        vi.setSystemTime(new Date('2026-01-15T12:59:59.000Z'));
+
+        // Act
+        const res = await request(app).get('/api/kitchen/orders');
+
+        // Assert
+        expect(res.body[0].indicator).toBe('yellow');
+    });
+
+    it('getKitchenOrders_waited30Minutes_indicatorIsRed', async () => {
+        // Arrange
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-01-15T12:30:00.000Z'));
+        const app = createApp();
+        await createSentOrder(app);
+        vi.setSystemTime(new Date('2026-01-15T13:00:00.000Z'));
+
+        // Act
+        const res = await request(app).get('/api/kitchen/orders');
+
+        // Assert
+        expect(res.body[0].indicator).toBe('red');
+    });
+
+    it('getKitchenOrders_readyOrderWaited30Minutes_indicatorIsRed', async () => {
+        // Arrange
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-01-15T12:30:00.000Z'));
+        const app = createApp();
+        await createReadyOrder(app);
+        vi.setSystemTime(new Date('2026-01-15T13:00:00.000Z'));
+
+        // Act
+        const res = await request(app).get('/api/kitchen/orders');
+
+        // Assert
+        expect(res.body[0].indicator).toBe('red');
+    });
+    it('pickupOrder_readyOrder_returns200AndOrderIsNoLongerListed', async () => {
+        // Arrange
+        const app = createApp();
+        const orderId = await createReadyOrder(app);
+
+        // Act
+        const res = await request(app).post(`/api/kitchen/orders/${orderId}/pickup`);
+        const listRes = await request(app).get('/api/kitchen/orders');
+
+        // Assert
+        expect(res.status).toBe(200);
+        expect(listRes.body.map((order) => order.id)).not.toContain(orderId);
+    });
+
+    it('pickupOrder_orderNotReady_returns409', async () => {
+        // Arrange
+        const app = createApp();
+        const orderId = await createSentOrder(app);
+
+        // Act
+        const res = await request(app).post(`/api/kitchen/orders/${orderId}/pickup`);
+
+        // Assert
+        expect(res.status).toBe(409);
+    });
+})
