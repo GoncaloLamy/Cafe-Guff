@@ -190,4 +190,22 @@ describe('Story 22, kitchen notified when dish is removed or order is cancelled'
         expect(response.status).toBe(409);
         expect(response.body.error).toBe('Order already paid');
     });
+
+    it('sendOrder_cancelledOrder_returns409AndKitchenDoesNotSeeIt', async () => {
+        // Arrange
+        const app = createApp();
+        const created = await request(app)
+            .post('/api/orders')
+            .send({ table: 3, dishIds: [1, 2], notes: ['no onions', ''] });
+        await request(app).post(`/api/orders/${created.body.id}/cancel`);
+
+        // Act
+        const response = await request(app).post(`/api/orders/${created.body.id}/send`);
+        const kitchenOrders = await request(app).get('/api/kitchen/orders');
+
+        // Assert
+        expect(response.status).toBe(409);
+        expect(response.body.error).toBe('Order already cancelled');
+        expect(kitchenOrders.body).toHaveLength(0);
+    });
 });
