@@ -42,7 +42,7 @@ export default [
         languageOptions: { sourceType: 'script', globals: browserGlobals },
     },
     {
-        files: ['public/js/waitingTime.js'],
+        files: ['public/js/modules/**/*.js'],
         languageOptions: { sourceType: 'module' },
     },
     {
