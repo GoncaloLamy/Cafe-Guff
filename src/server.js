@@ -33,7 +33,6 @@ async function startServer() {
     app.listen(port);
 }
 
-// Spørg copilot hvorfor det ikke rammes?
 async function ensureOwnerExists(userRepository) {
     if (await userRepository.countAdmins() > 0) {
         return;
