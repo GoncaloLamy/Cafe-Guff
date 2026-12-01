@@ -133,7 +133,7 @@ Svar (201):
 
 1. Totalprisen beregnes på serveren ud fra menuen. Klienten kan ikke sende den selv.
 2. `createdAt` sættes af serveren, og en `createdAt` fra klienten ignoreres.
-3. En betalt eller annulleret bestilling kan ikke ændres, lukkes eller annulleres igen (409).
+3. En betalt eller annulleret bestilling kan ikke ændres, lukkes, annulleres eller sendes til køkkenet (409).
 4. En bestilling kan kun deles op én gang (409). Ved opdeling skal alle retter fra bestillingen fordeles, og hver ret kun på én regning, ellers får man 400.
 5. En regning kan kun betales én gang (409).
 6. Når en bestilling annulleres, oprettes der en notifikation af typen `ORDER_CANCELLED`. Fjernes en ret fra en bestilling med `PATCH`, oprettes der en `DISH_REMOVED` for hver fjernet ret.

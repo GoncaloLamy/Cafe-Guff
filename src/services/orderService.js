@@ -20,6 +20,11 @@ async function createOrder(orderRepository, menuRepository, orderInput) {
 }
 
 async function sendOrder(orderRepository, id) {
+    const active = await findActiveOrder(orderRepository, id);
+    if (active.error) {
+        return active;
+    }
+
     const order = await orderRepository.send(id);
     if (!order) {
         return { error: 'order-not-found' };
