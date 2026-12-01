@@ -1,5 +1,6 @@
 import createBillController from './billController.js';
 import { formatOrder, sendOrderError } from './orderControllerHelpers.js';
+import { getKitchenIndicator } from '../services/orderRules.js';
 
 async function createOrder(orderService, req, res) {
     const { table, dishIds, notes } = req.body;
@@ -17,7 +18,10 @@ async function sendOrder(orderService, req, res) {
 
 async function getKitchenOrders(orderService, res) {
     const orders = await orderService.getKitchenOrders();
-    return res.status(200).json(orders.map((order) => formatOrder(order)));
+    return res.status(200).json(orders.map((order) => ({
+        ...formatOrder(order),
+        indicator: getKitchenIndicator(order),
+    })));
 }
 
 async function getKitchenNotifications(kitchenService, res) {
@@ -75,6 +79,7 @@ export default function createOrderController(orderService, billService, kitchen
         kitchenNotifications: (req, res) => getKitchenNotifications(kitchenService, res),
         start: (req, res) => updateKitchenOrder(kitchenService.startOrder, req, res),
         ready: (req, res) => updateKitchenOrder(kitchenService.markReady, req, res),
+        pickup: (req, res) => updateKitchenOrder(kitchenService.pickupOrder, req, res),
         update: (req, res) => updateOrder(orderService, req, res),
         close: (req, res) => closeOrder(orderService, req, res),
         cancel: (req, res) => cancelOrder(orderService, req, res),
