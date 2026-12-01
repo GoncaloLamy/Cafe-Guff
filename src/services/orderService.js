@@ -54,6 +54,9 @@ async function cancelOrder(orderRepository, id) {
     if (result.error) {
         return result;
     }
+    if (result.order.status === 'picked_up') {
+        return { error: 'order-picked-up' };
+    }
 
     const order = await orderRepository.updateStatus(id, 'cancelled');
     await orderRepository.addKitchenNotification({

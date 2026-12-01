@@ -322,4 +322,75 @@ describe('Story 4, Ventetid på bestilling hos køkkenet', () => {
         // Assert
         expect(res.status).toBe(409);
     });
+    it('pickupOrder_unknownOrder_returns404', async () => {
+        // Arrange
+        const app = createApp();
+
+        // Act
+        const res = await request(app).post('/api/kitchen/orders/999/pickup');
+
+        // Assert
+        expect(res.status).toBe(404);
+    });
+    it('cancelOrder_pickedUpOrder_returns409AndKitchenDoesNotListIt', async () => {
+        // Arrange
+        const app = createApp();
+        const orderId = await createReadyOrder(app);
+        await request(app).post(`/api/kitchen/orders/${orderId}/pickup`);
+
+        // Act
+        const res = await request(app).post(`/api/orders/${orderId}/cancel`);
+        const listRes = await request(app).get('/api/kitchen/orders');
+
+        // Assert
+        expect(res.status).toBe(409);
+        expect(res.body.error).toBe('Order already picked up');
+        expect(listRes.body.map((order) => order.id)).not.toContain(orderId);
+    });
+
+    it('getKitchenOrders_cancelledOrder_indicatorIsNull', async () => {
+        // Arrange
+        const app = createApp();
+        const orderId = await createSentOrder(app);
+        await request(app).post(`/api/orders/${orderId}/cancel`);
+
+        // Act
+        const res = await request(app).get('/api/kitchen/orders');
+
+        // Assert
+        expect(res.body[0].indicator).toBeNull();
+    });
+
+    it('getKitchenOrders_cancelledOrderAfter15Minutes_returnsNullIndicator', async () => {
+        // Arrange
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-01-15T12:30:00.000Z'));
+        const app = createApp();
+        const orderId = await createSentOrder(app);
+        await request(app).post(`/api/orders/${orderId}/cancel`);
+        vi.setSystemTime(new Date('2026-01-15T12:45:00.000Z'));
+
+        // Act
+        const res = await request(app).get('/api/kitchen/orders');
+
+        // Assert
+        expect(res.body[0].indicator).toBeNull();
+    });
+
+    it('getKitchenOrders_cancelledOrderAfter30Minutes_returnsNullIndicator', async () => {
+        // Arrange
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-01-15T12:30:00.000Z'));
+        const app = createApp();
+        const orderId = await createSentOrder(app);
+        await request(app).post(`/api/orders/${orderId}/cancel`);
+        vi.setSystemTime(new Date('2026-01-15T13:00:00.000Z'));
+
+        // Act
+        const res = await request(app).get('/api/kitchen/orders');
+
+        // Assert
+        expect(res.body[0].indicator).toBeNull();
+    });
+
 })

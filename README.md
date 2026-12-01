@@ -18,6 +18,7 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Samlet pris | Totalprisen regnes på serveren ud fra menuen |
 | Betaling | Luk en bestilling som betalt |
 | Del regningen | Del en bestilling op i flere regninger, og betal dem hver for sig |
+| Køkken | Køkkenordrer har en `indicator`: grøn indtil 15 minutter, gul fra 15 minutter og rød fra 30 minutter. Klare ordrer kan markeres `picked_up` med pickup |
 | Annullering | Annuller en bestilling, så længe den ikke er betalt eller allerede annulleret |
 | Notifikationer til køkkenet | Køkkenet får besked, når en bestilling annulleres, eller en ret fjernes fra den |
 | Login | Log ind med en firecifret adgangskode som ejer eller tjener. Siderne kræver login |
@@ -80,6 +81,10 @@ npm run postman
 | POST | `/api/orders/:id/cancel` | Annullerer bestillingen og giver køkkenet besked |
 | POST | `/api/orders/:id/split` | Deler regningen op |
 | POST | `/api/bills/:billId/close` | Markerer én regning som betalt |
+| GET | `/api/kitchen/orders` | Køkkenets sendte bestillinger med en tidsbaseret `indicator` |
+| POST | `/api/kitchen/orders/:id/start` | Starter tilberedning af en bestilling |
+| POST | `/api/kitchen/orders/:id/ready` | Marker bestillingen klar |
+| POST | `/api/kitchen/orders/:id/pickup` | Markerer en klar bestilling som `picked_up` og fjerner den fra køkkenlisten |
 | GET | `/api/kitchen/notifications` | Køkkenets notifikationer om annulleringer og fjernede retter |
 | POST | `/api/login` | Logger ind med en firecifret adgangskode |
 | GET | `/api/weather` | Aktuelt vejr og prognose |

@@ -1,5 +1,6 @@
 import createBillController from './billController.js';
 import { formatOrder, sendOrderError } from './orderControllerHelpers.js';
+import { getKitchenIndicator } from '../services/orderRules.js';
 
 async function createOrder(orderService, req, res) {
     const { table, dishIds, notes } = req.body;
@@ -15,18 +16,11 @@ async function sendOrder(orderService, req, res) {
     return res.status(200).json(formatOrder(result.order));
 }
 
-function getKitchenIndicator(sentAt) {
-    const waitingTime = Date.now() - new Date(sentAt).getTime();
-    if (waitingTime >= 30 * 60 * 1000) return 'red';
-    if (waitingTime >= 15 * 60 * 1000) return 'yellow';
-    return 'green';
-}
-
 async function getKitchenOrders(orderService, res) {
     const orders = await orderService.getKitchenOrders();
     return res.status(200).json(orders.map((order) => ({
         ...formatOrder(order),
-        indicator: getKitchenIndicator(order.sentAt),
+        indicator: getKitchenIndicator(order),
     })));
 }
 

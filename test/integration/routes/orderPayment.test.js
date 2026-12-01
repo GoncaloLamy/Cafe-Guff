@@ -19,6 +19,26 @@ describe('Story 13, order payment', () => {
         expect(response.body.paid).toBe(true);
     });
 
+    it('closeOrder_pickedUpOrder_marksOrderAsPaid', async () => {
+        // Arrange
+        const app = createApp();
+        const created = await request(app)
+            .post('/api/orders')
+            .send({ table: 5, dishIds: [1] });
+        await request(app).post(`/api/orders/${created.body.id}/send`);
+        await request(app).post(`/api/kitchen/orders/${created.body.id}/start`);
+        await request(app).post(`/api/kitchen/orders/${created.body.id}/ready`);
+        await request(app).post(`/api/kitchen/orders/${created.body.id}/pickup`);
+
+        // Act
+        const response = await request(app)
+            .post(`/api/orders/${created.body.id}/close`);
+
+        // Assert
+        expect(response.status).toBe(200);
+        expect(response.body.paid).toBe(true);
+    });
+
     it('closeOrder_unknownOrder_returns404', async () => {
         // Arrange
         const app = createApp();
