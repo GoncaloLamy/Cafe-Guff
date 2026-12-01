@@ -11,15 +11,15 @@ function getToken(req) {
 
 export function createRequireAuth(authService) {
     return (req, res, next) => {
-        const role = authService.getSession(getToken(req));
-        if (!role) {
+        const session = authService.getSession(getToken(req));
+        if (!session) {
             if (['/', '/index.html', '/weather', '/weather.html'].includes(req.path)) {
                 return res.redirect(302, '/login');
             }
             return res.status(401).json({ message: 'Not logged in' });
         }
 
-        req.auth = { role };
+        req.auth = { id: session.id, role: session.role };
         next();
     };
 }

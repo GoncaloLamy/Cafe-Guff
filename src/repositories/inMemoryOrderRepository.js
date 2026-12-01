@@ -41,6 +41,22 @@ function updateOrderStatus(orders, id, status) {
     return order;
 }
 
+function matchesOrderDate(order, date) {
+    return !date || order.createdAt?.slice(0, 10) === date;
+}
+
+function matchesOrderWaiter(order, waiter) {
+    return !waiter || String(order.waiterId ?? order.waiter ?? '') === waiter;
+}
+
+function matchesOrderFilters(order, date, waiter) {
+    return matchesOrderDate(order, date) && matchesOrderWaiter(order, waiter);
+}
+
+function findOrders(orders, { date, waiter } = {}) {
+    return orders.filter((order) => matchesOrderFilters(order, date, waiter));
+}
+
 function createKitchenOrderMethods(orders) {
     const sentOrderIds = [];
     return {
@@ -62,6 +78,7 @@ export default function createInMemoryOrderRepository() {
             orders.push(order);
             return order;
         },
+        findAll: async (filters) => findOrders(orders, filters),
         findById: async (id) => orders.find((order) => order.id === String(id)) ?? null,
         ...createInMemoryKitchenNotificationRepository(notifications),
         ...createKitchenOrderMethods(orders),

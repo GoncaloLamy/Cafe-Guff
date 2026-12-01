@@ -25,6 +25,14 @@ async function getKitchenNotifications(kitchenService, res) {
     return res.status(200).json(notifications);
 }
 
+async function getOrderHistory(orderService, req, res) {
+    const orders = await orderService.getOrderHistory({
+        date: req.query.date,
+        waiter: req.query.waiter,
+    });
+    return res.status(200).json(orders.map((order) => formatOrder(order)));
+}
+
 const kitchenStatusErrors = {
     'order-not-found': { status: 404, message: 'Order not found' },
     'order-status-conflict': { status: 409, message: 'Order status conflict' },
@@ -73,6 +81,7 @@ export default function createOrderController(orderService, billService, kitchen
         send: (req, res) => sendOrder(orderService, req, res),
         kitchenOrders: (req, res) => getKitchenOrders(orderService, res),
         kitchenNotifications: (req, res) => getKitchenNotifications(kitchenService, res),
+        history: (req, res) => getOrderHistory(orderService, req, res),
         start: (req, res) => updateKitchenOrder(kitchenService.startOrder, req, res),
         ready: (req, res) => updateKitchenOrder(kitchenService.markReady, req, res),
         update: (req, res) => updateOrder(orderService, req, res),

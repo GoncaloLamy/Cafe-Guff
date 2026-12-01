@@ -39,6 +39,10 @@ async function getKitchenOrders(orderRepository) {
     return orderRepository.findSent();
 }
 
+async function getOrderHistory(orderRepository, filters) {
+    return orderRepository.findAll(filters);
+}
+
 async function closeOrder(orderRepository, id) {
     const result = await findActiveOrder(orderRepository, id);
     if (result.error) {
@@ -76,7 +80,8 @@ export default function createOrderService(orderRepository, menuRepository) {
             }),
         sendOrder: (id) => sendOrder(orderRepository, id),
         getKitchenOrders: () => getKitchenOrders(orderRepository),
-        updateOrder,
+        getOrderHistory: (filters) => getOrderHistory(orderRepository, filters),
+        updateOrder: (id, dishIds, notes) => updateOrder(id, dishIds, notes),
         closeOrder: (id) => closeOrder(orderRepository, id),
         cancelOrder: (id) => cancelOrder(orderRepository, id),
     };

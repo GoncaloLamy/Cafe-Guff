@@ -37,9 +37,10 @@ describe('Auth Router', () => {
     })
 
     it('should return a 200 status code for logout', async () => {
-        await request(app).post('/api/login').send(credentials);
+        const agent = request.agent(app);
+        await agent.post('/api/login').send(credentials);
 
-        const response = await request(app).post('/api/logout');
+        const response = await agent.post('/api/logout');
 
         expect(response.status).toBe(200)
         expect(response.body.message).toBe('Logout successful');
@@ -122,18 +123,18 @@ describe('Auth Router', () => {
         const response = await agent.post('/api/register').send({
             ...credentials,
             role: 'waiter',
-            accessCode: '9876'
+            accessCode: '5678'
 
         });
 
-        expect(response.status).toBe(200);
+        expect(response.status).toBe(201);
         expect(response.body.role).toBe('waiter');
         expect(response.body.message).toBe('Registration successful');
 
         const response2 = await agent.post('/api/register').send({
             ...credentials,
             role: 'waiter',
-            accessCode: '9876'
+            accessCode: '5678'
 
         });
 

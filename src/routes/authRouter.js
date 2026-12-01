@@ -6,5 +6,7 @@ export default function createAuthRouter(controller, requireAuth, requireAdmin) 
     router.get('/session', controller.getSession);
     router.post('/logout', controller.logout);
     router.post('/register', requireAuth, requireAdmin, controller.register);
+    router.get('/users', requireAuth, requireAdmin, controller.getWaiters);
+    router.delete('/users/:id', requireAuth, requireAdmin, controller.deleteUser);
     return router;
 }
