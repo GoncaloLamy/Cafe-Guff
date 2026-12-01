@@ -82,8 +82,11 @@ Rækkefølgen af middleware i `createApp` er: `logger`, `express.json()`, statis
 | POST | `/api/orders/:id/cancel` | Annullerer bestillingen (status `cancelled`) og giver køkkenet besked | 200, 404, 409 |
 | POST | `/api/orders/:id/split` | Deler regningen op i flere regninger | 201, 400, 404, 409 |
 | POST | `/api/bills/:billId/close` | Markerer én regning som betalt | 200, 404, 409 |
-| GET | `/api/kitchen/orders` | Køkkenets liste over sendte bestillinger, i den rækkefølge de blev sendt | 200 |
+| GET | `/api/kitchen/orders` | Køkkenets liste over sendte bestillinger, i den rækkefølge de blev sendt, med tidsbaseret `indicator` | 200 |
 | GET | `/api/kitchen/notifications` | Køkkenets notifikationer om annullerede bestillinger og fjernede retter | 200 |
+| POST | `/api/kitchen/orders/:id/start` | Starter tilberedning af en bestilling | 200, 404, 409 |
+| POST | `/api/kitchen/orders/:id/ready` | Marker en bestilling klar | 200, 404, 409 |
+| POST | `/api/kitchen/orders/:id/pickup` | Markerer en klar bestilling som `picked_up` og fjerner den fra køkkenlisten | 200, 404, 409 |
 | POST | `/api/login` | Logger ind med en firecifret adgangskode | 200, 400, 401 |
 | GET | `/api/session` | Viser rollen for den, der er logget ind | 200, 401 |
 | POST | `/api/logout` | Logger ud | 200, 401 |
@@ -137,6 +140,7 @@ Svar (201):
 4. En bestilling kan kun deles op én gang (409). Ved opdeling skal alle retter fra bestillingen fordeles, og hver ret kun på én regning, ellers får man 400.
 5. En regning kan kun betales én gang (409).
 6. Når en bestilling annulleres, oprettes der en notifikation af typen `ORDER_CANCELLED`. Fjernes en ret fra en bestilling med `PATCH`, oprettes der en `DISH_REMOVED` for hver fjernet ret.
+7. Køkkenets `indicator` er grøn indtil 15 minutters ventetid, gul fra 15 minutter og rød fra 30 minutter. Annullerede bestillinger har ingen indikator (`null`). En afhentet bestilling har status `picked_up`, kan stadig betales, men kan ikke annulleres.
 
 ### Fejl
 

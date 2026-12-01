@@ -10,6 +10,7 @@ function createOrder(id, { tableNumber, dishIds, notes, total, createdAt }) {
         total,
         createdAt,
         paid: false,
+        sentAt: null,
     };
 }
 
@@ -24,14 +25,15 @@ function sendOrder(orders, sentOrderIds, id) {
     }
 
     sentOrderIds.push(order.id);
-    order.status = 'new'
+    order.status = 'new';
+    order.sentAt = new Date().toISOString();
     return order;
 }
 
 function findSent(orders, sentOrderIds) {
     return sentOrderIds
         .map((id) => orders.find((order) => order.id === id))
-        .filter((order) => order !== undefined);
+        .filter((order) => order !== undefined && order.status !== 'picked_up');
 }
 
 function updateOrderStatus(orders, id, status) {

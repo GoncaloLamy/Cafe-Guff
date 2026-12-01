@@ -17,6 +17,7 @@ export default function createOrderRouter(controller, requireAuth, requireAdmin)
     router.get('/kitchen/notifications', controller.kitchenNotifications);
     router.post('/kitchen/orders/:id/start', controller.start);
     router.post('/kitchen/orders/:id/ready', controller.ready);
+    router.post('/kitchen/orders/:id/pickup', controller.pickup);
     router.post('/bills/:billId/close', controller.closeBill);
     return router;
 }

@@ -79,7 +79,10 @@ export default function createMongoOrderRepository() {
         findById: guardId(async (id) => toOrder(await Order.findById(id).lean())),
         send: guardId(sendOrder),
         findSent: async () => {
-            const docs = await Order.find({ sentAt: { $ne: null } }).sort({ sentAt: 1 }).lean();
+            const docs = await Order.find({
+                sentAt: { $ne: null },
+                status: { $ne: 'picked_up' },
+            }).sort({ sentAt: 1 }).lean();
             return docs.map(toOrder);
         },
         updateStatus: guardId((id, status) => updateOrder(id, { status })),

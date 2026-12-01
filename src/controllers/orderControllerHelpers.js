@@ -11,6 +11,7 @@ const orderErrors = {
     'order-paid': { status: 409, message: 'Order already paid' },
     'order-already-sent': { status: 409, message: 'Order already sent' },
     'order-cancelled': { status: 409, message: 'Order already cancelled' },
+    'order-picked-up': { status: 409, message: 'Order already picked up' },
     'invalid-order': { status: 400, message: 'Invalid order' },
 };
 
