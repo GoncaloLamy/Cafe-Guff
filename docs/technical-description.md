@@ -92,6 +92,12 @@ Rækkefølgen af middleware i `createApp` er: `logger`, `express.json()`, statis
 | POST | `/api/logout` | Logger ud | 200, 401 |
 | POST | `/api/register` | Opretter en ny tjener, kun for ejeren | 200, 400, 401, 403, 409 |
 | GET | `/api/weather` | Aktuelt vejr og prognose for 7 dage | 200, 400, 500 |
+| GET | `/api/orders` | Historik over ordre | 200 |
+| GET | `/api/users` | Liste over tjenere | 200 |
+| DELETE | `/api/users/:id` | Fjerner en tjener | 204, 403, 404 |
+| POST | `/api/menu` | Tilføjer ret til menukort| 201, 400 |
+| PUT | `/api/menu/:id` | Opdaterer en eksisterende ret på menukortet| 200, 400, 404 |
+| DELETE | `/api/menu/:id` | Fjerner en ret fra menukortet| 204, 404 |
 
 Eksempel på at oprette en bestilling:
 
@@ -187,6 +193,16 @@ Man logger ind på `/login` med en firecifret adgangskode. Der er to roller: eje
 `GET /api/weather` kalder Open-Meteo to gange: én gang for vejr og prognose, og én gang for luftkvalitet (US AQI). Uden parametre bruges koordinaterne for København. Med `?latitude=...&longitude=...` kan et andet sted vælges, og ugyldige tal giver 400.
 
 Svaret indeholder aktuel temperatur, vindhastighed, vindretning, regn, følt temperatur, luftfugtighed, luftkvalitet og en prognose for 7 dage med en enkel tilstand (`clear`, `rain` eller `snow`). Hvis kaldet om luftkvalitet fejler, vises vejret alligevel, og frontenden skriver "Ikke tilgængelig" ved luftkvaliteten. Fejler selve vejrkaldet, får klienten 500.
+
+## Ordrehistorik
+
+`GET /api/orders` viser tidligere bestillinger. Ruten kræver, at brugeren er logget ind som ejer.
+
+## Administration af tjenere og menu
+
+`GET /api/users` viser tjenerne, og `DELETE /api/users/:id` fjerner en bruger. Kun ejeren har adgang; sidste ejer kan ikke fjernes (403), og et ukendt bruger-id giver 404.
+
+Ejeren kan oprette, opdatere og fjerne menuretter med `POST /api/menu`, `PUT /api/menu/:id` og `DELETE /api/menu/:id`. Ugyldigt input giver 400, og et ukendt menuid ved opdatering eller sletning giver 404.
 
 ## Test
 

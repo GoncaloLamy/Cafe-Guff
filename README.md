@@ -75,11 +75,13 @@ npm run postman
 | --- | --- | --- |
 | GET | `/health` | Tjekker at serveren kører |
 | GET | `/api/menu` | Hele menuen |
+| GET | `/api/orders` | Historik over ordre |
 | POST | `/api/orders` | Opretter en bestilling |
 | PATCH | `/api/orders/:id` | Ændrer retter eller noter |
 | POST | `/api/orders/:id/close` | Markerer bestillingen som betalt |
 | POST | `/api/orders/:id/cancel` | Annullerer bestillingen og giver køkkenet besked |
 | POST | `/api/orders/:id/split` | Deler regningen op |
+| POST| `/api/orders/:id/send`| Sender en bestilling til køkkenet |
 | POST | `/api/bills/:billId/close` | Markerer én regning som betalt |
 | GET | `/api/kitchen/orders` | Køkkenets sendte bestillinger med en tidsbaseret `indicator` |
 | POST | `/api/kitchen/orders/:id/start` | Starter tilberedning af en bestilling |
@@ -87,7 +89,15 @@ npm run postman
 | POST | `/api/kitchen/orders/:id/pickup` | Markerer en klar bestilling som `picked_up` og fjerner den fra køkkenlisten |
 | GET | `/api/kitchen/notifications` | Køkkenets notifikationer om annulleringer og fjernede retter |
 | POST | `/api/login` | Logger ind med en firecifret adgangskode |
+| POST| `/api/register`| Admin registrerer en ny bruger|
+| GET| `/api/session`| Henter den nuværende session|
+| POST| `/api/logout`| Logger brugeren ud|
 | GET | `/api/weather` | Aktuelt vejr og prognose |
+| GET | `/api/users` | Liste over tjenere|
+| DELETE| `/api/users/:id` | Fjerner en tjener|
+| POST | `/api/menu` | Tilføjer ret til menukort|
+| PUT | `/api/menu/:id` | Opdaterer en eksisterende ret på menukortet|
+| DELETE | `/api/menu/:id` | Fjerner en ret fra menukortet|
 
 Statuskoder, eksempler på request og svar og reglerne bag står i [teknisk beskrivelse](docs/technical-description.md).
 
