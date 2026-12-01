@@ -1,32 +1,5 @@
-function splitOrder(orders, id, bills, firstBillId) {
-    const order = orders.find((item) => item.id === String(id));
-    if (!order) {
-        return { bills: null, nextBillId: firstBillId };
-    }
-
-    order.bills = bills.map((bill, index) => ({
-        id: String(firstBillId + index),
-        tableNumber: order.tableNumber,
-        dishIds: [...bill.dishIds],
-        price: bill.price,
-        paid: false,
-    }));
-    return { bills: order.bills, nextBillId: firstBillId + bills.length };
-}
-
-function findBill(orders, id) {
-    return orders.flatMap((order) => order.bills ?? [])
-        .find((bill) => bill.id === String(id)) ?? null;
-}
-
-function markBillPaid(orders, id) {
-    const bill = findBill(orders, id);
-    if (!bill) {
-        return null;
-    }
-    bill.paid = true;
-    return bill;
-}
+import createInMemoryBillRepository from './inMemoryBillRepository.js';
+import createInMemoryKitchenNotificationRepository from './inMemoryKitchenNotificationRepository.js';
 
 function createOrder(id, { tableNumber, dishIds, notes, total, createdAt }) {
     return {
@@ -79,8 +52,8 @@ function createKitchenOrderMethods(orders) {
 
 export default function createInMemoryOrderRepository() {
     const orders = [];
+    const notifications = [];
     let nextId = 1;
-    let nextBillId = 1;
 
     return {
         create: async (data) => {
@@ -90,8 +63,9 @@ export default function createInMemoryOrderRepository() {
             return order;
         },
         findById: async (id) => orders.find((order) => order.id === String(id)) ?? null,
+        ...createInMemoryKitchenNotificationRepository(notifications),
         ...createKitchenOrderMethods(orders),
-        findBillById: async (id) => findBill(orders, id),
+        ...createInMemoryBillRepository(orders),
         update: async (id, { dishIds, notes, total }) => {
             const order = orders.find((item) => item.id === String(id));
             if (!order) {
@@ -111,12 +85,6 @@ export default function createInMemoryOrderRepository() {
 
             order.paid = true;
             return order;
-        },
-        closeBill: async (id) => markBillPaid(orders, id),
-        split: async (id, bills) => {
-            const result = splitOrder(orders, id, bills, nextBillId);
-            nextBillId = result.nextBillId;
-            return result.bills;
         },
     };
 }

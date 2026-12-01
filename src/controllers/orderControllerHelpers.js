@@ -1,0 +1,20 @@
+export function formatOrder(order) {
+    return {
+        id: order.id, table: order.tableNumber, dishIds: order.dishIds, notes: order.notes,
+        total: order.total, createdAt: order.createdAt, paid: order.paid, status: order.status,
+    };
+}
+
+const orderErrors = {
+    'order-not-found': { status: 404, message: 'Order not found' },
+    'dish-not-found': { status: 404, message: 'Menu item not found' },
+    'order-paid': { status: 409, message: 'Order already paid' },
+    'order-already-sent': { status: 409, message: 'Order already sent' },
+    'order-cancelled': { status: 409, message: 'Order already cancelled' },
+    'invalid-order': { status: 400, message: 'Invalid order' },
+};
+
+export function sendOrderError(res, result) {
+    const error = orderErrors[result.error];
+    return error ? res.status(error.status).json({ error: error.message }) : null;
+}
