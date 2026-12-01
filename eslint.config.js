@@ -42,6 +42,10 @@ export default [
         languageOptions: { sourceType: 'script', globals: browserGlobals },
     },
     {
+        files: ['public/js/waitingTime.js'],
+        languageOptions: { sourceType: 'module' },
+    },
+    {
         files: ['test/**/*.js'],
         rules: { 'max-lines': 'off', 'max-lines-per-function': 'off' },
     },
