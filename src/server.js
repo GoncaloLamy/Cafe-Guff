@@ -10,6 +10,10 @@ import createInMemoryUserRepository from './repositories/inMemoryUserRepository.
 import createOrderRepository from './repositories/createOrderRepository.js';
 
 async function startServer() {
+    const userRepository = process.env.MONGODB_URI
+            ? createMongoUserRepository()
+            : createInMemoryUserRepository()
+
     const app = createApp({
         menuRepository: process.env.MONGODB_URI
             ? createMongoMenuRepository()
@@ -20,13 +24,31 @@ async function startServer() {
             createMemory: createInMemoryOrderRepository,
             createMongo: createMongoOrderRepository,
         }),
-        userRepository: process.env.MONGODB_URI
-            ? createMongoUserRepository()
-            : createInMemoryUserRepository(),
+        userRepository,
         authEnabled: true,
     });
+
+    await ensureOwnerExists(userRepository);
 
     app.listen(port);
 }
 
-startServer();
+// Spørg copilot hvorfor det ikke rammes?
+async function ensureOwnerExists(userRepository) {
+    if (await userRepository.countAdmins() > 0) {
+        return;
+    }
+
+    const accessCode = process.env.OWNER_ACCESS_CODE;
+    if (!accessCode) {
+        throw new Error('OWNER_ACCESS_CODE must be configured before creating the first admin.');
+    }
+    await userRepository.create({ accessCode, role: 'admin' });
+    console.log('Owner admin created.');
+}
+
+startServer()
+    .catch((err) => {
+        console.error('Startup failed:', err);
+        process.exit(1);
+    });
