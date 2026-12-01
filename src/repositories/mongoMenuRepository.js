@@ -39,9 +39,13 @@ export default function createMongoMenuRepository() {
             return toMenuItem(await MenuItem.findByIdAndDelete(id).lean());
         },
         filterValidIds: async (dishIds) => {
-            const items = await MenuItem.find({ _id: { $in: dishIds } }, { _id: 1 }).lean();
+            const objectIdDishIds = dishIds.filter(isValidId);
+            if (objectIdDishIds.length === 0) {
+                return [];
+            }
+            const items = await MenuItem.find({ _id: { $in: objectIdDishIds } }, { _id: 1 }).lean();
             const validIds = new Set(items.map((item) => String(item._id)));
-            return dishIds.filter((id) => validIds.has(String(id))).map(String);
+            return objectIdDishIds.filter((id) => validIds.has(String(id))).map(String);
         },
     };
 }
