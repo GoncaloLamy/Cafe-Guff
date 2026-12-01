@@ -17,6 +17,11 @@ export function getKitchenIndicator(order, now = Date.now()) {
     return 'green';
 }
 
+export function getWaitingSeconds(order, now = Date.now()) {
+    if (order.status === 'cancelled') return null;
+    return Math.floor((now - new Date(order.sentAt).getTime()) / 1000);
+}
+
 export async function findActiveOrder(orderRepository, id) {
     const order = await orderRepository.findById(id);
     if (!order) {
