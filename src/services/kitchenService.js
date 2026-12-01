@@ -25,5 +25,6 @@ export default function createKitchenService(orderRepository) {
     return {
         startOrder: (id) => transitionOrder(orderRepository, id, 'new', 'in_progress'),
         markReady: (id) => transitionOrder(orderRepository, id, 'in_progress', 'ready'),
+        getNotifications: () => orderRepository.findKitchenNotifications(),
     };
 }

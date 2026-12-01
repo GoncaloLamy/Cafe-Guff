@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "f341e362-f5b9-4aac-b106-d38b07322dae",
+    "_postman_id": "00974e9e-0f9e-475a-bd31-eb82f37edafb",
     "name": "Cafe Guf API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60399796",
-    "_collection_link": "https://go.postman.co/collection/60399796-f341e362-f5b9-4aac-b106-d38b07322dae?source=collection_link"
+    "_exporter_id": "58836677",
+    "_collection_link": "https://go.postman.co/collection/58836677-00974e9e-0f9e-475a-bd31-eb82f37edafb?source=collection_link"
   },
   "item": [
     {
@@ -1360,6 +1360,122 @@
                 "orders",
                 "1",
                 "ready"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Story 22 Ændringer, annulleringer til køkken",
+      "item": [
+        {
+          "name": "POST Lavet order til test",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"table\": 3,\r\n    \"dishIds\": [1, 2]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/orders",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Order cancel",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"table\": 3,\r\n    \"dishIds\": [1, 2]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/orders/1/cancel",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "orders",
+                "1",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Henter cancelled order",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"table\": 3,\r\n    \"dishIds\": [1, 2]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/orders/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "orders",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Kitchen Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/kitchen/notifications",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "kitchen",
+                "notifications"
               ]
             }
           },
