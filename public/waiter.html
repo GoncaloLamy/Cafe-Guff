@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="da">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tjener - Café Guf</title>
+</head>
+<body>
+    <main>
+        <h1>Tjener</h1>
+        <p id="waiter-error" role="alert" hidden></p>
+
+        <label for="table-input">Bordnummer</label>
+        <input id="table-input" type="number" min="1" step="1">
+
+        <section aria-labelledby="menu-heading">
+            <h2 id="menu-heading">Menu</h2>
+            <ul id="menu-list"></ul>
+        </section>
+
+        <section aria-labelledby="order-heading">
+            <h2 id="order-heading">Bestilling</h2>
+            <ul id="order-lines"></ul>
+            <button id="send-order-button" type="button" disabled>Send til køkken</button>
+        </section>
+
+        <section id="order-confirmation" aria-live="polite" hidden></section>
+    </main>
+    <script type="module" src="/js/pages/waiter.js"></script>
+</body>
+</html>
