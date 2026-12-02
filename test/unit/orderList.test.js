@@ -174,5 +174,14 @@ describe('buildRemoveDishPayload', () => {
         expect(act).toThrow(RangeError);
     });
 
-    it.todo('buildRemoveDishPayload_indexTooLarge_throwsRangeError');
+    it('buildRemoveDishPayload_indexTooLarge_throwsRangeError', () => {
+        // Arrange
+        const order = { id: '1', dishIds: ['1', '2'], notes: ['A', 'B'] };
+
+        // Act
+        const act = () => buildRemoveDishPayload(order, 2);
+
+        // Assert
+        expect(act).toThrow(RangeError);
+    });
 });
