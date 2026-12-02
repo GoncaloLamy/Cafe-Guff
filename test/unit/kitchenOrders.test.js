@@ -79,9 +79,31 @@ describe('findNewOrders', () => {
         expect(result).toEqual([]);
     });
 
-    it.todo('findNewOrders_extraOrder_returnsOnlyTheNewOrder');
-    it.todo('findNewOrders_emptyPrevious_returnsAllOrders');
+    it('findNewOrders_extraOrder_returnsOnlyTheNewOrder', () => {
+        // Arrange
+        const previousOrders = [{ id: 'abc' }];
+        const currentOrders = [{ id: 'abc' }, { id: 'def' }];
+
+        // Act
+        const result = findNewOrders(previousOrders, currentOrders);
+
+        // Assert
+        expect(result).toEqual([{ id: 'def' }]);
+    });
+
+    it('findNewOrders_emptyPrevious_returnsAllOrders', () => {
+        // Arrange
+        const previousOrders = [];
+        const currentOrders = [{ id: 'abc' }, { id: 'def' }];
+
+        // Act
+        const result = findNewOrders(previousOrders, currentOrders);
+
+        // Assert
+        expect(result).toEqual([{ id: 'abc' }, { id: 'def' }]);
+    });
 });
 
 // Testes kun manuelt (siden): hent med få sekunders mellemrum, createElement og textContent,
 // noter i rød direkte på noten, intet vejr, og en ny ordre dukker op uden genindlæsning.
+// npx vitest run test/unit/kitchenOrders.test.js
