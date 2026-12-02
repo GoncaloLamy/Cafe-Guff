@@ -17,7 +17,9 @@ loginForm.addEventListener('submit', async (event) => {
             return;
         }
 
-        window.location.assign('/');
+        const { role } = await response.json();
+        const { getLandingPage } = await import('./modules/landingPage.js');
+        window.location.assign(getLandingPage(role));
     } catch {
         loginError.textContent = 'Login kunne ikke gennemføres lige nu.';
     }
