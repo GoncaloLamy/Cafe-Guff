@@ -152,7 +152,17 @@ describe('buildRemoveDishPayload', () => {
         expect(order).toEqual(copy);
     });
 
-    it.todo('buildRemoveDishPayload_negativeIndex_throwsRangeError');
+    it('buildRemoveDishPayload_negativeIndex_throwsRangeError', () => {
+        // Arrange
+        const order = { id: '1', dishIds: ['1', '2'], notes: ['A', 'B'] };
+
+        // Act
+        const act = () => buildRemoveDishPayload(order, -1);
+
+        // Assert
+        expect(act).toThrow(RangeError);
+    });
+
     it.todo('buildRemoveDishPayload_nonIntegerIndex_throwsRangeError');
     it.todo('buildRemoveDishPayload_indexTooLarge_throwsRangeError');
 });

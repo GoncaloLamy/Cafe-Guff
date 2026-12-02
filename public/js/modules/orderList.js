@@ -6,6 +6,10 @@ export function splitOrders(orders) {
 }
 
 export function buildRemoveDishPayload(order, index) {
+    if (index < 0) {
+        throw new RangeError();
+    }
+
     return {
         dishIds: order.dishIds.filter((dishId, dishIndex) => dishIndex !== index),
         notes: order.notes.filter((note, noteIndex) => noteIndex !== index),
