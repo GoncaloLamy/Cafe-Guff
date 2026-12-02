@@ -93,7 +93,7 @@ describe('canSend', () => {
         expect(result).toBe(true);
     });
 
-    it.todo('canSend_noDishes_returnsFalse', () => {
+    it('canSend_noDishes_returnsFalse', () => {
         // Arrange
         const items = [];
 
@@ -104,7 +104,7 @@ describe('canSend', () => {
         expect(result).toBe(false);
     });
 
-    it.todo('canSend_emptyTable_returnsFalse', () => {
+    it('canSend_emptyTable_returnsFalse', () => {
         // Arrange
         const items = [{ dishId: '1', note: '' }];
 
