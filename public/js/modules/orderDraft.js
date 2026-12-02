@@ -7,5 +7,5 @@ export function buildOrderPayload(table, lines) {
 }
 
 export function canSend(table, lines) {
-    return lines.length > 0;
+    return table > 0 && lines.length > 0;
 }

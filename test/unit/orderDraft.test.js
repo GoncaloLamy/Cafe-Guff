@@ -115,7 +115,7 @@ describe('canSend', () => {
         expect(result).toBe(false);
     });
 
-    it.todo('canSend_tableZero_returnsFalse', () => {
+    it('canSend_tableZero_returnsFalse', () => {
         // Arrange
         const items = [{ dishId: '1', note: '' }];
 
@@ -126,7 +126,7 @@ describe('canSend', () => {
         expect(result).toBe(false);
     });
 
-    it.todo('canSend_tableNegative_returnsFalse', () => {
+    it('canSend_tableNegative_returnsFalse', () => {
         // Arrange
         const items = [{ dishId: '1', note: '' }];
 
