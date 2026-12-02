@@ -57,7 +57,7 @@ describe('buildOrderPayload', () => {
         expect(result.notes).toEqual(['Uden ost', '']);
     });
 
-    it.todo('buildOrderPayload_tableAsText_returnsTableAsNumber', () => {
+    it('buildOrderPayload_tableAsText_returnsTableAsNumber', () => {
         // Arrange
         const items = [{ dishId: '1', note: '' }];
 
