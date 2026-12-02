@@ -14,44 +14,69 @@ describe('buildOrderPayload', () => {
         expect(payload.dishIds).toEqual([2, 1]);
     });
 
-    it.todo('buildOrderPayload_dishWithNote_returnsNoteAtSamePosition', () => {
+    it('buildOrderPayload_dishWithNote_returnsNoteAtSamePosition', () => {
         // Arrange
+        const items = [
+            { dishId: '1', note: '' },
+            { dishId: '2', note: 'Uden ost' },
+            { dishId: '3', note: '' },
+        ];
 
         // Act
+        const result = buildOrderPayload(4, items);
 
         // Assert
+        expect(result.dishIds[1]).toBe('2');
+        expect(result.notes[1]).toBe('Uden ost');
+
     });
 
     it.todo('buildOrderPayload_dishWithoutNote_returnsEmptyString', () => {
         // Arrange
+        const items = [{ dishId: '1', note: '' }];
 
         // Act
+        const result = buildOrderPayload(4, items);
 
         // Assert
+        expect(result.notes).toEqual(['']);
     });
 
     it.todo('buildOrderPayload_sameDishTwice_returnsBothEntries', () => {
-        // Arrange
+       // Arrange
+        const items = [
+            { dishId: '1', note: 'Uden ost' },
+            { dishId: '1', note: '' },
+        ];
 
         // Act
+        const result = buildOrderPayload(4, items);
 
         // Assert
+        expect(result.dishIds).toEqual(['1', '1']);
+        expect(result.notes).toEqual(['Uden ost', '']);
     });
 
     it.todo('buildOrderPayload_tableAsText_returnsTableAsNumber', () => {
         // Arrange
+        const items = [{ dishId: '1', note: '' }];
 
         // Act
+        const result = buildOrderPayload('4', items);
 
         // Assert
+        expect(result.table).toBe(4);
     });
 
     it.todo('buildOrderPayload_noteWithOnlySpaces_returnsEmptyString', () => {
         // Arrange
+        const items = [{ dishId: '1', note: '   ' }];
 
         // Act
+        const result = buildOrderPayload(4, items);
 
         // Assert
+        expect(result.notes).toEqual(['']);
     });
 
 });
