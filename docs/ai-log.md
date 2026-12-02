@@ -68,3 +68,15 @@
 - Prompten til 60 sekunder blev overflødig, fordi koden allerede lå i filen, så agenten skulle ikke ændre noget.
 - Under arbejdet var `npm run check` rød på lint, indtil #77 og PR #78 er merget. Efter refaktoreringen og kompleksitetsrettelsen var check grøn med 130 tests og lint uden fejl.
 - En Vitest worker crashede to gange, i waitingSeconds.test.js og under en check. Begge gange var næste kørsel grøn, og årsagen er ukendt.
+
+## Agent bygger orderDraft til tjenersiden (#83)
+
+Vi lod Copilot-agenten i WebStorm skrive `public/js/modules/orderDraft.js` med TDD. Vi skrev testen først, så den var rød, og agenten fik kun lov at gøre en test grøn ad gangen. Det blev til `buildOrderPayload` (bordnummer, id'er på retterne og noter på samme plads) og `canSend` (gyldigt bord og mindst en ret).
+
+Vores egen test havde en tastefejl, `dishId` i stedet for `dishIds`, som vi rettede, før agenten fortsatte. Testen `dishWithoutNote` var grøn fra start, så vi gjorde den strengere ved at fjerne `note` helt fra testdata. Så blev den rød, og agenten rettede koden. Testen `tableNotANumber` var også grøn fra start, fordi heltalstjekket allerede afviste tekst.
+
+Agentens plan for `canSend` indeholdt både bordtjek og retter, før nogen test krævede det. Vi nulstillede den til kun at returnere `true` og lod testene drive resten.
+
+Vi ændrede reglerne undervejs. Først krævede vi plan og godkendelse før hver ændring og en fuld `npm run check` hver gang. Det blev for langsomt, så vi gik over til ingen ventetid på ok og kun den enkelte testfil plus lint. Den fulde `npm run check` kørte vi til sidst: 169 tests og lint var grønne.
+
+Slutkoden er lidt mere kompliceret end nødvendigt. `.trim()` på bordet er overflødigt, fordi `Number()` allerede fjerner mellemrum. Vi lod det stå, fordi testene dækker det.
