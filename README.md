@@ -60,7 +60,7 @@ docker compose stop      # stop den, data bliver gemt
 docker compose down      # fjern containeren, data bliver stadig gemt
 ```
 
-Databasen kan nås på `localhost:27017`. Kopier `.env.example` til `.env` for at få appen til at bruge databasen, og start den med `npm start`. Uden `MONGODB_URI` i `.env` kører appen med data i hukommelsen. Brug ikke `docker compose down -v`, medmindre du vil slette al data.
+Databasen kan nås på `localhost:27017`. Tilføj linjen `MONGODB_URI` fra `.env.example` til din `.env` for at få appen til at bruge databasen, og start den med `npm start`. Uden `MONGODB_URI` i `.env` kører appen med data i hukommelsen. Brug ikke `docker compose down -v`, medmindre du vil slette al data.
 Hvis port 27017 er optaget, så ret det første tal i `ports` i `docker-compose.yml`, fx til `127.0.0.1:27018:27017`, og brug den samme port i adressen i `.env`.
 
 ## Test
