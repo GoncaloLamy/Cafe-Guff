@@ -6,7 +6,7 @@ export function splitOrders(orders) {
 }
 
 export function buildRemoveDishPayload(order, index) {
-    if (index < 0) {
+    if (!Number.isInteger(index) || index < 0) {
         throw new RangeError();
     }
 
