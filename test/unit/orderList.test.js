@@ -24,7 +24,18 @@ describe('splitOrders', () => {
         expect(result.completed).toEqual(orders);
     });
 
-    it.todo('splitOrders_pickedUpButUnpaidOrder_returnsItInActive');
+    it('splitOrders_pickedUpButUnpaidOrder_returnsItInActive', () => {
+        // Arrange
+        const orders = [{ id: '1', paid: false, status: 'picked_up' }];
+
+        // Act
+        const result = splitOrders(orders);
+
+        // Assert
+        expect(result.active).toEqual(orders);
+        expect(result.completed).toEqual([]);
+    });
+
     it('splitOrders_cancelledOrder_returnsItInNeitherList', () => {
         // Arrange
         const orders = [
@@ -39,9 +50,48 @@ describe('splitOrders', () => {
         expect(result.active).toEqual([]);
         expect(result.completed).toEqual([]);
     });
-    it.todo('splitOrders_mixedOrders_keepsOriginalOrder');
-    it.todo('splitOrders_noOrders_returnsEmptyLists');
-    it.todo('splitOrders_anyOrders_doesNotChangeInput');
+    it('splitOrders_mixedOrders_keepsOriginalOrder', () => {
+        // Arrange
+        const orders = [
+            { id: '1', paid: false, status: 'new' },
+            { id: '2', paid: true, status: 'picked_up' },
+            { id: '3', paid: false, status: 'ready' },
+            { id: '4', paid: true, status: 'picked_up' },
+        ];
+
+        // Act
+        const result = splitOrders(orders);
+
+        // Assert
+        expect(result.active.map((order) => order.id)).toEqual(['1', '3']);
+        expect(result.completed.map((order) => order.id)).toEqual(['2', '4']);
+    });
+
+    it('splitOrders_noOrders_returnsEmptyLists', () => {
+        // Arrange
+        const orders = [];
+
+        // Act
+        const result = splitOrders(orders);
+
+        // Assert
+        expect(result).toEqual({ active: [], completed: [] });
+    });
+
+    it('splitOrders_anyOrders_doesNotChangeInput', () => {
+        // Arrange
+        const orders = [
+            { id: '1', paid: false, status: 'new' },
+            { id: '2', paid: true, status: 'picked_up' },
+        ];
+        const copy = structuredClone(orders);
+
+        // Act
+        splitOrders(orders);
+
+        // Assert
+        expect(orders).toEqual(copy);
+    });
 });
 
 describe('buildRemoveDishPayload', () => {
