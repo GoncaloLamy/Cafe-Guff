@@ -7,3 +7,9 @@ export function buildOrderView(order, menu) {
         })),
     };
 }
+
+export function findNewOrders(previousOrders, currentOrders) {
+    return currentOrders.filter(
+        (order) => !previousOrders.some((previousOrder) => previousOrder.id === order.id),
+    );
+}
