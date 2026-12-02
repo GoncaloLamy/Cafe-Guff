@@ -68,7 +68,7 @@ describe('buildOrderPayload', () => {
         expect(result.table).toBe(4);
     });
 
-    it.todo('buildOrderPayload_noteWithOnlySpaces_returnsEmptyString', () => {
+    it('buildOrderPayload_noteWithOnlySpaces_returnsEmptyString', () => {
         // Arrange
         const items = [{ dishId: '1', note: '   ' }];
 
