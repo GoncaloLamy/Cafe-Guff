@@ -25,7 +25,20 @@ describe('splitOrders', () => {
     });
 
     it.todo('splitOrders_pickedUpButUnpaidOrder_returnsItInActive');
-    it.todo('splitOrders_cancelledOrder_returnsItInNeitherList');
+    it('splitOrders_cancelledOrder_returnsItInNeitherList', () => {
+        // Arrange
+        const orders = [
+            { id: '1', paid: false, status: 'cancelled' },
+            { id: '2', paid: true, status: 'cancelled' },
+        ];
+
+        // Act
+        const result = splitOrders(orders);
+
+        // Assert
+        expect(result.active).toEqual([]);
+        expect(result.completed).toEqual([]);
+    });
     it.todo('splitOrders_mixedOrders_keepsOriginalOrder');
     it.todo('splitOrders_noOrders_returnsEmptyLists');
     it.todo('splitOrders_anyOrders_doesNotChangeInput');

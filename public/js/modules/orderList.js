@@ -1,6 +1,6 @@
 export function splitOrders(orders) {
     return {
-        active: orders.filter(order => !order.paid),
-        completed: orders.filter(order => order.paid),
+        active: orders.filter(order => !order.paid && order.status !== 'cancelled'),
+        completed: orders.filter(order => order.paid && order.status !== 'cancelled'),
     };
 }
