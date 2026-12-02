@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { splitOrders } from '../../public/js/modules/orderList.js';
+import { splitOrders, buildRemoveDishPayload } from '../../public/js/modules/orderList.js';
 
 describe('splitOrders', () => {
     it('splitOrders_unpaidOrder_returnsItInActive', () => {
@@ -95,7 +95,17 @@ describe('splitOrders', () => {
 });
 
 describe('buildRemoveDishPayload', () => {
-    it.todo('buildRemoveDishPayload_middleDish_returnsDishIdsWithoutIt');
+    it('buildRemoveDishPayload_middleDish_returnsDishIdsWithoutIt', () => {
+        // Arrange
+        const order = { id: '1', dishIds: ['1', '2', '3'], notes: ['', '', ''] };
+
+        // Act
+        const payload = buildRemoveDishPayload(order, 1);
+
+        // Assert
+        expect(payload.dishIds).toEqual(['1', '3']);
+    });
+
     it.todo('buildRemoveDishPayload_middleDish_removesNoteAtSamePosition');
     it.todo('buildRemoveDishPayload_sameDishTwice_removesOnlyChosenPosition');
     it.todo('buildRemoveDishPayload_onlyDish_returnsEmptyLists');

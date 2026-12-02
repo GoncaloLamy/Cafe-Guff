@@ -4,3 +4,9 @@ export function splitOrders(orders) {
         completed: orders.filter(order => order.paid && order.status !== 'cancelled'),
     };
 }
+
+export function buildRemoveDishPayload(order, index) {
+    return {
+        dishIds: order.dishIds.filter((dishId, dishIndex) => dishIndex !== index),
+    };
+}
