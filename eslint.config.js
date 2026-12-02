@@ -46,6 +46,10 @@ export default [
         languageOptions: { sourceType: 'module' },
     },
     {
+        files: ['public/js/pages/**/*.js'],
+        languageOptions: { sourceType: 'module' },
+    },
+    {
         files: ['test/**/*.js'],
         rules: { 'max-lines': 'off', 'max-lines-per-function': 'off' },
     },

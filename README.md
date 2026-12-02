@@ -19,6 +19,7 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Betaling | Luk en bestilling som betalt |
 | Del regningen | Del en bestilling op i flere regninger, og betal dem hver for sig |
 | Køkken | Køkkenordrer har en `indicator`: grøn indtil 15 minutter, gul fra 15 minutter og rød fra 30 minutter. Klare ordrer kan markeres `picked_up` med pickup |
+| Køkkenskærm | Siden `/kitchen.html` viser de sendte ordrer med bord, retter og noter, i den rækkefølge de blev sendt. Noter står i rødt. Siden henter nye ordrer hvert 3. sekund, så den ikke skal genindlæses |
 | Annullering | Annuller en bestilling, så længe den ikke er betalt eller allerede annulleret |
 | Notifikationer til køkkenet | Køkkenet får besked, når en bestilling annulleres, eller en ret fjernes fra den |
 | Login | Log ind med en firecifret adgangskode som ejer eller tjener. Siderne kræver login |
@@ -39,7 +40,7 @@ npm install
 npm start
 ```
 
-Åbn derefter `http://localhost:3000`. Vejrsiden ligger på `http://localhost:3000/weather`. En anden port kan sættes med miljøvariablen `PORT`.
+Åbn derefter `http://localhost:3000`. Vejrsiden ligger på `http://localhost:3000/weather` og køkkenskærmen på `http://localhost:3000/kitchen.html`. En anden port kan sættes med miljøvariablen `PORT`.
 
 ## Database (MongoDB i Docker)
 

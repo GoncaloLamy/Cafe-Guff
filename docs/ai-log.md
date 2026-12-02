@@ -44,3 +44,27 @@
 **Svar:** Agenten lavede en Mongoose-model og et notifikations-repository, føjede dem til Mongo-ordrerepositoriet og tilføjede `cancelled` i status-enum. Agentens Node var 18, som er for gammel til Vitest 5, så den stoppede og spurgte i stedet for at skifte Node. Jeg valgte, at den skrev koden uden at køre Vitest, og at jeg kørte testene selv.
 
 **Vurdering:** Fire tests var røde og blev grønne, og den femte var grøn med det samme, fordi Mongoose ikke validerer enum ved opdateringer. Enum-ændringen er stadig rigtig, men testen beviser den ikke. Annulleringstesten mod Mongo (tredje commit) blev skrevet efter koden og er derfor en sikring mod fejlen og ikke rød-først. 18 Mongo-tests og 102 i check er grønne.
+
+## 2/12 Agent bygger køkkenskærmen (Story 9, #59)
+
+**Prompt (siden):** Build the kitchen page for issue #59: public/kitchen.html and public/js/kitchen.js. Html and js only, no CSS, no weather, no buttons. Every 3 seconds fetch /api/kitchen/orders and /api/menu. Re-render the whole list in the order the server returns it, with table number and dish names, using buildOrderView from public/js/modules/kitchenOrders.js. Show a note only if it is not null, in red via style.color. Use createElement and textContent, never innerHTML. Load the script as type="module". If a fetch fails, show a short Danish error and keep polling. Don't change existing tests or modules. Run npm run check.
+
+**Prompt (testene, opsummeret):** Agenten skulle gøre testene i `test/unit/kitchenOrders.test.js` grønne en ad gangen med den mindst mulige kode.
+
+**Hvad agenten gjorde:** Skrev `buildOrderView` og `findNewOrders`. Til siden foreslog den en plan, som vi godkendte, og lavede derefter `kitchen.html` og `kitchen.js` uden at ændre eksisterende tests eller moduler. For at få lint grønt brugte den et dynamisk `import()` i stedet for et almindeligt `import`, fordi lint behandlede filen som et almindeligt script.
+
+**Vurdering:** To af testene til `findNewOrders` (ekstra ordre og tom liste) var grønne uden at have været røde, fordi agenten havde skrevet koden foran testene. Vi satte funktionen tilbage til `return [];`, så begge tests blev røde, og agenten implementerede filteret bagefter. Det dynamiske `import()` var en omvej, så vi tilføjede en lint regel for `public/js/pages`, flyttede siden dertil og brugte et almindeligt `import`. Vi kørte selv `npm run check` (138 tests og lint grøn) og testede siden manuelt: en ordre med note dukkede op inden for 3 sekunder med noten i rødt, og fejlbeskeden kom og forsvandt igen, da serveren blev stoppet og startet. Vitest workers crashede flere gange, både under agentens kørsler og under vores egen, og næste kørsel var grøn hver gang. Årsagen er ukendt. `findNewOrders` bruges ikke af siden endnu, den er til lyd ved nye ordrer i #30.
+## 1/12 Agent bygger formatWaitingTime (Story 5, #14)
+
+**Prompt (første):** Story 5, issue #14. Jeg har skrevet en rød test i test/unit/formatWaitingTime.test.js (formatWaitingTime_0Seconds_returns0Sek). Lav en plan først og vent på mit OK. Skriv derefter den mindste kode i public/js/waitingTime.js, der gør testen grøn. Du må ikke ændre tests. Hold dig til reglerne i AGENTS.md.
+
+**Opfølgende prompter (opsummeret):** En rød test ad gangen (60 sekunder, 90, 3600, 3720, 25 timer og negative sekunder), hver gang med plan først, OK og uden at røre test/. Til sidst en prompt om at gøre 150 sekunder grøn og refaktorere til en generel løsning for timer, minutter og sekunder, aldrig dage. Til allersidst en prompt om at rette en lint fejl (kompleksitet 7, grænsen er 6) med mindst mulig ændring.
+
+**Hvad agenten gjorde:** Fik 0 sekunder grøn med den mindste kode. Den opdagede selv, at lint fejlede, fordi eslint.config.js behandlede public som scripts, mens waitingTime.js er et ES modul. I stedet for at ændre konfigurationen stoppede den og spurgte, og vi valgte at lade den være. Agenten oprettede derefter issue #77 til lint reglen. Derefter lavede den en hårdkodet særbehandling for hver test (60, 90, 3600, 3720, 25 timer og negative tal, som giver 0 Sek). Ved 60 sekunder i den anden prompt fandt den, at koden allerede var på plads, og kørte kun testen uden at ændre noget. Til sidst erstattede den særbehandlingerne med en generel opdeling og flyttede valget mellem Time og Timer ud i hjælpefunktionen formatHours, så kompleksiteten kom under grænsen.
+
+**Vurdering:**
+- Agenten ændrede aldrig test/ eller eslint.config.js og spurgte før hver ændring, som AGENTS.md kræver.
+- De hårdkodede særtilfælde var det mindste, der gjorde hver test grøn. Først da 150 sekunder kom, tvang testen en generel løsning, og det var den refaktorering, vi bad om.
+- Prompten til 60 sekunder blev overflødig, fordi koden allerede lå i filen, så agenten skulle ikke ændre noget.
+- Under arbejdet var `npm run check` rød på lint, indtil #77 og PR #78 er merget. Efter refaktoreringen og kompleksitetsrettelsen var check grøn med 130 tests og lint uden fejl.
+- En Vitest worker crashede to gange, i waitingSeconds.test.js og under en check. Begge gange var næste kørsel grøn, og årsagen er ukendt.
