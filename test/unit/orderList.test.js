@@ -84,7 +84,7 @@ describe('splitOrders', () => {
             { id: '1', paid: false, status: 'new' },
             { id: '2', paid: true, status: 'picked_up' },
         ];
-        const copy = structuredClone(orders);
+        const copy = JSON.parse(JSON.stringify(orders));
 
         // Act
         splitOrders(orders);
@@ -143,7 +143,7 @@ describe('buildRemoveDishPayload', () => {
     it('buildRemoveDishPayload_anyOrder_doesNotChangeInput', () => {
         // Arrange
         const order = { id: '1', dishIds: ['1', '2'], notes: ['A', 'B'] };
-        const copy = structuredClone(order);
+        const copy = JSON.parse(JSON.stringify(order));
 
         // Act
         buildRemoveDishPayload(order, 0);
