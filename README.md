@@ -22,7 +22,7 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Køkkenskærm | Siden `/kitchen.html` viser de sendte ordrer med bord, retter og noter, i den rækkefølge de blev sendt. Noter står i rødt. Siden henter nye ordrer hvert 3. sekund, så den ikke skal genindlæses |
 | Annullering | Annuller en bestilling, så længe den ikke er betalt eller allerede annulleret |
 | Notifikationer til køkkenet | Køkkenet får besked, når en bestilling annulleres, eller en ret fjernes fra den |
-| Login | Log ind med en firecifret adgangskode som ejer eller tjener. Siderne kræver login |
+| Login | Log ind med en firecifret adgangskode som ejer eller tjener. Forsiden og vejrsiden kræver login. Køkkenskærmen og tjenersiden kræver ikke login endnu |
 | Vejr | Aktuelt vejr og 7 dages prognose fra Open-Meteo, vist på en vejrside |
 | Sikring af API'et | Tydelige fejlsvar, grænse på forespørgslens størrelse og et health check |
 | Database | Bestillinger og notifikationer til køkkenet gemmes i MongoDB, når `MONGODB_URI` er sat |
