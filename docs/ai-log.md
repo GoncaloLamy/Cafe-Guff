@@ -80,3 +80,12 @@
 **Hvad agenten gjorde:** Foreslog en plan, som vi godkendte. Tjenersiderne /waiter.html og /my-orders.html kræver nu login og sender ikke loggede ind brugere til /login. Bestillinger via API'et kræver login. I app.js samlede den auth middleware i `createAuthMiddleware`, og i orderRouter.js omdøbte den fjerde parameter til `orderAuth`. Da vi kørte hele `npm run check`, fandt agenten, at en eksisterende test i orderRouter.test.js oprettede bestillinger uden login. Den ændrede ikke testen, fordi den ikke må, og spurgte os i stedet. Til landingssiden skrev den `getLandingPage(role)` og brugte den i login.js. Fordi lint læser filer i public/js som almindelige scripts, brugte den et dynamisk `import()` i login.js. Den ændrede også login.html til `type="module"`.
 
 **Vurdering:** Testene var røde først og blev grønne en ad gangen. Konflikten med orderRouter.test.js løste jeg selv ved at lade testen bruge `createApp()` i stedet for standard appen, så adfærden ved login er uændret. Ændringen i login.html var unødvendig, fordi dynamisk import virker i almindelige scripts, så jeg satte filen tilbage. Dynamisk import er stadig en omvej, men en lint ændring kræver sit eget issue. Køkkenrolle, låsning af kitchen.html og skjulte drikkevarer for køkkenet er bevidst ikke med. `npm run check` er grøn med 184 tests og lint uden fejl. Manuel test i browseren: tjenerkode sendte mig til /waiter.html, ejerkode sendte mig til forsiden, en forkert kode gav den danske fejlbesked og blev på login, og uden login blev /waiter.html sendt til login. Tjenerkoden blev oprettet via POST /api/register i konsollen, da der ikke er en side til det.
+
+
+## 2/12 Agent retter Postman tjekket efter login (#87)
+
+**Prompt:** Jeg gav agenten fejlen fra CI, hvor Postman fik 401 på alle bestillinger, og bad om at rette samlingen, så den logger ind som tjener. Den skulle kun røre Postman filen og lave en plan først.
+
+**Hvad agenten gjorde:** Den læste koden, fandt loginruten og feltet, og satte et login med tjenerkoden 9876 først i samlingen med tjek på status og rolle. Newman genbruger session cookien. Den testede mod en server uden .env, så den bruger hukommelsesbrugerne som i CI. Første forsøg ramte min gamle server på port 3000, og anden gang blev .env alligevel læst, så den startede serveren direkte med `node src/server.js`.
+
+**Vurdering:** Fejlen var vores egen, for #87 gjorde bestillinger login pligtige, og jeg opdagede det først i CI. Efter rettelsen er der 0 fejl i Postman og 184 grønne tests. Jeg tjekkede at kun Postman filen var ændret.
