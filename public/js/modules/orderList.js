@@ -15,3 +15,7 @@ export function buildRemoveDishPayload(order, index) {
         notes: order.notes.filter((note, noteIndex) => noteIndex !== index),
     };
 }
+
+export function canRemoveDish(order) {
+    return order.dishIds.length > 1;
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { splitOrders, buildRemoveDishPayload } from '../../public/js/modules/orderList.js';
+import { splitOrders, buildRemoveDishPayload, canRemoveDish } from '../../public/js/modules/orderList.js';
 
 describe('splitOrders', () => {
     it('splitOrders_unpaidOrder_returnsItInActive', () => {
@@ -183,5 +183,29 @@ describe('buildRemoveDishPayload', () => {
 
         // Assert
         expect(act).toThrow(RangeError);
+    });
+});
+
+describe('canRemoveDish', () => {
+    it('canRemoveDish_orderWithTwoDishes_returnsTrue', () => {
+        // Arrange
+        const order = { dishIds: ['1', '2'] };
+
+        // Act
+        const result = canRemoveDish(order);
+
+        // Assert
+        expect(result).toBe(true);
+    });
+
+    it('canRemoveDish_orderWithOneDish_returnsFalse', () => {
+        // Arrange
+        const order = { dishIds: ['1'] };
+
+        // Act
+        const result = canRemoveDish(order);
+
+        // Assert
+        expect(result).toBe(false);
     });
 });
