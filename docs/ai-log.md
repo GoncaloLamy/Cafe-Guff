@@ -81,14 +81,10 @@
 
 ## 2/12 Agent bygger orderList (#84)
 
-**Prompt (første forsøg, droppet)**
-Vi bad agenten om at skrive både testene og koden til `splitOrders` og `buildRemoveDishPayload`, en test ad gangen. Agenten lavede en plan, men vi opdagede, at den skrev testene selv. Det er ikke den måde, vi laver TDD på, så vi slettede de to filer, før noget blev committet, og begyndte forfra.
+**Prompt (første forsøg, droppet):** Vi bad agenten om at skrive både testene og koden til `splitOrders` og `buildRemoveDishPayload`, en test ad gangen. Agenten lavede en plan, men vi opdagede, at den skrev testene selv. Det er ikke den måde, vi laver TDD på, så vi slettede de to filer, før noget blev committet, og begyndte forfra.
 
-**Prompt (efter omstart)**
-Vi skrev selv testene som `it.todo` og lavede dem til rigtige tests én ad gangen. Til agenten sagde vi kun: "Ny rød test i test/unit/orderList.test.js. Skriv den mindste kode i orderList.js, der gør den grøn. Rør ikke testfilen. Vis outputtet og vent." Senere bad vi den også vise `git diff` af `orderList.js`.
+**Prompt (efter omstart):** Vi skrev selv testene som `it.todo` og lavede dem til rigtige tests én ad gangen. Til agenten sagde vi kun: "Ny rød test i test/unit/orderList.test.js. Skriv den mindste kode i orderList.js, der gør den grøn. Rør ikke testfilen. Vis outputtet og vent." Senere bad vi den også vise `git diff` af `orderList.js`.
 
-**Hvad agenten gjorde**
-Agenten skrev den mindste kode for hver rød test: først alt i `active`, så filtrering på betalt, så annullerede udeladt, så fjernelse af en ret på position, så noterne på samme position, og til sidst `RangeError` for negativt index, ikke heltal og index uden for listen. Syv af testene bestod med det samme, fordi koden allerede opfyldte dem (fire på `splitOrders` og tre på `buildRemoveDishPayload`). De er sikkerhedsnet, og der blev ikke ændret kode for dem.
+**Hvad agenten gjorde:** Agenten skrev den mindste kode for hver rød test: først alt i `active`, så filtrering på betalt, så annullerede udeladt, så fjernelse af en ret på position, så noterne på samme position, og til sidst `RangeError` for negativt index, ikke heltal og index uden for listen. Syv af testene bestod med det samme, fordi koden allerede opfyldte dem (fire på `splitOrders` og tre på `buildRemoveDishPayload`). De er sikkerhedsnet, og der blev ikke ændret kode for dem.
 
-**Vurdering**
-Første rød kørsel var en importfejl, fordi filen ikke fandtes. Alle de andre røde tests fejlede på selve resultatet. Én gang sagde agentens tekst, at der ikke var nogen kodeændring, men diffen viste en ændring (`Number.isInteger`), og tallene i testoutputtet passede med diffen. Vi gik derfor ud fra diffen. Vi fik et forslag med `structuredClone` i to af testene, og det fik lint til at fejle (`no-undef`). Vi rettede det med en JSON kopi og rørte ikke ved lintreglerne. Til sidst er der 15 tests i `orderList.test.js`, 184 tests i alt og ingen lintfejl.
+**Vurdering:** Første rød kørsel var en importfejl, fordi filen ikke fandtes. Alle de andre røde tests fejlede på selve resultatet. Én gang sagde agentens tekst, at der ikke var nogen kodeændring, men diffen viste en ændring (`Number.isInteger`), og tallene i testoutputtet passede med diffen. Vi gik derfor ud fra diffen. Vi fik et forslag med `structuredClone` i to af testene, og det fik lint til at fejle (`no-undef`). Vi rettede det med en JSON kopi og rørte ikke ved lintreglerne. Til sidst er der 15 tests i `orderList.test.js`, 184 tests i alt og ingen lintfejl.
