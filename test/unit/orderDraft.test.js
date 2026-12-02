@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildOrderPayload } from '../../public/js/modules/orderDraft.js';
+import { buildOrderPayload, canSend } from '../../public/js/modules/orderDraft.js';
 
 describe('buildOrderPayload', () => {
     it('buildOrderPayload_twoDishes_returnsDishIdsInOrder', () => {
@@ -31,9 +31,9 @@ describe('buildOrderPayload', () => {
 
     });
 
-    it.todo('buildOrderPayload_dishWithoutNote_returnsEmptyString', () => {
+    it('buildOrderPayload_dishWithoutNote_returnsEmptyString', () => {
         // Arrange
-        const items = [{ dishId: '1', note: '' }];
+        const items = [{ dishId: '1' }];
 
         // Act
         const result = buildOrderPayload(4, items);
@@ -84,65 +84,89 @@ describe('buildOrderPayload', () => {
 describe('canSend', () => {
     it.todo('canSend_tableAndOneDish_returnsTrue', () => {
         // Arrange
+        const items = [{ dishId: '1', note: '' }];
 
         // Act
+        const result = canSend(4, items);
 
         // Assert
+        expect(result).toBe(true);
     });
 
     it.todo('canSend_noDishes_returnsFalse', () => {
         // Arrange
+        const items = [];
 
         // Act
+        const result = canSend(4, items);
 
         // Assert
+        expect(result).toBe(false);
     });
 
     it.todo('canSend_emptyTable_returnsFalse', () => {
         // Arrange
+        const items = [{ dishId: '1', note: '' }];
 
         // Act
+        const result = canSend(null, items);
 
         // Assert
+        expect(result).toBe(false);
     });
 
     it.todo('canSend_tableZero_returnsFalse', () => {
         // Arrange
+        const items = [{ dishId: '1', note: '' }];
 
         // Act
+        const result = canSend(0, items);
 
         // Assert
+        expect(result).toBe(false);
     });
 
     it.todo('canSend_tableNegative_returnsFalse', () => {
         // Arrange
+        const items = [{ dishId: '1', note: '' }];
 
         // Act
+        const result = canSend(-5, items);
 
         // Assert
+        expect(result).toBe(false);
     });
 
     it.todo('canSend_tableDecimal_returnsFalse', () => {
         // Arrange
+        const items = [{ dishId: '1', note: '' }];
 
         // Act
+        const result = canSend(1.5, items);
 
         // Assert
+        expect(result).toBe(false);
     });
 
     it.todo('canSend_tableNotANumber_returnsFalse', () => {
         // Arrange
+        const items = [{ dishId: '1', note: '' }];
 
         // Act
+        const result = canSend('table 1', items);
 
         // Assert
+        expect(result).toBe(false);
     });
     it.todo('canSend_tableWithSpaces_returnsTrue', () => {
         // Arrange
+        const items = [{ dishId: '1', note: '' }];
 
         // Act
+        const result = canSend(' 4 ', items);
 
         // Assert
+        expect(result).toBe(true);
     });
 });
 
