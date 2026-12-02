@@ -14,6 +14,7 @@ const orderSchema = new mongoose.Schema({
     items: [{ id: String, name: String, price: Number }],
     notes: [String],
     total: { type: Number, required: true },
+    waiterId: String,
     createdAt: { type: Date, required: true },
     paid: { type: Boolean, default: false },
     status: { type: String, enum: ['new', 'in_progress', 'ready', 'picked_up', 'cancelled'] },

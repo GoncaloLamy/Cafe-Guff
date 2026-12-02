@@ -1,7 +1,8 @@
 export function formatOrder(order) {
     return {
         id: order.id, table: order.tableNumber, dishIds: order.dishIds, items: order.items ?? [], notes: order.notes,
-        total: order.total, createdAt: order.createdAt, paid: order.paid, status: order.status,
+        total: order.total, waiterId: order.waiterId, date: order.createdAt,
+        createdAt: order.createdAt, paid: order.paid, status: order.status,
     };
 }
 

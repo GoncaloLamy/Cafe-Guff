@@ -28,6 +28,7 @@ export function toOrder(doc) {
         })) ?? [],
         notes: doc.notes,
         total: doc.total,
+        waiterId: doc.waiterId,
         createdAt: doc.createdAt.toISOString(),
         paid: doc.paid,
         status: doc.status,

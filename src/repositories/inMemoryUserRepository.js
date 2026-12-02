@@ -2,13 +2,13 @@ import { randomUUID } from 'node:crypto';
 
 export default function createInMemoryUserRepository(
     initialUsers = [
-        { accessCode: '1234', role: 'admin' },
-        { accessCode: '9876', role: 'waiter' },
+        { id: '1', accessCode: '1234', role: 'admin' },
+        { id: '2', accessCode: '9876', role: 'waiter' },
     ],
 ) {
     const users = initialUsers.map((user) => ({
-        id: randomUUID(),
         ...user,
+        id: user.id ?? randomUUID(),
         registered: false,
     }));
 

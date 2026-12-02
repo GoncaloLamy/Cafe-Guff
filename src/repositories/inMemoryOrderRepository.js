@@ -1,7 +1,7 @@
 import createInMemoryBillRepository from './inMemoryBillRepository.js';
 import createInMemoryKitchenNotificationRepository from './inMemoryKitchenNotificationRepository.js';
 
-function createOrder(id, { tableNumber, dishIds, items = [], notes, total, createdAt }) {
+function createOrder(id, { tableNumber, dishIds, items = [], notes, total, waiterId, createdAt }) {
     return {
         id: String(id),
         tableNumber,
@@ -9,6 +9,7 @@ function createOrder(id, { tableNumber, dishIds, items = [], notes, total, creat
         items: [...items],
         notes: [...notes],
         total,
+        waiterId,
         createdAt,
         paid: false,
         sentAt: null,

@@ -4,7 +4,7 @@ import { getKitchenIndicator, getWaitingSeconds } from '../services/orderRules.j
 
 async function createOrder(orderService, req, res) {
     const { table, dishIds, notes } = req.body;
-    const order = await orderService.createOrder(table, dishIds, notes);
+    const order = await orderService.createOrder(table, dishIds, notes, req.auth?.id);
     if (!order) return res.status(404).json({ error: 'Menu item not found' });
 
     return res.status(201).json(formatOrder(order));
@@ -36,6 +36,13 @@ async function getOrderHistory(orderService, req, res) {
         waiter: req.query.waiter,
     });
     return res.status(200).json(orders.map((order) => formatOrder(order)));
+}
+
+async function getOrderById(orderService, req, res) {
+    const result = await orderService.getOrderById(req.params.id);
+    const errorResponse = sendOrderError(res, result);
+    if (errorResponse) return errorResponse;
+    return res.status(200).json(formatOrder(result.order));
 }
 
 const kitchenStatusErrors = {
@@ -87,6 +94,7 @@ export default function createOrderController(orderService, billService, kitchen
         kitchenOrders: (req, res) => getKitchenOrders(orderService, res),
         kitchenNotifications: (req, res) => getKitchenNotifications(kitchenService, res),
         history: (req, res) => getOrderHistory(orderService, req, res),
+        get: (req, res) => getOrderById(orderService, req, res),
         start: (req, res) => updateKitchenOrder(kitchenService.startOrder, req, res),
         ready: (req, res) => updateKitchenOrder(kitchenService.markReady, req, res),
         pickup: (req, res) => updateKitchenOrder(kitchenService.pickupOrder, req, res),
