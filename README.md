@@ -20,6 +20,7 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Del regningen | Del en bestilling op i flere regninger, og betal dem hver for sig |
 | Køkken | Køkkenordrer har en `indicator`: grøn indtil 15 minutter, gul fra 15 minutter og rød fra 30 minutter. Klare ordrer kan markeres `picked_up` med pickup |
 | Køkkenskærm | Siden `/kitchen.html` viser de sendte ordrer med bord, retter og noter, i den rækkefølge de blev sendt. Noter står i rødt. Siden henter nye ordrer hvert 3. sekund, så den ikke skal genindlæses |
+| Tjenerside | Siden `/waiter.html`: tjeneren skriver et bordnummer, vælger retter fra menuen (samme ret kan vælges flere gange), skriver en note pr. ret og sender bestillingen til køkkenet. Bagefter vises bord, retter og samlet pris. Knappen er kun aktiv, når der er et bord og mindst en ret |
 | Annullering | Annuller en bestilling, så længe den ikke er betalt eller allerede annulleret |
 | Notifikationer til køkkenet | Køkkenet får besked, når en bestilling annulleres, eller en ret fjernes fra den |
 | Login | Log ind med en firecifret adgangskode som ejer eller tjener. Forsiden og vejrsiden kræver login. Køkkenskærmen og tjenersiden kræver ikke login endnu |
@@ -37,10 +38,17 @@ Du skal have en nyere Node.js (projektet er udviklet med Node 24).
 git clone https://github.com/GoncaloLamy/Cafe-Guff.git
 cd Cafe-Guff
 npm install
+```
+
+Opret en fil `.env` i projektets rod med linjen `OWNER_ACCESS_CODE=` efterfulgt af en firecifret kode, fx `OWNER_ACCESS_CODE=4821`. Serveren opretter ejeren med den kode ved opstart, hvis der ikke findes en ejer, og starter ikke uden den. Start derefter serveren:
+
+```bash
 npm start
 ```
 
-Åbn derefter `http://localhost:3000`. Vejrsiden ligger på `http://localhost:3000/weather` og køkkenskærmen på `http://localhost:3000/kitchen.html`. En anden port kan sættes med miljøvariablen `PORT`.
+Åbn derefter `http://localhost:3000`. Vejrsiden ligger på `http://localhost:3000/weather`, køkkenskærmen på `http://localhost:3000/kitchen.html` og tjenersiden på `http://localhost:3000/waiter.html`. En anden port kan sættes med miljøvariablen `PORT`.
+
+Når appen bruger MongoDB, er menuen tom første gang. Log ind som ejer og opret retter med `POST /api/menu`, se API i overblik.
 
 ## Database (MongoDB i Docker)
 
@@ -52,7 +60,7 @@ docker compose stop      # stop den, data bliver gemt
 docker compose down      # fjern containeren, data bliver stadig gemt
 ```
 
-Databasen kan nås på `localhost:27017`. Kopier `.env.example` til `.env` for at få appen til at bruge databasen, og start den med `npm start`. Uden `.env` kører appen med data i hukommelsen. Brug ikke `docker compose down -v`, medmindre du vil slette al data.
+Databasen kan nås på `localhost:27017`. Kopier `.env.example` til `.env` for at få appen til at bruge databasen, og start den med `npm start`. Uden `MONGODB_URI` i `.env` kører appen med data i hukommelsen. Brug ikke `docker compose down -v`, medmindre du vil slette al data.
 Hvis port 27017 er optaget, så ret det første tal i `ports` i `docker-compose.yml`, fx til `127.0.0.1:27018:27017`, og brug den samme port i adressen i `.env`.
 
 ## Test
