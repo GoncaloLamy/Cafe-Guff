@@ -65,6 +65,6 @@
 **Vurdering:**
 - Agenten ændrede aldrig test/ eller eslint.config.js og spurgte før hver ændring, som AGENTS.md kræver.
 - De hårdkodede særtilfælde var det mindste, der gjorde hver test grøn. Først da 150 sekunder kom, tvang testen en generel løsning, og det var den refaktorering, vi bad om.
-- Prompten til 60 sekunder blev overflødig, fordi koden allerede fandt sted, så agenten skulle ikke ændre noget.
+- Prompten til 60 sekunder blev overflødig, fordi koden allerede lå i filen, så agenten skulle ikke ændre noget.
 - Under arbejdet var `npm run check` rød på lint, indtil #77 og PR #78 er merget. Efter refaktoreringen og kompleksitetsrettelsen var check grøn med 130 tests og lint uden fejl.
 - En Vitest worker crashede to gange, i waitingSeconds.test.js og under en check. Begge gange var næste kørsel grøn, og årsagen er ukendt.
