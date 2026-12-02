@@ -3,7 +3,7 @@ export function buildOrderView(order, menu) {
         table: order.table,
         dishes: order.dishIds.map((dishId, index) => ({
             ...menu.find((dish) => dish.id === dishId),
-            note: order.notes[index],
+            note: order.notes[index] || null,
         })),
     };
 }

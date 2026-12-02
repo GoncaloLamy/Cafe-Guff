@@ -43,8 +43,8 @@ describe('buildOrderView', () => {
         expect(result.dishes[0].note).toBe('Extra Cheese');
 
     });
-    it('buildOrderView_dishWithEmptyNote_returnsNoNote', () => {
 
+    it('buildOrderView_dishWithEmptyNote_returnsNoNote', () => {
         // Arrange
         const order = { id: 'abc', table: 4, dishIds: ['1'], notes: [''] };
 
@@ -53,11 +53,29 @@ describe('buildOrderView', () => {
 
         // Assert
         expect(result.dishes[0].note).toBe('');
-
     });
 
-    it.todo('buildOrderView_unknownDishId_returnsFallbackName');
-});
+    it('buildOrderView_dishWithEmptyNote_returnsNullNote', () => {
+        // Arrange
+        const order = { id: 'abc', table: 4, dishIds: ['1'], notes: [''] };
+
+        // Act
+        const result = buildOrderView(order, menu);
+
+        // Assert
+        expect(result.dishes[0].note).toBeNull();
+    });
+
+    it('buildOrderView_unknownDishId_returnsFallbackName', () => {
+         // Arrange
+        const order = { id: 'abc', table: 4, dishIds: ['9999'], notes: [''] };
+
+        // Act
+        const result = buildOrderView(order, menu);
+
+        // Assert
+        expect(result.dishes[0].name).toBe('Ukendt ret');
+    });
 
 describe('findNewOrders', () => {
     it.todo('findNewOrders_sameOrders_returnsEmptyList', () => {
