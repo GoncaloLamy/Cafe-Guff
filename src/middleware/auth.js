@@ -24,6 +24,16 @@ export function createRequireAuth(authService) {
     };
 }
 
+export function createOptionalAuth(authService) {
+    return (req, res, next) => {
+        const session = authService.getSession(getToken(req));
+        if (session) {
+            req.auth = { id: session.id, role: session.role };
+        }
+        next();
+    };
+}
+
 export function createRequireRole(role) {
     return (req, res, next) => {
         if (req.auth?.role !== role) {
