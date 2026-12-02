@@ -5,3 +5,7 @@ export function buildOrderPayload(table, lines) {
         notes: lines.map((line) => (line.note ?? '').trim()),
     };
 }
+
+export function canSend(table, lines) {
+    return true;
+}

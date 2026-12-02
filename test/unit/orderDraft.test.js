@@ -82,7 +82,7 @@ describe('buildOrderPayload', () => {
 });
 
 describe('canSend', () => {
-    it.todo('canSend_tableAndOneDish_returnsTrue', () => {
+    it('canSend_tableAndOneDish_returnsTrue', () => {
         // Arrange
         const items = [{ dishId: '1', note: '' }];
 
