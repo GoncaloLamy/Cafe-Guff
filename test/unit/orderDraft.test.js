@@ -137,7 +137,7 @@ describe('canSend', () => {
         expect(result).toBe(false);
     });
 
-    it.todo('canSend_tableDecimal_returnsFalse', () => {
+    it('canSend_tableDecimal_returnsFalse', () => {
         // Arrange
         const items = [{ dishId: '1', note: '' }];
 
