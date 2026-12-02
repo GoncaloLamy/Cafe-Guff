@@ -1,11 +1,12 @@
 import createInMemoryBillRepository from './inMemoryBillRepository.js';
 import createInMemoryKitchenNotificationRepository from './inMemoryKitchenNotificationRepository.js';
 
-function createOrder(id, { tableNumber, dishIds, notes, total, createdAt }) {
+function createOrder(id, { tableNumber, dishIds, items = [], notes, total, createdAt }) {
     return {
         id: String(id),
         tableNumber,
         dishIds: [...dishIds],
+        items: [...items],
         notes: [...notes],
         total,
         createdAt,
@@ -43,6 +44,22 @@ function updateOrderStatus(orders, id, status) {
     return order;
 }
 
+function matchesOrderDate(order, date) {
+    return !date || order.createdAt?.slice(0, 10) === date;
+}
+
+function matchesOrderWaiter(order, waiter) {
+    return !waiter || String(order.waiterId ?? order.waiter ?? '') === waiter;
+}
+
+function matchesOrderFilters(order, date, waiter) {
+    return matchesOrderDate(order, date) && matchesOrderWaiter(order, waiter);
+}
+
+function findOrders(orders, { date, waiter } = {}) {
+    return orders.filter((order) => matchesOrderFilters(order, date, waiter));
+}
+
 function createKitchenOrderMethods(orders) {
     const sentOrderIds = [];
     return {
@@ -64,17 +81,21 @@ export default function createInMemoryOrderRepository() {
             orders.push(order);
             return order;
         },
+        findAll: async (filters) => findOrders(orders, filters),
         findById: async (id) => orders.find((order) => order.id === String(id)) ?? null,
         ...createInMemoryKitchenNotificationRepository(notifications),
         ...createKitchenOrderMethods(orders),
         ...createInMemoryBillRepository(orders),
-        update: async (id, { dishIds, notes, total }) => {
+        update: async (id, { dishIds, items, notes, total }) => {
             const order = orders.find((item) => item.id === String(id));
             if (!order) {
                 return null;
             }
 
             order.dishIds = [...dishIds];
+            if (items) {
+                order.items = [...items];
+            }
             order.notes = [...notes];
             order.total = total;
             return order;

@@ -51,6 +51,21 @@ describe('Mongo order repository', () => {
         expect(found).toEqual(created);
     });
 
+    it('create_orderItemsSnapshot_survivesRepositoryReload', async () => {
+        // Arrange
+        const orderWithItems = {
+            ...orderData,
+            items: [{ id: '1', name: 'Soup of the day', price: 65 }],
+        };
+
+        // Act
+        const created = await repository.create(orderWithItems);
+        const found = await createMongoOrderRepository().findById(created.id);
+
+        // Assert
+        expect(found.items).toEqual(orderWithItems.items);
+    });
+
     it('findById_unknownOrInvalidId_returnsNull', async () => {
         // Arrange
         // Act

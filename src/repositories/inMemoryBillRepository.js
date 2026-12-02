@@ -8,6 +8,7 @@ function splitOrder(orders, id, bills, firstBillId) {
         id: String(firstBillId + index),
         tableNumber: order.tableNumber,
         dishIds: [...bill.dishIds],
+        items: bill.items ?? [],
         price: bill.price,
         paid: false,
     }));

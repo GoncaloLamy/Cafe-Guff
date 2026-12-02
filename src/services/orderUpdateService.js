@@ -1,4 +1,4 @@
-import { calculateTotal, findActiveOrder } from './orderRules.js';
+import { createOrderItems, findActiveOrder } from './orderRules.js';
 
 function findRemovedDishes(previousDishIds, nextDishIds) {
     const remainingDishIds = [...previousDishIds];
@@ -35,6 +35,15 @@ function hasValidNotes(notes, dishIds) {
     return notes === undefined || notes.length === dishIds.length;
 }
 
+async function getUpdatedItemsAndTotal(currentOrder, dishIds, validDishIds, menuRepository) {
+    if (dishIds === undefined) {
+        return { items: currentOrder.items, total: currentOrder.total };
+    }
+
+    const items = await createOrderItems(validDishIds, menuRepository);
+    return { items, total: items.reduce((sum, item) => sum + item.price, 0) };
+}
+
 async function notifyRemovedDishes(orderRepository, order, removedDishIds) {
     for (const dishId of removedDishIds) {
         await orderRepository.addKitchenNotification({
@@ -62,14 +71,18 @@ async function updateOrder(orderRepository, menuRepository, orderInput) {
         return { error: 'invalid-order' };
     }
 
-    const total = dishIds === undefined
-        ? currentOrder.total
-        : await calculateTotal(validDishIds, menuRepository);
+    const { items, total } = await getUpdatedItemsAndTotal(
+        currentOrder,
+        dishIds,
+        validDishIds,
+        menuRepository,
+    );
     const removedDishIds = dishIds === undefined
         ? []
         : findRemovedDishes(currentOrder.dishIds, validDishIds);
     const order = await orderRepository.update(id, {
         dishIds: validDishIds,
+        items,
         notes: getUpdatedNotes(notes, dishIds, currentOrder),
         total,
     });

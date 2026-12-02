@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 const billSchema = new mongoose.Schema({
     tableNumber: { type: Number, required: true },
     dishIds: [String],
+    items: [{ id: String, name: String, price: Number }],
     price: { type: Number, required: true },
     paid: { type: Boolean, default: false },
 });
@@ -10,6 +11,7 @@ const billSchema = new mongoose.Schema({
 const orderSchema = new mongoose.Schema({
     tableNumber: { type: Number, required: true },
     dishIds: [String],
+    items: [{ id: String, name: String, price: Number }],
     notes: [String],
     total: { type: Number, required: true },
     createdAt: { type: Date, required: true },

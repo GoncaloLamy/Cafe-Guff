@@ -25,6 +25,7 @@ async function splitOrder(billService, req, res) {
             id: bill.id,
             table: bill.tableNumber,
             dishIds: bill.dishIds,
+            items: bill.items,
             price: bill.price,
             paid: bill.paid,
         })),
@@ -45,6 +46,7 @@ async function closeBill(billService, req, res) {
         id: bill.id,
         table: bill.tableNumber,
         dishIds: bill.dishIds,
+        items: bill.items,
         price: bill.price,
         paid: bill.paid,
     });

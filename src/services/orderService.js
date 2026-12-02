@@ -1,5 +1,5 @@
 import createOrderUpdateService from './orderUpdateService.js';
-import { calculateTotal, findActiveOrder } from './orderRules.js';
+import { calculateTotal, createOrderItems, findActiveOrder } from './orderRules.js';
 export { calculateTotal, findActiveOrder };
 
 async function createOrder(orderRepository, menuRepository, orderInput) {
@@ -9,10 +9,12 @@ async function createOrder(orderRepository, menuRepository, orderInput) {
         return null;
     }
 
-    const total = await calculateTotal(validDishIds, menuRepository);
+    const items = await createOrderItems(validDishIds, menuRepository);
+    const total = items.reduce((sum, item) => sum + item.price, 0);
     return orderRepository.create({
         tableNumber,
         dishIds: validDishIds,
+        items,
         notes: notes ?? validDishIds.map(() => ''),
         total,
         createdAt: new Date().toISOString(),
@@ -37,6 +39,10 @@ async function sendOrder(orderRepository, id) {
 
 async function getKitchenOrders(orderRepository) {
     return orderRepository.findSent();
+}
+
+async function getOrderHistory(orderRepository, filters) {
+    return orderRepository.findAll(filters);
 }
 
 async function closeOrder(orderRepository, id) {
@@ -79,7 +85,8 @@ export default function createOrderService(orderRepository, menuRepository) {
             }),
         sendOrder: (id) => sendOrder(orderRepository, id),
         getKitchenOrders: () => getKitchenOrders(orderRepository),
-        updateOrder,
+        getOrderHistory: (filters) => getOrderHistory(orderRepository, filters),
+        updateOrder: (id, dishIds, notes) => updateOrder(id, dishIds, notes),
         closeOrder: (id) => closeOrder(orderRepository, id),
         cancelOrder: (id) => cancelOrder(orderRepository, id),
     };

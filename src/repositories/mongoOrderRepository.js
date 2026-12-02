@@ -63,6 +63,19 @@ export default function createMongoOrderRepository() {
             const doc = await Order.create({ ...data, createdAt: new Date(data.createdAt) });
             return toOrder(doc.toObject());
         },
+        findAll: async ({ date, waiter } = {}) => {
+            const query = {};
+            if (date) {
+                const start = new Date(`${date}T00:00:00.000Z`);
+                const end = new Date(start);
+                end.setUTCDate(end.getUTCDate() + 1);
+                query.createdAt = { $gte: start, $lt: end };
+            }
+            if (waiter) {
+                query.waiterId = waiter;
+            }
+            return (await Order.find(query).sort({ createdAt: -1 }).lean()).map(toOrder);
+        },
         findById: guardId(async (id) => toOrder(await Order.findById(id).lean())),
         send: guardId(sendOrder),
         findSent: async () => {
@@ -73,8 +86,7 @@ export default function createMongoOrderRepository() {
             return docs.map(toOrder);
         },
         updateStatus: guardId((id, status) => updateOrder(id, { status })),
-        update: guardId((id, { dishIds, notes, total }) =>
-            updateOrder(id, { dishIds, notes, total })),
+        update: guardId((id, changes) => updateOrder(id, changes)),
         close: guardId((id) => updateOrder(id, { paid: true })),
         findBillById: guardId(findBill),
         closeBill: guardId(closeBill),

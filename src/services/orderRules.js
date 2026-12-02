@@ -9,6 +9,14 @@ export async function calculateTotal(dishIds, menuRepository) {
     }, 0);
 }
 
+export async function createOrderItems(dishIds, menuRepository) {
+    const menuItems = await menuRepository.findAll();
+    return dishIds.map((dishId) => {
+        const menuItem = menuItems.find((item) => String(item.id) === String(dishId));
+        return { id: String(menuItem.id), name: menuItem.name, price: menuItem.price };
+    });
+}
+
 export function getKitchenIndicator(order, now = Date.now()) {
     if (order.status === 'cancelled') return null;
     const waitingMinutes = (now - new Date(order.sentAt).getTime()) / 60000;
