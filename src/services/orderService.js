@@ -3,7 +3,7 @@ import { calculateTotal, createOrderItems, findActiveOrder } from './orderRules.
 export { calculateTotal, findActiveOrder };
 
 async function createOrder(orderRepository, menuRepository, orderInput) {
-    const { tableNumber, dishIds, notes } = orderInput;
+    const { tableNumber, dishIds, notes, waiterId } = orderInput;
     const validDishIds = await menuRepository.filterValidIds(dishIds);
     if (validDishIds.length !== dishIds.length) {
         return null;
@@ -17,6 +17,7 @@ async function createOrder(orderRepository, menuRepository, orderInput) {
         items,
         notes: notes ?? validDishIds.map(() => ''),
         total,
+        waiterId,
         createdAt: new Date().toISOString(),
     });
 }
@@ -43,6 +44,11 @@ async function getKitchenOrders(orderRepository) {
 
 async function getOrderHistory(orderRepository, filters) {
     return orderRepository.findAll(filters);
+}
+
+async function getOrderById(orderRepository, id) {
+    const order = await orderRepository.findById(id);
+    return order ? { order } : { error: 'order-not-found' };
 }
 
 async function closeOrder(orderRepository, id) {
@@ -77,15 +83,17 @@ async function cancelOrder(orderRepository, id) {
 export default function createOrderService(orderRepository, menuRepository) {
     const updateOrder = createOrderUpdateService(orderRepository, menuRepository);
     return {
-        createOrder: (tableNumber, dishIds, notes) =>
+        createOrder: (tableNumber, dishIds, notes, waiterId) =>
             createOrder(orderRepository, menuRepository, {
                 tableNumber,
                 dishIds,
                 notes,
+                waiterId,
             }),
         sendOrder: (id) => sendOrder(orderRepository, id),
         getKitchenOrders: () => getKitchenOrders(orderRepository),
         getOrderHistory: (filters) => getOrderHistory(orderRepository, filters),
+        getOrderById: (id) => getOrderById(orderRepository, id),
         updateOrder: (id, dishIds, notes) => updateOrder(id, dishIds, notes),
         closeOrder: (id) => closeOrder(orderRepository, id),
         cancelOrder: (id) => cancelOrder(orderRepository, id),

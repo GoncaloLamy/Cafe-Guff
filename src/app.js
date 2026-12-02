@@ -21,7 +21,7 @@ import createWeatherController from './controllers/weatherController.js';
 import createWeatherService from './services/weatherService.js';
 import createAuthService from './services/authService.js';
 import createAuthController from './controllers/authController.js';
-import { createRequireAuth, createRequireRole } from './middleware/auth.js';
+import { createOptionalAuth, createRequireAuth, createRequireRole } from './middleware/auth.js';
 
 function registerApiRoutes(app, services, middleware) {
     const {
@@ -32,7 +32,7 @@ function registerApiRoutes(app, services, middleware) {
         kitchenService,
         weatherService,
     } = services;
-    const { requireAuth, requireAdmin } = middleware;
+    const { optionalAuth, requireAuth, requireAdmin } = middleware;
 
     app.use('/api', createAuthRouter(
         createAuthController(authService),
@@ -48,6 +48,7 @@ function registerApiRoutes(app, services, middleware) {
         createOrderController(orderService, billService, kitchenService),
         requireAuth,
         requireAdmin,
+        optionalAuth,
     ));
     app.use('/api/weather', createWeatherRouter(createWeatherController(weatherService)));
 }
@@ -59,6 +60,14 @@ function createDependencies(options) {
         userRepository: options.userRepository ?? createInMemoryUserRepository(),
         fetch: options.fetch ?? globalThis.fetch,
         authEnabled: options.authEnabled ?? false,
+    };
+}
+
+function createAuthMiddleware(authService) {
+    return {
+        optionalAuth: createOptionalAuth(authService),
+        requireAuth: createRequireAuth(authService),
+        requireAdmin: createRequireRole('admin'),
     };
 }
 
@@ -77,8 +86,7 @@ export function createApp(options = {}) {
     const billService = createBillService(orderRepository, menuRepository);
     const weatherService = createWeatherService(fetch);
     const authService = createAuthService(userRepository);
-    const requireAuth = createRequireAuth(authService);
-    const requireAdmin = createRequireRole('admin');
+    const middleware = createAuthMiddleware(authService);
 
     app.use(logger);
     app.use(express.json());
@@ -92,10 +100,10 @@ export function createApp(options = {}) {
         billService,
         kitchenService,
         weatherService,
-    }, { requireAuth, requireAdmin });
+    }, middleware);
     registerLoginPageRoutes(app);
-    registerFrontendPageRoutes(app, authEnabled, requireAuth);
-    app.get('/admin-only-route', requireAuth, requireAdmin, (req, res) => {
+    registerFrontendPageRoutes(app, authEnabled, middleware.requireAuth);
+    app.get('/admin-only-route', middleware.requireAuth, middleware.requireAdmin, (req, res) => {
         res.status(200).json({ message: 'Access granted' });
     });
     app.use(express.static(path.join(import.meta.dirname, '..', 'public')));
