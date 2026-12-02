@@ -1,6 +1,6 @@
 import createBillController from './billController.js';
 import { formatOrder, sendOrderError } from './orderControllerHelpers.js';
-import { getKitchenIndicator } from '../services/orderRules.js';
+import { getKitchenIndicator, getWaitingSeconds } from '../services/orderRules.js';
 
 async function createOrder(orderService, req, res) {
     const { table, dishIds, notes } = req.body;
@@ -21,6 +21,7 @@ async function getKitchenOrders(orderService, res) {
     return res.status(200).json(orders.map((order) => ({
         ...formatOrder(order),
         indicator: getKitchenIndicator(order),
+        waitingSeconds: getWaitingSeconds(order),
     })));
 }
 
