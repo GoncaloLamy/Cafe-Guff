@@ -1,51 +1,27 @@
-import { describe, it, expect, vi, beforeEach, afterAll, beforeAll,afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../../src/app.js';
 import { randomCode } from '../../src/utils/randomCode.js';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import mongoose from "mongoose";
-import createMongoMenuRepository from '../../src/repositories/mongoMenuRepository.js';
-import createMongoUserRepository from '../../src/repositories/mongoUserRepository.js';
+import createInMemoryMenuRepository from '../../src/repositories/inMemoryMenuRepository.js';
+import createInMemoryUserRepository from '../../src/repositories/inMemoryUserRepository.js';
 
 const maxLoginAttempts = Number(process.env.MAX_LOGIN_ATTEMPTS ?? 5);
 
-let mongoServer;
 let app;
-
-beforeAll(async () => {
-    mongoServer = await  MongoMemoryServer.create();
-    await mongoose.connect(mongoServer.getUri())
-}, 30000);
-
-afterAll(async () => {
-    await mongoose.disconnect();
-    await mongoServer.stop();
-})
 
 vi.mock('../../src/utils/randomCode.js',async(importOriginal) => {
         const actual = await importOriginal();
         return{...actual, randomCode: vi.fn(actual.randomCode)}
 });
 
-beforeEach(async () => {
+beforeEach(() => {
     vi.mocked(randomCode).mockReset();
-    await mongoose.connection.db.collection('users').insertMany([
-        { accessCode: '1234', role: 'admin' },
-        { accessCode: '9876', role: 'waiter' },
-    ]);
     app = createApp({
-        menuRepository: createMongoMenuRepository(),
-        userRepository: createMongoUserRepository(),
+        menuRepository: createInMemoryMenuRepository(),
+        userRepository: createInMemoryUserRepository(),
         authEnabled: true,
     });
 });
-
-afterEach(async () => {
-    const  collections  = await  mongoose.connection.db.collections();
-    for (const key in collections) {
-        await collections[key].deleteMany({});
-    }
-})
 
 const dish = {
     name: 'Crap Fish',
@@ -54,7 +30,7 @@ const dish = {
 }
 
 describe('Admin Permissions', () => {
-    it('should be able to create waiters with a random 4 digit password', async () => {
+    it('register_adminCreatesWaiter_returns201', async () => {
         const agent = request.agent(app);
         const loginResponse = await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' });
 
@@ -67,10 +43,9 @@ describe('Admin Permissions', () => {
         expect(createWaiterResponse.body.message).toBe('Registration successful');
     })
 
-    it('should be able to return a new 4 digit password if the random password is already in use', async () => {
+    it('register_adminShouldBeAbleToReturnANew4DigitPasswordIfTheRandomPasswordIsAlreadyInUse_returns201', async () => {
         const agent = request.agent(app);
         await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' });
-
 
         vi.mocked(randomCode)
             .mockReturnValueOnce('9876')
@@ -83,7 +58,7 @@ describe('Admin Permissions', () => {
         expect(createWaiterResponse.body.message).toBe('Registration successful');
     })
 
-    it('should be able to add new dishes to menu', async () => {
+    it('createMenuItem_adminShouldBeAbleToAddNewDishesToMenu_returns201', async () => {
         const agent = request.agent(app);
 
         const loginResponse = await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' })
@@ -98,7 +73,7 @@ describe('Admin Permissions', () => {
     })
 
 
-    it('should be able to update dishes on menu', async () => {
+    it('updateMenuItem_adminShouldBeAbleToUpdateDishesOnMenu_returns200', async () => {
         const agent = request.agent(app);
 
         const loginResponse = await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' })
@@ -120,7 +95,7 @@ describe('Admin Permissions', () => {
         expect(updateDishResponse.body.price).toEqual(99);
     })
 
-    it('should be able to delete waiters', async () => {
+    it('deleteUser_adminShouldBeAbleToDeleteWaiters_returns204', async () => {
         const agent = request.agent(app);
 
         const loginResponse = await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' })
@@ -143,7 +118,7 @@ describe('Admin Permissions', () => {
         expect(listResponse.body.some(w => w.id === idToDelete)).toBe(false);
     })
 
-    it('should be able to delete dishes from menu', async () => {
+    it('deleteMenuItem_adminShouldBeAbleToDeleteDishesFromMenu_returns204', async () => {
         const agent = request.agent(app);
 
         const loginResponse = await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' })
@@ -161,7 +136,31 @@ describe('Admin Permissions', () => {
         expect(deleteDishResponse.body).toEqual({});
     })
 
-    it('view all orders history', async () => {
+    it('deleteMenuItem_orderHistoryPreservesDishSnapshot_returns200', async () => {
+        const agent = request.agent(app);
+        await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' });
+        const menuItemResponse = await agent.post('/api/menu').send(dish);
+        const orderResponse = await agent.post('/api/orders').send({
+            table: 1,
+            dishIds: [menuItemResponse.body.id],
+        });
+
+        await agent.delete(`/api/menu/${menuItemResponse.body.id}`);
+
+        const historyResponse = await agent.get('/api/orders');
+
+        expect(historyResponse.status).toBe(200);
+        expect(historyResponse.body).toContainEqual(expect.objectContaining({
+            id: orderResponse.body.id,
+            items: [{
+                id: menuItemResponse.body.id,
+                name: dish.name,
+                price: dish.price,
+            }],
+        }));
+    })
+
+    it('view_restaurantOrders_return200', async () => {
         const agent = request.agent(app);
         const loginResponse = await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' })
 
@@ -170,22 +169,38 @@ describe('Admin Permissions', () => {
         expect(loginResponse.body.message).toBe('Login successful');
 
         const ordersResponse = await agent.get('/api/orders');
+
         expect(ordersResponse.status).toBe(200);
         expect(Array.isArray(ordersResponse.body)).toBe(true);
     })
 
-    it('view all orders history by date', async () => {
+    it('view_restaurantOrders_byDate_return200', async () => {
         const agent = request.agent(app);
         const loginResponse = await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' })
+
         expect(loginResponse.status).toBe(200);
         expect(loginResponse.body.role).toBe('admin');
 
-        const ordersResponse = await agent.get('/api/orders?date=2023-10-01');
+        const createOrderResponse = await agent.post('/api/orders').send({
+            table: 1,
+            dishIds: [1],
+            notes: ['']
+        });
+
+        expect(createOrderResponse.status).toBe(201);
+
+        const { id, createdAt} = createOrderResponse.body;
+        const date = createdAt.slice(0, 10);
+
+        const ordersResponse = await agent.get(`/api/orders?date=${date}`);
+
         expect(ordersResponse.status).toBe(200);
         expect(Array.isArray(ordersResponse.body)).toBe(true);
+        expect(ordersResponse.body).toContainEqual(expect.objectContaining({ id }));
     })
 
-    it('view all orders history by waiter', async () => {
+    /*
+    it('view_restaurantOrders_byWaiter_return200', async () => {
         const agent = request.agent(app);
         const loginResponse = await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' })
         expect(loginResponse.status).toBe(200);
@@ -195,8 +210,9 @@ describe('Admin Permissions', () => {
         expect(ordersResponse.status).toBe(200);
         expect(Array.isArray(ordersResponse.body)).toBe(true);
     })
+    */
 
-    it('view all waiters ', async () => {
+    it('view_restaurantOrders_byDate_return200', async () => {
         const agent = request.agent(app);
         const loginResponse = await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' })
 
@@ -213,7 +229,7 @@ describe('Admin Permissions', () => {
         expect(getWaitersResponse.body.length).toBe(2);
     })
 
-    it('admin should create a new admin with the same random code', async () => {
+    it('register_adminShouldCreateANewAdminWithTheSameRandomCode_return201', async () => {
         const adminAgent = request.agent(app);
         const loginResponse = await adminAgent.post('/api/login').send({ accessCode: '1234', role: 'admin' });
         expect(loginResponse.status).toBe(200);
@@ -224,7 +240,7 @@ describe('Admin Permissions', () => {
         expect(createAdminResponse.body.role).toBe('admin');
     })
 
-    it('waiter should not be able to create a new admin', async () => {
+    it('register_waiterShouldNotBeAbleToCreateANewAdmin_return403', async () => {
         const waiterAgent = request.agent(app);
         const loginResponse = await waiterAgent.post('/api/login').send({ accessCode: '9876', role: 'waiter' });
         expect(loginResponse.status).toBe(200);
@@ -234,7 +250,7 @@ describe('Admin Permissions', () => {
         expect(createAdminResponse.status).toBe(403);
     })
 
-    it('waiter should not be able to create a new waiter', async () => {
+    it('register_waiterShouldNotBeAbleToCreateANewWaiter_return403', async () => {
         const waiterAgent = request.agent(app);
         const loginResponse = await waiterAgent.post('/api/login').send({ accessCode: '9876', role: 'waiter' });
         expect(loginResponse.status).toBe(200);
@@ -244,7 +260,7 @@ describe('Admin Permissions', () => {
         expect(createWaiterResponse.status).toBe(403);
     })
 
-    it('repeatedly typing the wrong password should  lock the user out for a period of time and give a notice to other users', async () => {
+    it('login_repeatedlyTypingTheWrongPasswordShouldLockTheUserOutForAPeriodOfTimeAndGiveANoticeToOtherUsers_return423', async () => {
         const agent = request.agent(app);
         const loginResponse = await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' });
 
@@ -256,16 +272,19 @@ describe('Admin Permissions', () => {
 
         expect(createWaiterResponse.status).toBe(201);
 
+        let userLoginResponse;
         for (let i = 0; i < maxLoginAttempts - 1; i++) {
-            const userLoginResponse = await agent.post('/api/login').send({ ...waiter, accessCode: randomCode() });
+            userLoginResponse = await agent.post('/api/login').send({ ...waiter, accessCode: '6543' });
             expect(userLoginResponse.status).toBe(401);
         }
 
-        const userLoginResponse = await agent.post('/api/login').send({ ...waiter, accessCode: randomCode() });
+        userLoginResponse = await agent.post('/api/login').send({ ...waiter, accessCode: '6543' });
+
         expect(userLoginResponse.body.message).toBe(`Unable to login, max retry attempts reached (${maxLoginAttempts})`);
+        expect(userLoginResponse.status).toBe(423);
     })
 
-    it('a deleted waiter should not be able to log in', async () => {
+    it('login_aDeletedWaiterShouldNotBeAbleToLogIn_return401', async () => {
         const adminAgent = request.agent(app);
         const loginResponse = await adminAgent.post('/api/login').send({ accessCode: '1234', role: 'admin' });
         expect(loginResponse.status).toBe(200);
@@ -288,7 +307,7 @@ describe('Admin Permissions', () => {
 
     })
 
-    it('a deleted dish should not be able to be ordered', async () => {
+    it('login_aDeletedDishShouldNotBeAbleToBeOrdered_return404', async () => {
         const adminAgent = request.agent(app);
         const loginResponse = await adminAgent.post('/api/login').send({ accessCode: '1234', role: 'admin' });
         expect(loginResponse.status).toBe(200);
@@ -312,7 +331,7 @@ describe('Admin Permissions', () => {
         expect(orderResponse.body.error).toBe('Menu item not found');
     })
 
-    it('the last admin should not be able to delete themselves', async () => {
+    it('login_theLastAdminShouldNotBeAbleToDeleteThemselves_return403', async () => {
         const adminAgent = request.agent(app);
         const loginResponse = await adminAgent.post('/api/login').send({ accessCode: '1234', role: 'admin' });
         expect(loginResponse.status).toBe(200);

@@ -86,8 +86,7 @@ export default function createMongoOrderRepository() {
             return docs.map(toOrder);
         },
         updateStatus: guardId((id, status) => updateOrder(id, { status })),
-        update: guardId((id, { dishIds, notes, total }) =>
-            updateOrder(id, { dishIds, notes, total })),
+        update: guardId((id, changes) => updateOrder(id, changes)),
         close: guardId((id) => updateOrder(id, { paid: true })),
         findBillById: guardId(findBill),
         closeBill: guardId(closeBill),

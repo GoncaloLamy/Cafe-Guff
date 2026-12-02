@@ -3,6 +3,11 @@ export function toBill(bill) {
         id: String(bill._id),
         tableNumber: bill.tableNumber,
         dishIds: bill.dishIds,
+        items: bill.items?.map((item) => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+        })) ?? [],
         price: bill.price,
         paid: bill.paid,
     };
@@ -16,6 +21,11 @@ export function toOrder(doc) {
         id: String(doc._id),
         tableNumber: doc.tableNumber,
         dishIds: doc.dishIds,
+        items: doc.items?.map((item) => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+        })) ?? [],
         notes: doc.notes,
         total: doc.total,
         createdAt: doc.createdAt.toISOString(),

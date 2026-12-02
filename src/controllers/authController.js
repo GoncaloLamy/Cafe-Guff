@@ -45,7 +45,7 @@ async function login(authService, req, res) {
 function sendLoginResponse(session, res) {
     if (session?.error === 'max-retry-attempts') {
         const maxLoginAttempts = Number(process.env.MAX_LOGIN_ATTEMPTS ?? 5);
-        return res.status(401).json({
+        return res.status(423).json({
             message: `Unable to login, max retry attempts reached (${maxLoginAttempts})`,
         });
     }

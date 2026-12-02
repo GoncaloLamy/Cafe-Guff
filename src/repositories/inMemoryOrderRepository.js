@@ -1,11 +1,12 @@
 import createInMemoryBillRepository from './inMemoryBillRepository.js';
 import createInMemoryKitchenNotificationRepository from './inMemoryKitchenNotificationRepository.js';
 
-function createOrder(id, { tableNumber, dishIds, notes, total, createdAt }) {
+function createOrder(id, { tableNumber, dishIds, items = [], notes, total, createdAt }) {
     return {
         id: String(id),
         tableNumber,
         dishIds: [...dishIds],
+        items: [...items],
         notes: [...notes],
         total,
         createdAt,
@@ -85,13 +86,16 @@ export default function createInMemoryOrderRepository() {
         ...createInMemoryKitchenNotificationRepository(notifications),
         ...createKitchenOrderMethods(orders),
         ...createInMemoryBillRepository(orders),
-        update: async (id, { dishIds, notes, total }) => {
+        update: async (id, { dishIds, items, notes, total }) => {
             const order = orders.find((item) => item.id === String(id));
             if (!order) {
                 return null;
             }
 
             order.dishIds = [...dishIds];
+            if (items) {
+                order.items = [...items];
+            }
             order.notes = [...notes];
             order.total = total;
             return order;

@@ -24,6 +24,12 @@ function isCompleteSplit(orderDishIds, bills) {
     return remainingDishes.length === 0;
 }
 
+function getBillItems(orderItems, dishIds) {
+    return dishIds.map((dishId) =>
+        orderItems.find((item) => item.id === String(dishId)),
+    ).filter(Boolean);
+}
+
 async function splitOrder(orderRepository, menuRepository, id, bills) {
     const result = await findActiveOrder(orderRepository, id);
     if (result.error) {
@@ -39,9 +45,18 @@ async function splitOrder(orderRepository, menuRepository, id, bills) {
 
     const pricedBills = await Promise.all(bills.map(async (bill) => ({
         dishIds: bill.map(String),
-        price: await calculateTotal(bill.map(String), menuRepository),
+        items: getBillItems(result.order.items ?? [], bill),
+        price: await getBillPrice(menuRepository, bill, result.order.items ?? []),
     })));
     return { bills: await orderRepository.split(id, pricedBills) };
+}
+
+async function getBillPrice(menuRepository, dishIds, orderItems) {
+    const items = getBillItems(orderItems, dishIds);
+    if (items.length === dishIds.length) {
+        return items.reduce((total, item) => total + item.price, 0);
+    }
+    return calculateTotal(dishIds.map(String), menuRepository);
 }
 
 export default function createBillService(orderRepository, menuRepository) {

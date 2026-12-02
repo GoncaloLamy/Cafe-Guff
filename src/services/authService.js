@@ -6,10 +6,16 @@ const lockoutDurationMs = 5 * 60 * 1000;
 function createLogin({ userRepository, maxLoginAttempts, sessions, failedAttempts, lockedUntil }) {
     return async (accessCode, clientId) => {
         const lockExpiry = lockedUntil.get(clientId);
-        if (lockExpiry && lockExpiry > Date.now()) {
-            return { error: 'max-retry-attempts' };
+        
+        if (lockExpiry) {
+            if (lockExpiry > Date.now()) {
+                lockedUntil.set(clientId, Date.now() + lockoutDurationMs);
+                return { error: 'max-retry-attempts' };
+            }
+
+            lockedUntil.delete(clientId);
+            failedAttempts.delete(clientId);
         }
-        lockedUntil.delete(clientId);
 
         const user = await userRepository.findByAccessCode(accessCode);
         if (!user) {

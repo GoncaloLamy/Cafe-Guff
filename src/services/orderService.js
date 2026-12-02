@@ -1,5 +1,5 @@
 import createOrderUpdateService from './orderUpdateService.js';
-import { calculateTotal, findActiveOrder } from './orderRules.js';
+import { calculateTotal, createOrderItems, findActiveOrder } from './orderRules.js';
 export { calculateTotal, findActiveOrder };
 
 async function createOrder(orderRepository, menuRepository, orderInput) {
@@ -9,10 +9,12 @@ async function createOrder(orderRepository, menuRepository, orderInput) {
         return null;
     }
 
-    const total = await calculateTotal(validDishIds, menuRepository);
+    const items = await createOrderItems(validDishIds, menuRepository);
+    const total = items.reduce((sum, item) => sum + item.price, 0);
     return orderRepository.create({
         tableNumber,
         dishIds: validDishIds,
+        items,
         notes: notes ?? validDishIds.map(() => ''),
         total,
         createdAt: new Date().toISOString(),

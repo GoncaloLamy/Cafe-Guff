@@ -113,6 +113,10 @@ Svar (201):
   "id": "1",
   "table": 3,
   "dishIds": ["1", "2"],
+  "items": [
+    { "id": "1", "name": "Soup of the day", "price": 65 },
+    { "id": "2", "name": "Grilled sandwich", "price": 85 }
+  ],
   "notes": ["No onions", "Extra cheese"],
   "total": 150,
   "createdAt": "2026-11-25T15:21:23.083Z",
@@ -132,8 +136,16 @@ Svar (201):
 ```json
 {
   "bills": [
-    { "id": "1", "table": 3, "dishIds": ["1"], "price": 65, "paid": false },
-    { "id": "2", "table": 3, "dishIds": ["2"], "price": 85, "paid": false }
+    {
+      "id": "1", "table": 3, "dishIds": ["1"],
+      "items": [{ "id": "1", "name": "Soup of the day", "price": 65 }],
+      "price": 65, "paid": false
+    },
+    {
+      "id": "2", "table": 3, "dishIds": ["2"],
+      "items": [{ "id": "2", "name": "Grilled sandwich", "price": 85 }],
+      "price": 85, "paid": false
+    }
   ]
 }
 ```
@@ -202,7 +214,7 @@ Svaret indeholder aktuel temperatur, vindhastighed, vindretning, regn, følt tem
 
 `GET /api/users` viser tjenerne, og `DELETE /api/users/:id` fjerner en bruger. Kun ejeren har adgang; sidste ejer kan ikke fjernes (403), og et ukendt bruger-id giver 404.
 
-Ejeren kan oprette, opdatere og fjerne menuretter med `POST /api/menu`, `PUT /api/menu/:id` og `DELETE /api/menu/:id`. Ugyldigt input giver 400, og et ukendt menuid ved opdatering eller sletning giver 404.
+Ejeren kan oprette, opdatere og fjerne menuretter med `POST /api/menu`, `PUT /api/menu/:id` og `DELETE /api/menu/:id`. Ugyldigt input giver 400, og et ukendt menuid ved opdatering eller sletning giver 404. Ordrer gemmer et øjebliksbillede af rettens id, navn og pris, så tidligere ordrer og regninger bevarer oplysningerne, når en ret fjernes fra menuen.
 
 ## Test
 
