@@ -32,19 +32,45 @@ describe('buildOrderView', () => {
         expect(result.table).toBe(4);
     });
 
-    it.todo('buildOrderView_dishWithNote_returnsNote', () => {
+    it('buildOrderView_dishWithNote_returnsNote', () => {
         // Arrange
         const order = { id: 'abc', table: 4, dishIds: ['1'], notes: ['Extra Cheese'] };
 
+        // Act
+        const result = buildOrderView(order,menu);
+
+        // Assert
+        expect(result.dishes[0].note).toBe('Extra Cheese');
+
     });
-    it.todo('buildOrderView_dishWithEmptyNote_returnsNoNote');
+    it('buildOrderView_dishWithEmptyNote_returnsNoNote', () => {
+
+        // Arrange
+        const order = { id: 'abc', table: 4, dishIds: ['1'], notes: [''] };
+
+        // Act
+        const result = buildOrderView(order,menu);
+
+        // Assert
+        expect(result.dishes[0].note).toBe('');
+
+    });
+
     it.todo('buildOrderView_unknownDishId_returnsFallbackName');
 });
 
 describe('findNewOrders', () => {
-    it.todo('findNewOrders_sameOrders_returnsEmptyList');
-    it.todo('findNewOrders_extraOrder_returnsOnlyTheNewOrder');
-    it.todo('findNewOrders_emptyPrevious_returnsAllOrders');
+    it.todo('findNewOrders_sameOrders_returnsEmptyList', () => {
+
+    });
+
+    it.todo('findNewOrders_extraOrder_returnsOnlyTheNewOrder', () => {
+
+
+    });
+    it.todo('findNewOrders_emptyPrevious_returnsAllOrders', () => {
+
+    });
 });
 
 // Testes kun manuelt (siden): hent med få sekunders mellemrum, createElement og textContent,
