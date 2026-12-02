@@ -109,4 +109,24 @@ describe('Bestillinger', () => {
 
         expect(bill.status).toBe(404);
     });
+
+    it('order_shouldShowOrderFromSpecifiDate_returnDate', async () => {
+        const agent = request.agent(app);
+        await agent.post('/api/login').send(adminCreds);
+
+        const order = await agent.post('/api/orders').send({
+            table: 1,
+            dishIds: [1],
+            notes: ['']
+        });
+
+        const date = new Date(order.body.date).toISOString().split('T')[0];
+        const orders = await agent.get(`/api/orders?date=${date}`);
+
+        expect(orders.status).toBe(200);
+        expect(orders.body.length).toBeGreaterThan(0);
+        expect(orders.body[0]).toHaveProperty('date');
+        const orderDate = new Date(orders.body[0].date).toISOString().split('T')[0];
+        expect(orderDate).toBe(date);
+    });
 });
