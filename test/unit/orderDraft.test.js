@@ -148,7 +148,7 @@ describe('canSend', () => {
         expect(result).toBe(false);
     });
 
-    it.todo('canSend_tableNotANumber_returnsFalse', () => {
+    it('canSend_tableNotANumber_returnsFalse', () => {
         // Arrange
         const items = [{ dishId: '1', note: '' }];
 
@@ -158,7 +158,7 @@ describe('canSend', () => {
         // Assert
         expect(result).toBe(false);
     });
-    it.todo('canSend_tableWithSpaces_returnsTrue', () => {
+    it('canSend_tableWithSpaces_returnsTrue', () => {
         // Arrange
         const items = [{ dishId: '1', note: '' }];
 
@@ -169,5 +169,3 @@ describe('canSend', () => {
         expect(result).toBe(true);
     });
 });
-
-// npx vitest run test/unit/orderDraft.test.js

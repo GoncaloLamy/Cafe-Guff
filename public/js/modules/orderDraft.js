@@ -7,5 +7,6 @@ export function buildOrderPayload(table, lines) {
 }
 
 export function canSend(table, lines) {
-    return Number.isInteger(table) && table > 0 && lines.length > 0;
+    const normalizedTable = typeof table === 'string' ? Number(table.trim()) : table;
+    return Number.isInteger(normalizedTable) && normalizedTable > 0 && lines.length > 0;
 }
