@@ -8,5 +8,6 @@ export function splitOrders(orders) {
 export function buildRemoveDishPayload(order, index) {
     return {
         dishIds: order.dishIds.filter((dishId, dishIndex) => dishIndex !== index),
+        notes: order.notes.filter((note, noteIndex) => noteIndex !== index),
     };
 }

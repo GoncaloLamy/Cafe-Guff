@@ -106,7 +106,17 @@ describe('buildRemoveDishPayload', () => {
         expect(payload.dishIds).toEqual(['1', '3']);
     });
 
-    it.todo('buildRemoveDishPayload_middleDish_removesNoteAtSamePosition');
+    it('buildRemoveDishPayload_middleDish_removesNoteAtSamePosition', () => {
+        // Arrange
+        const order = { id: '1', dishIds: ['1', '2', '3'], notes: ['A', 'B', 'C'] };
+
+        // Act
+        const payload = buildRemoveDishPayload(order, 1);
+
+        // Assert
+        expect(payload.notes).toEqual(['A', 'C']);
+    });
+
     it.todo('buildRemoveDishPayload_sameDishTwice_removesOnlyChosenPosition');
     it.todo('buildRemoveDishPayload_onlyDish_returnsEmptyLists');
     it.todo('buildRemoveDishPayload_anyOrder_doesNotChangeInput');
