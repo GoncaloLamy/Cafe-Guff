@@ -42,7 +42,7 @@ describe('buildOrderPayload', () => {
         expect(result.notes).toEqual(['']);
     });
 
-    it.todo('buildOrderPayload_sameDishTwice_returnsBothEntries', () => {
+    it('buildOrderPayload_sameDishTwice_returnsBothEntries', () => {
        // Arrange
         const items = [
             { dishId: '1', note: 'Uden ost' },
