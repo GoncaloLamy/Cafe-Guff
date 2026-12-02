@@ -117,9 +117,41 @@ describe('buildRemoveDishPayload', () => {
         expect(payload.notes).toEqual(['A', 'C']);
     });
 
-    it.todo('buildRemoveDishPayload_sameDishTwice_removesOnlyChosenPosition');
-    it.todo('buildRemoveDishPayload_onlyDish_returnsEmptyLists');
-    it.todo('buildRemoveDishPayload_anyOrder_doesNotChangeInput');
+    it('buildRemoveDishPayload_sameDishTwice_removesOnlyChosenPosition', () => {
+        // Arrange
+        const order = { id: '1', dishIds: ['1', '1', '2'], notes: ['Uden ost', '', ''] };
+
+        // Act
+        const payload = buildRemoveDishPayload(order, 0);
+
+        // Assert
+        expect(payload.dishIds).toEqual(['1', '2']);
+        expect(payload.notes).toEqual(['', '']);
+    });
+
+    it('buildRemoveDishPayload_onlyDish_returnsEmptyLists', () => {
+        // Arrange
+        const order = { id: '1', dishIds: ['1'], notes: [''] };
+
+        // Act
+        const payload = buildRemoveDishPayload(order, 0);
+
+        // Assert
+        expect(payload).toEqual({ dishIds: [], notes: [] });
+    });
+
+    it('buildRemoveDishPayload_anyOrder_doesNotChangeInput', () => {
+        // Arrange
+        const order = { id: '1', dishIds: ['1', '2'], notes: ['A', 'B'] };
+        const copy = structuredClone(order);
+
+        // Act
+        buildRemoveDishPayload(order, 0);
+
+        // Assert
+        expect(order).toEqual(copy);
+    });
+
     it.todo('buildRemoveDishPayload_negativeIndex_throwsRangeError');
     it.todo('buildRemoveDishPayload_nonIntegerIndex_throwsRangeError');
     it.todo('buildRemoveDishPayload_indexTooLarge_throwsRangeError');
