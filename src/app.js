@@ -32,7 +32,7 @@ function registerApiRoutes(app, services, middleware) {
         kitchenService,
         weatherService,
     } = services;
-    const { optionalAuth, requireAuth, requireAdmin } = middleware;
+    const { requireAuth, requireAdmin, orderAuth } = middleware;
 
     app.use('/api', createAuthRouter(
         createAuthController(authService),
@@ -48,7 +48,7 @@ function registerApiRoutes(app, services, middleware) {
         createOrderController(orderService, billService, kitchenService),
         requireAuth,
         requireAdmin,
-        optionalAuth,
+        orderAuth,
     ));
     app.use('/api/weather', createWeatherRouter(createWeatherController(weatherService)));
 }
@@ -63,11 +63,14 @@ function createDependencies(options) {
     };
 }
 
-function createAuthMiddleware(authService) {
+function createAuthMiddleware(authService, authEnabled) {
+    const optionalAuth = createOptionalAuth(authService);
+    const requireAuth = createRequireAuth(authService);
     return {
-        optionalAuth: createOptionalAuth(authService),
-        requireAuth: createRequireAuth(authService),
+        optionalAuth,
+        requireAuth,
         requireAdmin: createRequireRole('admin'),
+        orderAuth: authEnabled ? requireAuth : optionalAuth,
     };
 }
 
@@ -86,7 +89,7 @@ export function createApp(options = {}) {
     const billService = createBillService(orderRepository, menuRepository);
     const weatherService = createWeatherService(fetch);
     const authService = createAuthService(userRepository);
-    const middleware = createAuthMiddleware(authService);
+    const middleware = createAuthMiddleware(authService, authEnabled);
 
     app.use(logger);
     app.use(express.json());

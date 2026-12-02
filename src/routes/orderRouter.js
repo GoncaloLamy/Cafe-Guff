@@ -4,11 +4,11 @@ import {
     validateUpdateOrderInput,
 } from '../middleware/validateOrderInput.js';
 
-export default function createOrderRouter(controller, requireAuth, requireAdmin, optionalAuth) {
+export default function createOrderRouter(controller, requireAuth, requireAdmin, orderAuth) {
     const router = express.Router();
     router.get('/orders', requireAuth, requireAdmin, controller.history);
     router.get('/orders/:id', requireAuth, requireAdmin, controller.get);
-    router.post('/orders', optionalAuth, validateCreateOrderInput, controller.create);
+    router.post('/orders', orderAuth, validateCreateOrderInput, controller.create);
     router.post('/orders/:id/send', controller.send);
     router.post('/orders/:id/close', controller.close);
     router.post('/orders/:id/cancel', controller.cancel);
