@@ -79,7 +79,23 @@ describe('groupOrdersByStatus', () => {
         });
     });
 
-    it.todo('groupOrdersByStatus_pickedUpAndCancelled_areLeftOut');
+    it('groupOrdersByStatus_pickedUpAndCancelled_areLeftOut', () => {
+        // Arrange
+        const orders = [
+            { id: '1', status: 'picked_up' },
+            { id: '2', status: 'cancelled' }
+        ];
+
+        // Act
+        const groups = groupOrdersByStatus(orders);
+
+        // Assert
+        expect(groups).toEqual({
+            newOrders: [],
+            inProgressOrders: [],
+            readyOrders: []
+        });
+    });
 });
 
 describe('buildNotificationMessage', () => {
