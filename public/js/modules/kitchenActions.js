@@ -31,3 +31,7 @@ export function buildNotificationMessage(notification, menu) {
     const dishName = dish ? dish.name : 'Ukendt ret';
     return `Bord ${notification.table}: ${dishName} er fjernet fra bestillingen`;
 }
+
+export function findNewNotifications(notifications, seenCount) {
+    return notifications.slice(seenCount);
+}

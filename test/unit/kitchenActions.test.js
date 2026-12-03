@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { getKitchenAction, groupOrdersByStatus, buildNotificationMessage } from '../../public/js/modules/kitchenActions.js';
+import { getKitchenAction, groupOrdersByStatus, buildNotificationMessage, findNewNotifications } from '../../public/js/modules/kitchenActions.js';
+
 describe('getKitchenAction', () => {
     it('getKitchenAction_newOrder_returnsStartAction', () => {
         // Arrange
@@ -135,7 +136,27 @@ describe('buildNotificationMessage', () => {
 });
 
 describe('findNewNotifications', () => {
-    it.todo('findNewNotifications_threeSeenFiveTotal_returnsLastTwo');
+    describe('findNewNotifications', () => {
+        it('findNewNotifications_threeSeenFiveTotal_returnsLastTwo', () => {
+            // Arrange
+            const notifications = [
+                { type: 'DISH_REMOVED', orderId: '1', table: 1, dishId: 'd1' },
+                { type: 'DISH_REMOVED', orderId: '2', table: 2, dishId: 'd1' },
+                { type: 'ORDER_CANCELLED', orderId: '3', table: 3, dishIds: ['d1'] },
+                { type: 'DISH_REMOVED', orderId: '4', table: 4, dishId: 'd1' },
+                { type: 'ORDER_CANCELLED', orderId: '5', table: 5, dishIds: ['d1'] }
+            ];
+
+            // Act
+            const newOnes = findNewNotifications(notifications, 3);
+
+            // Assert
+            expect(newOnes).toEqual([notifications[3], notifications[4]]);
+        });
+
+        it.todo('findNewNotifications_noNewOnes_returnsEmptyList');
+    });
+
     it.todo('findNewNotifications_noNewOnes_returnsEmptyList');
 });
 
