@@ -1,5 +1,6 @@
 import { buildNotificationMessage, getKitchenAction } from '../modules/kitchenActions.js';
-import { buildOrderView } from '../modules/kitchenOrders.js';
+import { buildOrderView, getKitchenOrderClass } from '../modules/kitchenOrders.js';
+import { formatWaitingTime } from '../modules/waitingTime.js';
 
 function createColumn(title) {
     const section = document.createElement('section');
@@ -48,6 +49,18 @@ function createOrderItem(order, menu, onAction) {
     const table = document.createElement('h3');
     const dishes = document.createElement('ul');
     table.textContent = `Bord ${orderView.table}`;
+    const orderClass = getKitchenOrderClass(order.indicator);
+    if (orderClass !== '') {
+        item.classList.add(orderClass);
+    }
+
+    const waitingTime = document.createElement('p');
+    if (order.waitingSeconds === null) {
+        waitingTime.textContent = 'Ventetid ikke tilgængelig';
+    } else {
+        waitingTime.dataset.waitingSeconds = order.waitingSeconds;
+        waitingTime.textContent = `Ventetid: ${formatWaitingTime(order.waitingSeconds)}`;
+    }
 
     for (const dish of orderView.dishes) {
         const dishItem = document.createElement('li');
@@ -61,7 +74,7 @@ function createOrderItem(order, menu, onAction) {
         dishes.append(dishItem);
     }
 
-    item.append(table, dishes);
+    item.append(table, waitingTime, dishes);
     const nextAction = getKitchenAction(order);
     if (nextAction !== null) {
         const button = document.createElement('button');

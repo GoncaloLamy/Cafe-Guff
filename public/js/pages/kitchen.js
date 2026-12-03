@@ -8,6 +8,7 @@ import {
     createKitchenView,
     renderOrders,
 } from './kitchenView.js';
+import { formatWaitingTime } from '../modules/waitingTime.js';
 
 const view = createKitchenView();
 let menu = [];
@@ -31,6 +32,15 @@ function showError(message) {
 function clearError() {
     view.error.textContent = '';
     view.error.hidden = true;
+}
+
+function incrementWaitingTimes() {
+    const waitingTimes = document.querySelectorAll('[data-waiting-seconds]');
+    for (const waitingTime of waitingTimes) {
+        const seconds = Number(waitingTime.dataset.waitingSeconds) + 1;
+        waitingTime.dataset.waitingSeconds = seconds;
+        waitingTime.textContent = `Ventetid: ${formatWaitingTime(seconds)}`;
+    }
 }
 
 async function loadOrders() {
@@ -88,6 +98,7 @@ async function refreshKitchen() {
 
 async function startKitchen() {
     view.acknowledgeButton.addEventListener('click', acknowledgeNotifications);
+    window.setInterval(incrementWaitingTimes, 1000);
     window.setInterval(refreshKitchen, 3000);
     try {
         const [orders, fetchedMenu, notifications] = await Promise.all([
