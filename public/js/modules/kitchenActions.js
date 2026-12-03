@@ -13,3 +13,11 @@ export function getKitchenAction(order) {
 
     return null;
 }
+
+export function groupOrdersByStatus(orders) {
+    return {
+        newOrders: orders.filter((order) => order.status === 'new'),
+        inProgressOrders: orders.filter((order) => order.status === 'in_progress'),
+        readyOrders: orders.filter((order) => order.status === 'ready')
+    };
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getKitchenAction } from '../../public/js/modules/kitchenActions.js';
+import { getKitchenAction, groupOrdersByStatus } from '../../public/js/modules/kitchenActions.js';
 
 describe('getKitchenAction', () => {
     it('getKitchenAction_newOrder_returnsStartAction', () => {
@@ -34,45 +34,66 @@ describe('getKitchenAction', () => {
         // Assert
         expect(action).toEqual({ label: 'Hentet', action: 'pickup' });
     });
+
+    it('getKitchenAction_pickedUpOrder_returnsNull', () => {
+        // Arrange
+        const order = { id: '1', status: 'picked_up' };
+
+        // Act
+        const action = getKitchenAction(order);
+
+        // Assert
+        expect(action).toBeNull();
+    });
+
+    it('getKitchenAction_cancelledOrder_returnsNull', () => {
+        // Arrange
+        const order = { id: '1', status: 'cancelled' };
+
+        // Act
+        const action = getKitchenAction(order);
+
+        // Assert
+        expect(action).toBeNull();
+    });
 });
 
 describe('groupOrdersByStatus', () => {
-    it.todo('groupOrdersByStatus_mixedOrders_splitsIntoNewInProgressReady', () => {
+    it('groupOrdersByStatus_mixedOrders_splitsIntoNewInProgressReady', () => {
+        // Arrange
+        const orders = [
+            { id: '1', status: 'new' },
+            { id: '2', status: 'in_progress' },
+            { id: '3', status: 'ready' },
+            { id: '4', status: 'new' }
+        ];
 
-    });
-    it.todo('groupOrdersByStatus_pickedUpAndCancelled_areLeftOut', () => {
+        // Act
+        const groups = groupOrdersByStatus(orders);
 
+        // Assert
+        expect(groups).toEqual({
+            newOrders: [orders[0], orders[3]],
+            inProgressOrders: [orders[1]],
+            readyOrders: [orders[2]]
+        });
     });
+
+    it.todo('groupOrdersByStatus_pickedUpAndCancelled_areLeftOut');
 });
 
 describe('buildNotificationMessage', () => {
-    it.todo('buildNotificationMessage_dishRemoved_returnsTableAndDishName', () => {
-
-    });
-    it.todo('buildNotificationMessage_orderCancelled_returnsTableAndCancelledText', () => {
-
-    });
-    it.todo('buildNotificationMessage_unknownDish_returnsFallbackName', () => {
-
-    });
+    it.todo('buildNotificationMessage_dishRemoved_returnsTableAndDishName');
+    it.todo('buildNotificationMessage_orderCancelled_returnsTableAndCancelledText');
+    it.todo('buildNotificationMessage_unknownDish_returnsFallbackName');
 });
 
 describe('findNewNotifications', () => {
-    it.todo('findNewNotifications_threeSeenFiveTotal_returnsLastTwo', () => {
-
-    });
-    it.todo('findNewNotifications_noNewOnes_returnsEmptyList', () => {
-
-    });
+    it.todo('findNewNotifications_threeSeenFiveTotal_returnsLastTwo');
+    it.todo('findNewNotifications_noNewOnes_returnsEmptyList');
 });
 
 describe('advanceOrderRequest', () => {
-    it.todo('advanceOrderRequest_startAction_postsToStartEndpoint', () => {
-
-    });
-    it.todo('advanceOrderRequest_serverReturns409_returnsDanishErrorMessage', () => {
-
-    });
+    it.todo('advanceOrderRequest_startAction_postsToStartEndpoint');
+    it.todo('advanceOrderRequest_serverReturns409_returnsDanishErrorMessage');
 });
-
-// npx vitest run test/unit/kitchenActions.test.js
