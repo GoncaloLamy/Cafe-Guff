@@ -114,8 +114,8 @@
 .menu__allergies {
     display: block;
     margin-top: 2px;
-    color: var(--color-muted);
-    font-size: 13px;
+    color: var(--color-ink);
+    font-size: 1rem;
 }
 
 .menu__group-title {
@@ -281,6 +281,17 @@
 .order-confirmation__total {
     margin-top: 12px;
     font-weight: 800;
+}
+
+.order-confirmation__line {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.order-confirmation__note {
+    display: block;
+    color: var(--color-muted);
 }
 
 /* Vejr */
