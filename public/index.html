@@ -21,8 +21,30 @@
                 <span id="weather-temperature"></span>
             </a>
         </section>
+        <section id="menu-admin" aria-labelledby="menu-admin-heading" hidden>
+            <h2 id="menu-admin-heading">Administrer menu</h2>
+            <ul id="menu-admin-list"></ul>
+            <form id="menu-item-form">
+                <h3>Opret eller ret en ret</h3>
+                <label for="menu-name">Navn</label>
+                <input id="menu-name" name="name" type="text" required>
+                <label for="menu-price">Pris i kroner</label>
+                <input id="menu-price" name="price" type="number" min="1" step="1" required>
+                <label for="menu-allergies">Allergener (adskilt med komma)</label>
+                <input id="menu-allergies" name="allergies" type="text">
+                <label for="menu-beverage">Type</label>
+                <select id="menu-beverage" name="beverage">
+                    <option value="false">Mad</option>
+                    <option value="true">Drikke</option>
+                </select>
+                <button id="menu-save" type="submit">Opret ret</button>
+                <button id="menu-cancel-edit" type="button" hidden>Annuller redigering</button>
+                <p id="menu-admin-error" role="alert"></p>
+            </form>
+        </section>
     </main>
     <script src="/js/session.js" defer></script>
     <script src="/js/app.js" defer></script>
+    <script type="module" src="/js/pages/menuAdmin.js"></script>
 </body>
 </html>
