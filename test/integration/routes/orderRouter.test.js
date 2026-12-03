@@ -16,7 +16,7 @@ describe('Bestilling', () => {
     });
 // Acceptkriterie 2
     it('en tjener kan oprette en bestilling', async () => {
-        const response = await request(app)
+        const response = await request(createApp())
             .post('/api/orders')
             .send({
                 table: 5,
