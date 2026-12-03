@@ -115,3 +115,19 @@
 **Hvad agenten gjorde:** Den læste koden, fandt loginruten og feltet, og satte et login med tjenerkoden 9876 først i samlingen med tjek på status og rolle. Newman genbruger session cookien. Den testede mod en server uden .env, så den bruger hukommelsesbrugerne som i CI. Første forsøg ramte min gamle server på port 3000, og anden gang blev .env alligevel læst, så den startede serveren direkte med `node src/server.js`.
 
 **Vurdering:** Fejlen var vores egen, for #87 gjorde bestillinger login pligtige, og jeg opdagede det først i CI. Efter rettelsen er der 0 fejl i Postman og 184 grønne tests. Jeg tjekkede at kun Postman filen var ændret.
+
+## 3/12 Agent kobler køkkenskærmen (#81)
+
+**Opgave:** Køkkenet skal kunne sætte en ordre i gang og markere den klar, tjeneren skal kunne trykke Hentet, og køkkenet skal få en besked, når en ret fjernes, eller en ordre annulleres.
+
+**Arbejdsdeling:** Jeg skrev alle tests selv (`test/unit/kitchenActions.test.js`, 15 tests), og agenten skrev kun den mindste kode, der gjorde hver test grøn. Agenten kunne ikke køre Vitest (Node 18 mangler `styleText`), så jeg kørte testene selv i min egen terminal. Logikken ligger i rene funktioner i `kitchenActions.js`, og siden (`kitchen.js` og `kitchenView.js`) kalder dem.
+
+**Vurdering:**
+- Min første `inProgress` test var forkert (`'In progress'` og forkert handling), og agenten byggede kode efter den. Jeg opdagede det, før den blev committet, rettede testen, så den rød, og lod agenten rette koden.
+- Agentens første `getKitchenAction` havde en `return null` ud over det, testen krævede. Det er ikke en fejl, men mere end minimalt.
+- Min prompt til `advanceOrderRequest` glemte svar med fejl ud over 409 (fx 500), så første udgave svarede `ok: true` på dem. Jeg fangede det ved at læse diffen og skrev en ekstra test.
+- Agentens plan for siden havde to fejl, som jeg fangede, før der blev skrevet kode: filerne ville blive for lange til lint, og `seenCount` startede på 0, så gamle notifikationer ville dukke op ved hver sideåbning.
+- Agentens første kode til siden havde tre fejl: den røde note var fjernet, fejlteksten forsvandt aldrig, og opdateringen startede ikke, hvis første hentning fejlede. Menuen blev heller ikke hentet igen. Alt blev rettet, før committen.
+- Lint fangede en dobbelt `vitest` import i testfilen, som testene selv ikke fangede.
+
+**Manuel test:** Gjort i browseren med tjener og køkkenskærm. Ordre går fra Ny til I gang til Klar og forsvinder ved Hentet. Røde noter vises stadig. En fjernet ret giver en besked inden for 3 sekunder, og den bliver stående, til jeg trykker Kvitter. Annullering giver besked, og ordren forsvinder fra skærmen (testet via API, fordi annulleringsknappen kommer med #69). Efter Kvitter og genindlæsning kommer gamle beskeder ikke tilbage. Når serveren stoppes, vises en fejl, og den forsvinder af sig selv, når den startes igen.
