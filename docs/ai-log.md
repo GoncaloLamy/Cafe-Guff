@@ -87,6 +87,8 @@
 
 **Vurdering:** Første rød kørsel var en importfejl, fordi filen ikke fandtes. Alle de andre røde tests fejlede på selve resultatet. Én gang sagde agentens tekst, at der ikke var nogen kodeændring, men diffen viste en ændring (`Number.isInteger`), og tallene i testoutputtet passede med diffen. Vi gik derfor ud fra diffen. Vi fik et forslag med `structuredClone` i to af testene, og det fik lint til at fejle (`no-undef`). Vi rettede det med en JSON kopi og rørte ikke ved lintreglerne. Til sidst er der 15 tests i `orderList.test.js`, 184 tests i alt og ingen lintfejl.
 
+**Manuel test:** Jeg testede i browseren mod MongoDB, hvor menuen var tom, så jeg oprettede retter med POST /api/menu fra konsollen. Jeg loggede ind som tjener og landede på /waiter.html, oprettede to bestillinger og så dem på /my-orders.html. Fjern en ret og afslut en bestilling virkede, og listen blev opdateret. Med to tjenere i to vinduer så hver kun sine egne bestillinger. I et privat vindue blev /my-orders.html sendt til login. Da serveren var stoppet, fik jeg en dansk fejltekst. Jeg bemærkede, at der ikke er log ud på tjenersiden, og at /login ikke sender en logget ind bruger videre. Det er samlet i #93 og hører ikke til dette issue.
+
 ## 2/12 Agent bygger egne bestillinger (#88)
 
 **Prompt:** Jeg skrev selv fire tests til en ny route for en tjeners egne bestillinger. Agenten fik besked på at skrive den mindste kode, der gør dem grønne, kun i router og controller, og stoppe og spørge, hvis den havde brug for en ny repository metode. Ruten skulle stå før /orders/:id.
