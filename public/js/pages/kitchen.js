@@ -1,4 +1,19 @@
-import { buildOrderView } from '../modules/kitchenOrders.js';
+import {
+    advanceOrderRequest,
+    findNewNotifications,
+    groupOrdersByStatus,
+} from '../modules/kitchenActions.js';
+import {
+    appendNotifications,
+    createKitchenView,
+    renderOrders,
+} from './kitchenView.js';
+
+const view = createKitchenView();
+let menu = [];
+let seenCount = null;
+let displayedCount = 0;
+let latestNotifications = [];
 
 async function fetchJson(url) {
     const response = await fetch(url);
@@ -8,51 +23,84 @@ async function fetchJson(url) {
     return response.json();
 }
 
-function renderOrders(orders, menu) {
-    const orderList = document.getElementById('kitchen-orders');
-    const content = document.createDocumentFragment();
-
-    for (const order of orders) {
-        const orderView = buildOrderView(order, menu);
-        const orderItem = document.createElement('li');
-        const table = document.createElement('h2');
-        const dishes = document.createElement('ul');
-        table.textContent = `Bord ${orderView.table}`;
-
-        for (const dish of orderView.dishes) {
-            const dishItem = document.createElement('li');
-            dishItem.textContent = dish.name;
-            if (dish.note !== null) {
-                const note = document.createElement('p');
-                note.textContent = dish.note;
-                note.style.color = 'red';
-                dishItem.append(note);
-            }
-            dishes.append(dishItem);
-        }
-
-        orderItem.append(table, dishes);
-        content.append(orderItem);
-    }
-
-    orderList.replaceChildren(content);
+function showError(message) {
+    view.error.textContent = message;
+    view.error.hidden = false;
 }
 
-async function loadKitchen() {
-    const error = document.getElementById('kitchen-error');
+function clearError() {
+    view.error.textContent = '';
+    view.error.hidden = true;
+}
+
+async function loadOrders() {
+    const orders = await fetchJson('/api/kitchen/orders');
+    renderOrders(view, groupOrdersByStatus(orders), menu, handleAction);
+}
+
+function updateNotifications(notifications) {
+    latestNotifications = notifications;
+    if (seenCount === null) {
+        seenCount = notifications.length;
+        return;
+    }
+
+    const unseen = findNewNotifications(notifications, seenCount);
+    appendNotifications(view, unseen.slice(displayedCount), menu);
+    displayedCount = unseen.length;
+}
+
+async function handleAction(orderId, action) {
     try {
-        const [orders, menu] = await Promise.all([
+        const result = await advanceOrderRequest(orderId, action, fetch);
+        if (!result.ok) {
+            showError(result.error);
+        } else {
+            clearError();
+        }
+        await loadOrders();
+    } catch {
+        showError('Noget gik galt, prøv igen');
+    }
+}
+
+function acknowledgeNotifications() {
+    seenCount = latestNotifications.length;
+    displayedCount = 0;
+    view.notificationList.replaceChildren();
+}
+
+async function refreshKitchen() {
+    try {
+        const [orders, fetchedMenu, notifications] = await Promise.all([
             fetchJson('/api/kitchen/orders'),
             fetchJson('/api/menu'),
+            fetchJson('/api/kitchen/notifications'),
         ]);
-        renderOrders(orders, menu);
-        error.textContent = '';
-        error.hidden = true;
+        menu = fetchedMenu;
+        renderOrders(view, groupOrdersByStatus(orders), menu, handleAction);
+        updateNotifications(notifications);
+        clearError();
     } catch {
-        error.textContent = 'Kunne ikke hente køkkenets ordrer.';
-        error.hidden = false;
+        showError('Kunne ikke hente køkkenets ordrer.');
     }
 }
 
-loadKitchen();
-window.setInterval(loadKitchen, 3000);
+async function startKitchen() {
+    view.acknowledgeButton.addEventListener('click', acknowledgeNotifications);
+    window.setInterval(refreshKitchen, 3000);
+    try {
+        const [orders, fetchedMenu, notifications] = await Promise.all([
+            fetchJson('/api/kitchen/orders'),
+            fetchJson('/api/menu'),
+            fetchJson('/api/kitchen/notifications'),
+        ]);
+        menu = fetchedMenu;
+        renderOrders(view, groupOrdersByStatus(orders), menu, handleAction);
+        updateNotifications(notifications);
+    } catch {
+        showError('Kunne ikke hente køkkenets ordrer.');
+    }
+}
+
+startKitchen();
