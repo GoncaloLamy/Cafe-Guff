@@ -7,5 +7,9 @@ export function getKitchenAction(order) {
         return { label: 'Klar', action: 'ready' };
     }
 
+    if (order.status === 'ready') {
+        return { label: 'Hentet', action: 'pickup' };
+    }
+
     return null;
 }

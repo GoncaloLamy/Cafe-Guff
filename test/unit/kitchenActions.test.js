@@ -24,14 +24,15 @@ describe('getKitchenAction', () => {
         expect(action).toEqual({ label: 'Klar', action: 'ready' });
     });
 
-    it.todo('getKitchenAction_readyOrder_returnsPickupAction', () => {
+    it('getKitchenAction_readyOrder_returnsPickupAction', () => {
+        // Arrange
+        const order = { id: '1', status: 'ready' };
 
-    });
-    it.todo('getKitchenAction_pickedUpOrder_returnsNull', () => {
+        // Act
+        const action = getKitchenAction(order);
 
-    });
-    it.todo('getKitchenAction_cancelledOrder_returnsNull', () => {
-
+        // Assert
+        expect(action).toEqual({ label: 'Hentet', action: 'pickup' });
     });
 });
 
