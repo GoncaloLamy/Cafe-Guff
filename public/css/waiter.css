@@ -18,6 +18,7 @@
 .order-header__title {
     font-size: 27px;
     line-height: 1;
+    text-transform: uppercase;
 }
 
 .order-header__actions {
@@ -44,7 +45,7 @@
 }
 
 .table-picker__input {
-    width: 96px;
+    min-width: 140px;
     min-height: 52px;
     padding: 0 16px;
     border: 1px solid var(--color-line);
@@ -70,12 +71,6 @@
 .menu,
 .basket {
     padding: 30px 26px;
-}
-
-.menu {
-    position: sticky;
-    top: 16px;
-    align-self: start;
 }
 
 .basket {
@@ -159,24 +154,26 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 8px;
 }
 
-.basket__table {
+.eyebrow {
+    margin-bottom: 8px;
     font-size: 0.8rem;
+    line-height: 26px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-muted);
 }
 
 .basket__count {
-    order: 2;
     padding: 4px 12px;
     border-radius: 999px;
     background: var(--color-accent);
     color: var(--color-ink);
     font-size: 0.8rem;
     font-weight: 700;
+    line-height: 18px;
 }
 
 .basket__controls {
@@ -269,4 +266,9 @@
     color: var(--color-ink);
     font-weight: 750;
     text-decoration: none;
+}
+
+.weather__icon {
+    font-size: 1.25rem;
+    filter: drop-shadow(0 0 1px var(--color-ink)) drop-shadow(0 0 1px var(--color-ink));
 }
