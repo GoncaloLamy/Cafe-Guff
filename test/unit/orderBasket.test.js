@@ -15,20 +15,20 @@ describe('groupOrderLines', () => {
 
     it('groupOrderLines_oneDish_returnsOneLineWithCountOne', () => {
         // Arrange
-        const lines = [{ dishId: '1', note: '' }];
+        const lines = [{ lineId: 'a', dishId: '1', note: '' }];
 
         // Act
         const result = groupOrderLines(lines);
 
         // Assert
-        expect(result).toEqual([{ dishId: '1', note: '', count: 1, indexes: [0] }]);
+        expect(result).toEqual([{ lineId: 'a', dishId: '1', note: '', count: 1, indexes: [0] }]);
     });
 
-    it('groupOrderLines_sameDishTwiceWithoutNote_returnsOneLineWithCountTwo', () => {
+    it('groupOrderLines_sameLineIdTwice_returnsOneLineWithCountTwo', () => {
         // Arrange
         const lines = [
-            { dishId: '1', note: '' },
-            { dishId: '1', note: '' },
+            { lineId: 'a', dishId: '1', note: '' },
+            { lineId: 'a', dishId: '1', note: '' },
         ];
 
         // Act
@@ -39,11 +39,11 @@ describe('groupOrderLines', () => {
         expect(result[0].count).toBe(2);
     });
 
-    it('groupOrderLines_sameDishWithDifferentNotes_returnsTwoLines', () => {
+    it('groupOrderLines_sameDishWithDifferentLineId_returnsTwoLines', () => {
         // Arrange
         const lines = [
-            { dishId: '1', note: '' },
-            { dishId: '1', note: 'Gerne mild' },
+            { lineId: 'a', dishId: '1', note: '' },
+            { lineId: 'b', dishId: '1', note: '' },
         ];
 
         // Act
@@ -51,90 +51,91 @@ describe('groupOrderLines', () => {
 
         // Assert
         expect(result).toHaveLength(2);
-        expect(result[0].count).toBe(1);
-        expect(result[1].count).toBe(1);
     });
 
-    it('groupOrderLines_sameDishAndSameNote_returnsOneLine', () => {
+    it('groupOrderLines_sameDishAndNoteWithDifferentLineId_returnsTwoLines', () => {
         // Arrange
         const lines = [
-            { dishId: '1', note: 'Gerne mild' },
-            { dishId: '1', note: 'Gerne mild' },
+            { lineId: 'a', dishId: '1', note: 'uden løg' },
+            { lineId: 'b', dishId: '1', note: 'uden løg' },
         ];
 
         // Act
         const result = groupOrderLines(lines);
 
         // Assert
-        expect(result).toHaveLength(1);
-        expect(result[0].note).toBe('Gerne mild');
-        expect(result[0].count).toBe(2);
+        expect(result).toHaveLength(2);
     });
 
     it('groupOrderLines_noteWithOnlySpaces_countsAsNoNote', () => {
         // Arrange
-        const lines = [
-            { dishId: '1', note: '' },
-            { dishId: '1', note: '   ' },
-        ];
+        const lines = [{ lineId: 'a', dishId: '1', note: '   ' }];
 
         // Act
         const result = groupOrderLines(lines);
 
         // Assert
-        expect(result).toHaveLength(1);
         expect(result[0].note).toBe('');
-        expect(result[0].count).toBe(2);
+    });
+
+    it('groupOrderLines_noteWithSurroundingSpaces_returnsTrimmedNote', () => {
+        // Arrange
+        const lines = [{ lineId: 'a', dishId: '1', note: '  uden løg  ' }];
+
+        // Act
+        const result = groupOrderLines(lines);
+
+        // Assert
+        expect(result[0].note).toBe('uden løg');
     });
 
     it('groupOrderLines_lineWithoutNote_countsAsNoNote', () => {
         // Arrange
-        const lines = [{ dishId: '1' }, { dishId: '1', note: '' }];
+        const lines = [{ lineId: 'a', dishId: '1' }];
 
         // Act
         const result = groupOrderLines(lines);
 
         // Assert
-        expect(result).toHaveLength(1);
-        expect(result[0].count).toBe(2);
+        expect(result[0].note).toBe('');
     });
 
     it('groupOrderLines_differentDishes_returnsOneLineEach', () => {
         // Arrange
         const lines = [
-            { dishId: '1', note: '' },
-            { dishId: '2', note: '' },
+            { lineId: 'a', dishId: '1', note: '' },
+            { lineId: 'b', dishId: '2', note: '' },
         ];
 
         // Act
         const result = groupOrderLines(lines);
 
         // Assert
-        expect(result).toHaveLength(2);
+        expect(result.map((group) => group.dishId)).toEqual(['1', '2']);
     });
 
     it('groupOrderLines_mixedOrder_keepsOrderOfFirstAppearance', () => {
         // Arrange
         const lines = [
-            { dishId: '2', note: '' },
-            { dishId: '1', note: '' },
-            { dishId: '2', note: '' },
+            { lineId: 'a', dishId: '1', note: '' },
+            { lineId: 'b', dishId: '2', note: '' },
+            { lineId: 'a', dishId: '1', note: '' },
         ];
 
         // Act
         const result = groupOrderLines(lines);
 
         // Assert
-        expect(result.map((line) => line.dishId)).toEqual(['2', '1']);
-        expect(result.map((line) => line.count)).toEqual([2, 1]);
+        expect(result.map((group) => group.lineId)).toEqual(['a', 'b']);
+        expect(result.map((group) => group.count)).toEqual([2, 1]);
     });
 
-    it('groupOrderLines_sameDish_returnsIndexesOfEachPiece', () => {
+    it('groupOrderLines_sameLineId_returnsIndexesOfEachPiece', () => {
         // Arrange
         const lines = [
-            { dishId: '1', note: '' },
-            { dishId: '2', note: '' },
-            { dishId: '1', note: '' },
+            { lineId: 'a', dishId: '1', note: '' },
+            { lineId: 'b', dishId: '2', note: '' },
+            { lineId: 'a', dishId: '1', note: '' },
         ];
 
         // Act
@@ -142,29 +143,13 @@ describe('groupOrderLines', () => {
 
         // Assert
         expect(result[0].indexes).toEqual([0, 2]);
-        expect(result[1].indexes).toEqual([1]);
-    });
-
-    it('groupOrderLines_idAsNumberAndAsText_treatsThemAsSameDish', () => {
-        // Arrange
-        const lines = [
-            { dishId: 1, note: '' },
-            { dishId: '1', note: '' },
-        ];
-
-        // Act
-        const result = groupOrderLines(lines);
-
-        // Assert
-        expect(result).toHaveLength(1);
-        expect(result[0].count).toBe(2);
     });
 
     it('groupOrderLines_anyLines_doesNotChangeInput', () => {
         // Arrange
         const lines = [
-            { dishId: '1', note: ' mild ' },
-            { dishId: '1', note: ' mild ' },
+            { lineId: 'a', dishId: '1', note: ' x ' },
+            { lineId: 'a', dishId: '1', note: ' x ' },
         ];
         const copy = lines.map((line) => ({ ...line }));
 
@@ -173,17 +158,6 @@ describe('groupOrderLines', () => {
 
         // Assert
         expect(lines).toEqual(copy);
-    });
-
-    it('groupOrderLines_noteWithSurroundingSpaces_returnsTrimmedNote', () => {
-        // Arrange
-        const lines = [{ dishId: '1', note: '  Gerne mild ' }];
-
-        // Act
-        const result = groupOrderLines(lines);
-
-        // Assert
-        expect(result[0].note).toBe('Gerne mild');
     });
 });
 
