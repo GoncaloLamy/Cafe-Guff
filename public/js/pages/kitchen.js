@@ -1,4 +1,8 @@
-import { buildOrderView } from '../modules/kitchenOrders.js';
+import {
+    buildOrderView,
+    formatWaitingTime,
+    getKitchenOrderClass,
+} from '../modules/kitchenOrders.js';
 
 async function fetchJson(url) {
     const response = await fetch(url);
@@ -16,8 +20,17 @@ function renderOrders(orders, menu) {
         const orderView = buildOrderView(order, menu);
         const orderItem = document.createElement('li');
         const table = document.createElement('h2');
+        const waitingTime = document.createElement('p');
         const dishes = document.createElement('ul');
         table.textContent = `Bord ${orderView.table}`;
+        const orderClass = getKitchenOrderClass(order.indicator);
+        if (orderClass) {
+            orderItem.classList.add(orderClass);
+        }
+        waitingTime.textContent = formatOrderWaitingTime(order.waitingSeconds);
+        if (order.waitingSeconds !== null) {
+            waitingTime.dataset.waitingSeconds = String(order.waitingSeconds);
+        }
 
         for (const dish of orderView.dishes) {
             const dishItem = document.createElement('li');
@@ -31,11 +44,26 @@ function renderOrders(orders, menu) {
             dishes.append(dishItem);
         }
 
-        orderItem.append(table, dishes);
+        orderItem.append(table, waitingTime, dishes);
         content.append(orderItem);
     }
 
     orderList.replaceChildren(content);
+}
+
+function formatOrderWaitingTime(seconds) {
+    return seconds === null
+        ? 'Ventetid ikke tilgængelig'
+        : `Ventetid: ${formatWaitingTime(seconds)}`;
+}
+
+function updateWaitingTimes() {
+    const waitingTimes = document.querySelectorAll('[data-waiting-seconds]');
+    for (const waitingTime of waitingTimes) {
+        const seconds = Number(waitingTime.dataset.waitingSeconds) + 1;
+        waitingTime.dataset.waitingSeconds = String(seconds);
+        waitingTime.textContent = formatOrderWaitingTime(seconds);
+    }
 }
 
 async function loadKitchen() {
@@ -55,4 +83,5 @@ async function loadKitchen() {
 }
 
 loadKitchen();
+window.setInterval(updateWaitingTimes, 1000);
 window.setInterval(loadKitchen, 3000);
