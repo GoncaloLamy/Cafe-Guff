@@ -27,6 +27,9 @@ async function sendOrder(orderRepository, id) {
     if (active.error) {
         return active;
     }
+    if (active.order.items.every((item) => item.beverage)) {
+        return { error: 'beverage-only-order' };
+    }
 
     const order = await orderRepository.send(id);
     if (!order) {

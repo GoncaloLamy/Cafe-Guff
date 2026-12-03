@@ -13,7 +13,12 @@ export async function createOrderItems(dishIds, menuRepository) {
     const menuItems = await menuRepository.findAll();
     return dishIds.map((dishId) => {
         const menuItem = menuItems.find((item) => String(item.id) === String(dishId));
-        return { id: String(menuItem.id), name: menuItem.name, price: menuItem.price };
+        return {
+            id: String(menuItem.id),
+            name: menuItem.name,
+            price: menuItem.price,
+            beverage: menuItem.beverage ?? false,
+        };
     });
 }
 
