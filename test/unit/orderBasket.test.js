@@ -174,6 +174,17 @@ describe('groupOrderLines', () => {
         // Assert
         expect(lines).toEqual(copy);
     });
+
+    it('groupOrderLines_noteWithSurroundingSpaces_returnsTrimmedNote', () => {
+        // Arrange
+        const lines = [{ dishId: '1', note: '  Gerne mild ' }];
+
+        // Act
+        const result = groupOrderLines(lines);
+
+        // Assert
+        expect(result[0].note).toBe('Gerne mild');
+    });
 });
 
 describe('calculateTotal', () => {
