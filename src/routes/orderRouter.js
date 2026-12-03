@@ -7,6 +7,7 @@ import {
 export default function createOrderRouter(controller, requireAuth, requireAdmin, orderAuth) {
     const router = express.Router();
     router.get('/orders', requireAuth, requireAdmin, controller.history);
+    router.get('/orders/mine', requireAuth, controller.ownOrders);
     router.get('/orders/:id', requireAuth, requireAdmin, controller.get);
     router.post('/orders', orderAuth, validateCreateOrderInput, controller.create);
     router.post('/orders/:id/send', controller.send);

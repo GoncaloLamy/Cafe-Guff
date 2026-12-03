@@ -93,6 +93,7 @@ npm run postman
 | POST| `/api/orders/:id/send`| Sender en bestilling til køkkenet |
 | POST | `/api/bills/:billId/close` | Markerer én regning som betalt |
 | GET | `/api/kitchen/orders` | Køkkenets sendte bestillinger med en tidsbaseret `indicator` |
+| GET | `/api/orders/mine` | Den indloggede tjeners egne bestillinger |
 | POST | `/api/kitchen/orders/:id/start` | Starter tilberedning af en bestilling |
 | POST | `/api/kitchen/orders/:id/ready` | Marker bestillingen klar |
 | POST | `/api/kitchen/orders/:id/pickup` | Markerer en klar bestilling som `picked_up` og fjerner den fra køkkenlisten |
