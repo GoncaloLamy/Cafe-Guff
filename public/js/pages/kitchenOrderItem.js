@@ -1,5 +1,5 @@
 import { getKitchenAction } from '../modules/kitchenActions.js';
-import { buildOrderView, getKitchenOrderClass } from '../modules/kitchenOrders.js';
+import { buildOrderView, getKitchenOrderClass, groupDishes } from '../modules/kitchenOrders.js';
 import { formatOrderWaitingTime } from '../modules/waitingTime.js';
 
 function createWaitingTime(waitingSeconds) {
@@ -35,7 +35,7 @@ function createOrderHeader(order, tableNumber) {
 function createDishItem(dish) {
     const dishItem = document.createElement('li'); const name = document.createElement('p');
     dishItem.classList.add('kitchen-order__dish'); name.classList.add('kitchen-order__dish-name');
-    name.textContent = dish.name;
+    name.textContent = `${dish.count} × ${dish.name}`;
     dishItem.append(name);
     if (dish.note !== null) {
         const note = document.createElement('p');
@@ -55,7 +55,7 @@ export function createOrderItem(order, menu, onAction) {
         item.classList.add(indicatorClass);
     }
     dishes.classList.add('kitchen-order__dishes');
-    dishes.append(...orderView.dishes.map(createDishItem));
+    dishes.append(...groupDishes(orderView.dishes).map(createDishItem));
     item.append(createOrderHeader(order, orderView.table), dishes);
     const nextAction = getKitchenAction(order);
     if (nextAction !== null) {
