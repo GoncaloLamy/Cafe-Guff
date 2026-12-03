@@ -115,3 +115,19 @@
 **Hvad agenten gjorde:** Den læste koden, fandt loginruten og feltet, og satte et login med tjenerkoden 9876 først i samlingen med tjek på status og rolle. Newman genbruger session cookien. Den testede mod en server uden .env, så den bruger hukommelsesbrugerne som i CI. Første forsøg ramte min gamle server på port 3000, og anden gang blev .env alligevel læst, så den startede serveren direkte med `node src/server.js`.
 
 **Vurdering:** Fejlen var vores egen, for #87 gjorde bestillinger login pligtige, og jeg opdagede det først i CI. Efter rettelsen er der 0 fejl i Postman og 184 grønne tests. Jeg tjekkede at kun Postman filen var ændret.
+
+## 3/12 Agent bygger login med talpad og lockout besked (#100)
+
+**Prompt (tests, opsummeret):** Jeg skrev selv de røde tests til `pinEntry` (7) og `loginMessages` (3). Agenten fik besked på at skrive den mindste kode, der gør dem grønne, uden at ændre tests, med plan først og vente på OK. Til `pinEntry` fik den alle testene på en gang for at spare tid, og til `loginMessages` én opgave med kun to filer.
+
+**Hvad agenten gjorde:** Skrev `addDigit`, `removeLastDigit` og `isPinComplete`, og `getLoginErrorMessage(status)`, som giver låsebeskeden ved 423 og den gamle pinkodefejl ellers. Den koblede dem på `login.js`, som ellers kun skulle have talpad og prikker. Første version brugte et dynamisk `import()` med `await` flere steder, fordi lint behandler `public/js` som almindelige scripts. Et forsøg med almindeligt `import` i samme fil fejlede på lint.
+
+**Vurdering:** Det dynamiske `import()` var en omvej, ligesom på køkkenskærmen. Vi flyttede `login.js` til `public/js/pages`, hvor lint allerede kender moduler, og opdaterede script tagget i `login.html`. Så blev `npm run check` grøn med 229 tests, og med `loginMessages` 232. Agenten kører Node 18, så den kørte ikke Vitest, og jeg kørte testene selv. Til `pinEntry` fik agenten alle testene på en gang, så vi så ikke hver test gå fra rød til grøn én ad gangen. [Skriv her, om nogen af testene var grønne fra start.] Agentens opsummering sagde kun, at Vitest ikke var kørt, så jeg tjekkede diffen og kørte selv testene i stedet for at stole på teksten.
+
+**Manuel test:** Login med ejerkoden virkede først efter jeg genstartede serveren og rettede min `.env`, fordi jeg havde ramt låsen og overskrevet filen ved en fejl. Bagefter testede jeg prikker, slet, knap ved fire cifre, forkert kode, rigtig kode og låsebesked. Låsen kom efter [antal] forkerte forsøg.
+
+## 3/12 Figma Make og LLM i chat til login CSS (#57, #100)
+
+**Brug:** Vi prøvede at bruge CSS'en fra Figma Make mockuppet direkte, men den bygger på et framework, vi ikke kender, og vi kunne ikke få det til at se ens ud. Vi brugte i stedet mockuppets værdier (farver, størrelser, afstande) og skrev vores egen CSS med klasser og BEM navne efter reglerne i #57. En LLM i chat foreslog strukturen og værdierne, og jeg lagde dem ind, testede i browseren og rettede.
+
+**Vurdering:** Første udgave var ikke centreret og så anderledes ud end mockuppet, fordi frameworkets nulstilling manglede, og fordi inputfeltet gjorde kolonnen bredere. Det rettede vi med en lille nulstilling i `base.css` og bredder i login blokken. Nulstillingen bruger elementvælgere, som er en bevidst fortolkning af "kun klasser" i #57. Jeg tjekkede selv, at der ikke er id'er eller `!important` i CSS'en.
