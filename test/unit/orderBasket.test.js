@@ -166,7 +166,7 @@ describe('groupOrderLines', () => {
             { dishId: '1', note: ' mild ' },
             { dishId: '1', note: ' mild ' },
         ];
-        const copy = structuredClone(lines);
+        const copy = lines.map((line) => ({ ...line }));
 
         // Act
         groupOrderLines(lines);

@@ -72,7 +72,7 @@ describe('splitMenuByType', () => {
             { id: '1', name: 'Kaffe', beverage: true },
             { id: '2', name: 'Burger', beverage: false },
         ];
-        const copy = structuredClone(menu);
+        const copy = menu.map((dish) => ({ ...dish }));
 
         // Act
         splitMenuByType(menu);
