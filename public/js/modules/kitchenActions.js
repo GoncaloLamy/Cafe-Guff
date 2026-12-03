@@ -45,5 +45,9 @@ export async function advanceOrderRequest(orderId, action, fetchFn) {
         };
     }
 
+    if (!response.ok) {
+        return { ok: false, error: 'Noget gik galt, prøv igen' };
+    }
+
     return { ok: true };
 }

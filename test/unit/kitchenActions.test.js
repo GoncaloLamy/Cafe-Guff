@@ -197,4 +197,18 @@ describe('advanceOrderRequest', () => {
             error: 'Bestillingen kan ikke ændres, den er allerede annulleret eller opdateret'
         });
     });
+
+    it('advanceOrderRequest_serverReturns500_returnsGenericErrorMessage', async () => {
+        // Arrange
+        const fetchFn = vi.fn().mockResolvedValue({ ok: false, status: 500 });
+
+        // Act
+        const result = await advanceOrderRequest('7', 'start', fetchFn);
+
+        // Assert
+        expect(result).toEqual({
+            ok: false,
+            error: 'Noget gik galt, prøv igen'
+        });
+    });
 });
