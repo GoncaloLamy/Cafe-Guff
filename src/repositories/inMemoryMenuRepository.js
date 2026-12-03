@@ -1,9 +1,11 @@
 export default function createInMemoryMenuRepository() {
     const menuItems = [
-        { id: '1', name: 'Soup of the day', price: 65, allergies: ['milk'] },
-        { id: '2', name: 'Grilled sandwich', price: 85, allergies: ['gluten', 'milk'] },
+        { id: '1', name: 'Soup of the day', price: 65, allergies: ['milk'],beverage: false },
+        { id: '2', name: 'Grilled sandwich', price: 85, allergies: ['gluten', 'milk'],beverage: false },
+        { id: '3', name: 'Coffee', price: 45, allergies: ['milk', 'caffeine'],beverage: true },
+        { id: '4', name: 'Tea', price: 35, allergies: ['milk','tea leaves '],beverage: true },
     ];
-    let nextId = 3;
+    let nextId = 5;
 
     return {
         findAll: async () => menuItems,
