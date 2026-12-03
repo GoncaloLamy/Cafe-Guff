@@ -1,5 +1,6 @@
 import createOrderUpdateService from './orderUpdateService.js';
 import { calculateTotal, createOrderItems, findActiveOrder } from './orderRules.js';
+import { createReceipt } from './receiptService.js';
 export { calculateTotal, findActiveOrder };
 
 async function createOrder(orderRepository, menuRepository, orderInput) {
@@ -51,13 +52,21 @@ async function getOrderById(orderRepository, id) {
     return order ? { order } : { error: 'order-not-found' };
 }
 
-async function closeOrder(orderRepository, id) {
+async function closeOrder(orderRepository, receiptRepository, id) {
     const result = await findActiveOrder(orderRepository, id);
     if (result.error) {
         return result;
     }
 
     const closedOrder = await orderRepository.close(id);
+    await createReceipt({
+        id: closedOrder.id,
+        date: new Date().toISOString(),
+        dishIds: closedOrder.dishIds,
+        price: closedOrder.total,
+        table: closedOrder.tableNumber,
+        waiter: closedOrder.waiterId,
+    }, receiptRepository);
     return { order: closedOrder };
 }
 
@@ -80,7 +89,7 @@ async function cancelOrder(orderRepository, id) {
     return { order };
 }
 
-export default function createOrderService(orderRepository, menuRepository) {
+export default function createOrderService(orderRepository, menuRepository, receiptRepository) {
     const updateOrder = createOrderUpdateService(orderRepository, menuRepository);
     return {
         createOrder: (tableNumber, dishIds, notes, waiterId) =>
@@ -95,7 +104,7 @@ export default function createOrderService(orderRepository, menuRepository) {
         getOrderHistory: (filters) => getOrderHistory(orderRepository, filters),
         getOrderById: (id) => getOrderById(orderRepository, id),
         updateOrder: (id, dishIds, notes) => updateOrder(id, dishIds, notes),
-        closeOrder: (id) => closeOrder(orderRepository, id),
+        closeOrder: (id) => closeOrder(orderRepository, receiptRepository, id),
         cancelOrder: (id) => cancelOrder(orderRepository, id),
     };
 }

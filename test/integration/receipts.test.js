@@ -1,0 +1,103 @@
+// test/integration/receipts.test.js
+import request from 'supertest';
+import { describe, it, expect } from 'vitest';
+import { createApp } from '../../src/app.js';
+
+describe('Story 17, owner documents receipts', () => {
+    it('closeOrder_paidBill_savesReceipt', async () => {
+        // Arrange
+        const app = createApp();
+        const created = await request(app)
+            .post('/api/orders')
+            .send({ table: 3, dishIds: [1, 2], notes: ['', ''] });
+
+        // Act
+        await request(app).post(`/api/orders/${created.body.id}/close`);
+        const receipts = await request(app).get('/api/receipts');
+
+        // Assert
+        expect(receipts.status).toBe(200);
+        expect(receipts.body).toContainEqual(
+            expect.objectContaining({ orderId: created.body.id })
+        );
+    });
+
+    // Criterion: the receipt has date, dishes, price and waiter
+    it('closeOrder_paidBill_receiptHasDateDishesPriceAndWaiter', async () => {
+        // Arrange
+        const app = createApp();
+        const created = await request(app)
+            .post('/api/orders')
+            .send({ table: 3, dishIds: [1, 2], notes: ['', ''], waiter: 'Anna' });
+
+        // Act
+        await request(app).post(`/api/orders/${created.body.id}/close`);
+        const receipts = await request(app).get('/api/receipts');
+
+        // Assert
+        const receipt = receipts.body.find(r => r.orderId === created.body.id);
+        expect(receipt.date).toEqual(expect.any(String));
+        expect(receipt.dishIds).toEqual(['1', '2']);
+        expect(receipt.price).toEqual(expect.any(Number));
+        expect(receipt.waiter).toBe('Anna');
+    });
+
+    // Criterion + decision: the owner can find the receipt later by date and table
+    it('getReceipts_adminFiltersByDateAndTable_returnsReceipt', async () => {
+        // Arrange
+        const app = createApp();
+        const created = await request(app)
+            .post('/api/orders')
+            .send({ table: 3, dishIds: [1, 2], notes: ['', ''], waiter: 'Anna' });
+        await request(app).post(`/api/orders/${created.body.id}/close`);
+        const today = new Date().toISOString().slice(0, 10);
+
+        // Act
+        const response = await request(app)
+            .get('/api/receipts')
+            .query({ date: today, table: 3 });
+
+        // Assert
+        expect(response.status).toBe(200);
+        expect(response.body).toContainEqual(
+            expect.objectContaining({ orderId: created.body.id })
+        );
+    });
+    // Decision: only the fields in the criteria, no guest information
+    it('closeOrder_paidBill_receiptContainsNoGuestInformation', async () => {
+        // Arrange
+        const app = createApp();
+        const created = await request(app)
+            .post('/api/orders')
+            .send({ table: 3, dishIds: [1, 2], notes: ['no onions', ''], waiter: 'Anna' });
+
+        // Act
+        await request(app).post(`/api/orders/${created.body.id}/close`);
+        const receipts = await request(app).get('/api/receipts');
+
+        // Assert
+        const receipt = receipts.body.find(r => r.orderId === created.body.id);
+        expect(Object.keys(receipt).sort()).toEqual(
+            ['date', 'dishIds', 'orderId', 'price', 'table', 'waiter']
+        );
+    });
+
+    // Decision: only admin can find receipts, a waiter is denied
+    it('getReceipts_waiter_isDenied', async () => {
+        // Arrange
+        const app = createApp();
+        const created = await request(app)
+            .post('/api/orders')
+            .send({ table: 3, dishIds: [1, 2], notes: ['', ''], waiter: 'Anna' });
+        await request(app).post(`/api/orders/${created.body.id}/close`);
+
+        // Act
+        const response = await request(app)
+            .get('/api/receipts')
+            .set('x-role', 'waiter');
+
+        // Assert
+        expect(response.status).toBe(403);
+        expect(response.body.error).toBe('Forbidden');
+    });
+});
