@@ -1,6 +1,8 @@
 /* Bestilling: side */
 .order {
-    min-height: 100vh;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
     background: var(--color-canvas);
 }
 
@@ -63,19 +65,21 @@
 
 /* Bestilling: kolonner */
 .order__content {
-    min-height: 60vh;
+    flex: 1;
+    min-height: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .menu,
 .basket {
-    padding: 30px 26px;
+    min-height: 0;
+    padding: 30px 26px 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .basket {
-    display: flex;
-    flex-direction: column;
     border-left: 1px solid var(--color-line);
     background: var(--color-card);
 }
@@ -90,8 +94,11 @@
 /* Menu */
 .menu__list,
 .basket__list {
-    margin-bottom: 24px;
-    border-top: 1px solid var(--color-line);
+    flex: 1;
+    min-height: 0;
+    margin-right: -26px;
+    padding-right: 26px;
+    overflow-y: auto;
 }
 
 .menu__row {
@@ -109,6 +116,23 @@
     margin-top: 2px;
     color: var(--color-muted);
     font-size: 13px;
+}
+
+.menu__group-title {
+    padding: 20px 0 8px;
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.menu__group-title:first-child,
+.basket__row:first-child {
+    border-top: 1px solid var(--color-line);
+}
+
+.menu__list {
+    padding-bottom: 24px;
 }
 
 .item-name {
@@ -138,6 +162,10 @@
     align-items: center;
     gap: 10px;
     border-bottom: 1px solid var(--color-line);
+}
+
+.basket__row:last-child {
+    border-bottom: 0;
 }
 
 .basket__note {
@@ -183,11 +211,9 @@
 }
 
 .basket__footer {
-    position: sticky;
-    bottom: 0;
-    margin-top: auto;
     padding: 16px 0;
     background: var(--color-card);
+    border-top: 1px solid var(--color-line);
 }
 
 .basket__total {
