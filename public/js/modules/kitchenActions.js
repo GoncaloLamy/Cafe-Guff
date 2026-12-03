@@ -23,6 +23,10 @@ export function groupOrdersByStatus(orders) {
 }
 
 export function buildNotificationMessage(notification, menu) {
+    if (notification.type === 'ORDER_CANCELLED') {
+        return `Bord ${notification.table}: Bestillingen er annulleret`;
+    }
+
     const dish = menu.find((item) => item.id === notification.dishId);
     return `Bord ${notification.table}: ${dish.name} er fjernet fra bestillingen`;
 }

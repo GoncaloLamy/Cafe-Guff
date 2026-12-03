@@ -111,7 +111,17 @@ describe('buildNotificationMessage', () => {
         expect(message).toBe('Bord 4: Pasta er fjernet fra bestillingen');
     });
 
-    it.todo('buildNotificationMessage_orderCancelled_returnsTableAndCancelledText');
+    it('buildNotificationMessage_orderCancelled_returnsTableAndCancelledText', () => {
+        // Arrange
+        const notification = { type: 'ORDER_CANCELLED', orderId: '1', table: 4, dishIds: ['d1'] };
+
+        // Act
+        const message = buildNotificationMessage(notification, menu);
+
+        // Assert
+        expect(message).toBe('Bord 4: Bestillingen er annulleret');
+    });
+
     it.todo('buildNotificationMessage_unknownDish_returnsFallbackName');
 });
 
