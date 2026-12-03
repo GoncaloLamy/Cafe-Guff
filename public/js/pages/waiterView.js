@@ -1,3 +1,5 @@
+import { shouldShowCancelButton } from '../modules/cancelButton.js';
+
 export function renderMenu(menuItems, onDishClick) {
     const list = document.getElementById('menu-list');
     const content = document.createDocumentFragment();
@@ -53,6 +55,34 @@ export function renderConfirmation(order) {
     total.textContent = `Samlet pris: ${order.total} kr`;
     confirmation.replaceChildren(heading, dishes, total);
     confirmation.hidden = false;
+}
+
+export function getWaiterOrderStatus(order) {
+    if (order.paid) return 'Betalt';
+    return order.status === 'cancelled' ? 'Annulleret' : order.status ?? 'Ny';
+}
+
+export function renderOwnOrders(orders, onCancel) {
+    const list = document.getElementById('waiter-orders');
+    const content = document.createDocumentFragment();
+
+    for (const order of orders) {
+        const item = document.createElement('li');
+        const heading = document.createElement('h3');
+        const status = document.createElement('p');
+        heading.textContent = `Bord ${order.table}`;
+        status.textContent = getWaiterOrderStatus(order);
+        item.append(heading, status);
+        if (shouldShowCancelButton(order)) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = 'Annuller';
+            button.addEventListener('click', () => onCancel(order));
+            item.append(button);
+        }
+        content.append(item);
+    }
+    list.replaceChildren(content);
 }
 
 function findDishName(dishId, menuItems) {
