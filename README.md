@@ -21,9 +21,10 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Køkken | Køkkenordrer har en `indicator`: grøn indtil 15 minutter, gul fra 15 minutter og rød fra 30 minutter. Klare ordrer kan markeres `picked_up` med pickup |
 | Køkkenskærm | Siden `/kitchen.html` viser de sendte ordrer med bord, retter og noter, i den rækkefølge de blev sendt. Noter står i rødt. Siden henter nye ordrer hvert 3. sekund, så den ikke skal genindlæses |
 | Tjenerside | Siden `/waiter.html`: tjeneren skriver et bordnummer, vælger retter fra menuen (samme ret kan vælges flere gange), skriver en note pr. ret og sender bestillingen til køkkenet. Bagefter vises bord, retter og samlet pris. Knappen er kun aktiv, når der er et bord og mindst en ret |
+| Mine bestillinger | Siden `/my-orders.html` viser kun den indloggede tjeners egne åbne bestillinger. Tjeneren kan fjerne en ret fra en bestilling og afslutte den, når gæsten har betalt. Siden kræver login og har et link fra tjenersiden |
 | Annullering | Annuller en bestilling, så længe den ikke er betalt eller allerede annulleret |
 | Notifikationer til køkkenet | Køkkenet får besked, når en bestilling annulleres, eller en ret fjernes fra den |
-| Login | Log ind med en firecifret adgangskode som ejer eller tjener. Forsiden, vejrsiden og tjenersiden kræver login. Køkkenskærmen kræver ikke login endnu |
+| Login | Log ind med en firecifret adgangskode som ejer eller tjener. Forsiden, vejrsiden, tjenersiden og Mine bestillinger kræver login. Køkkenskærmen kræver ikke login endnu |
 | Vejr | Aktuelt vejr og 7 dages prognose fra Open-Meteo, vist på en vejrside |
 | Sikring af API'et | Tydelige fejlsvar, grænse på forespørgslens størrelse og et health check |
 | Database | Bestillinger og notifikationer til køkkenet gemmes i MongoDB, når `MONGODB_URI` er sat |

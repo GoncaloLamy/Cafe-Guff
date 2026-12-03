@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="da">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mine bestillinger - Café Guf</title>
+</head>
+<body>
+    <main>
+        <h1>Mine bestillinger</h1>
+        <p id="orders-error" role="alert" hidden></p>
+
+        <section aria-labelledby="active-heading">
+            <h2 id="active-heading">Aktive</h2>
+            <ul id="active-orders"></ul>
+        </section>
+
+        <section aria-labelledby="completed-heading">
+            <h2 id="completed-heading">Fuldendte</h2>
+            <ul id="completed-orders"></ul>
+        </section>
+    </main>
+    <script type="module" src="/js/pages/myOrders.js"></script>
+</body>
+</html>
