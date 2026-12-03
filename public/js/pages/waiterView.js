@@ -1,3 +1,5 @@
+import { calculateTotal, countItems, groupOrderLines } from '../modules/orderBasket.js';
+
 export function renderMenu(menuItems, onDishClick) {
     const list = document.getElementById('menu-list');
     const content = document.createDocumentFragment();
@@ -29,26 +31,56 @@ export function renderMenu(menuItems, onDishClick) {
     list.replaceChildren(content);
 }
 
-export function renderOrderLines(orderLines, menuItems, onNoteChange) {
+export function renderBasket(orderLines, menuItems, handlers) {
     const list = document.getElementById('order-lines');
     const content = document.createDocumentFragment();
 
-    orderLines.forEach((line, index) => {
-        const item = document.createElement('li');
-        const name = document.createElement('span');
-        const note = document.createElement('input');
-        item.className = 'basket__row';
-        name.className = 'item-name';
-        name.textContent = findDishName(line.dishId, menuItems);
-        note.className = 'basket__note';
-        note.type = 'text';
-        note.setAttribute('aria-label', `Note til ${name.textContent}`);
-        note.value = line.note;
-        note.addEventListener('input', () => onNoteChange(index, note.value));
-        item.append(name, note);
-        content.append(item);
+    groupOrderLines(orderLines).forEach((group) => {
+        content.append(createBasketLine(group, menuItems, handlers));
     });
     list.replaceChildren(content);
+    document.getElementById('basket-count').textContent = `${countItems(orderLines)} varer`;
+    const table = document.getElementById('table-input').value;
+    document.getElementById('basket-table').textContent = table ? `Bord ${table}` : 'Bord';
+    document.getElementById('basket-total').textContent =
+        `${calculateTotal(orderLines, menuItems)} kr`;
+}
+
+function createBasketLine(group, menuItems, handlers) {
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    const price = document.createElement('span');
+    const controls = document.createElement('div');
+    const note = document.createElement('input');
+    const dishName = findDishName(group.dishId, menuItems);
+    item.className = 'basket__row';
+    name.className = 'item-name';
+    name.textContent = `${group.count} × ${dishName}`;
+    price.className = 'item-price';
+    price.textContent = `${findDishPrice(group.dishId, menuItems) * group.count} kr`;
+    controls.className = 'basket__controls';
+    controls.append(
+        createQuantityButton('+', `Tilføj en ${dishName}`, () => handlers.onAdd(group)),
+        createQuantityButton('-', `Fjern en ${dishName}`, () => handlers.onRemove(group)),
+    );
+    note.className = 'basket__note';
+    note.type = 'text';
+    note.placeholder = 'Tilføj note';
+    note.setAttribute('aria-label', `Note til ${dishName}`);
+    note.value = group.note;
+    note.addEventListener('input', () => handlers.onNoteChange(group.lineId, note.value));
+    item.append(name, price, controls, note);
+    return item;
+}
+
+function createQuantityButton(text, label, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'item-button';
+    button.textContent = text;
+    button.setAttribute('aria-label', label);
+    button.addEventListener('click', onClick);
+    return button;
 }
 
 export function getWaiterOrderStatus(order) {
@@ -58,4 +90,8 @@ export function getWaiterOrderStatus(order) {
 
 function findDishName(dishId, menuItems) {
     return menuItems.find((dish) => String(dish.id) === String(dishId))?.name ?? 'Ret';
+}
+
+function findDishPrice(dishId, menuItems) {
+    return menuItems.find((dish) => String(dish.id) === String(dishId))?.price ?? 0;
 }

@@ -3,14 +3,14 @@ export function groupOrderLines(lines) {
 
     lines.forEach((line, index) => {
         const note = (line.note ?? '').trim();
-        const key = JSON.stringify([String(line.dishId), note]);
-        const group = groups.get(key);
+        const group = groups.get(line.lineId);
 
         if (group) {
             group.count += 1;
             group.indexes.push(index);
         } else {
-            groups.set(key, {
+            groups.set(line.lineId, {
+                lineId: line.lineId,
                 dishId: line.dishId,
                 note,
                 count: 1,

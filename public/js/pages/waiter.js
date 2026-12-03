@@ -1,10 +1,12 @@
 import { buildOrderPayload, canSend } from '../modules/orderDraft.js';
+import { addNewLine, addPieceToLine, removePieceFromLine, setLineNote } from '../modules/orderLines.js';
+import { renderBasket, renderMenu } from './waiterView.js';
 import { cancelOrderRequest } from '../modules/cancelButton.js';
 import { renderConfirmation, renderOwnOrders } from './ordersView.js';
-import { renderMenu, renderOrderLines } from './waiterView.js';
 
 const menuItems = [];
-const orderLines = [];
+let orderLines = [];
+let nextLineId = 1;
 let ownOrders = [];
 let isSending = false;
 
@@ -32,14 +34,38 @@ function updateSendButton() {
         isSending || !canSend(table, orderLines);
 }
 
-function addDish(dish) {
-    orderLines.push({ dishId: String(dish.id), note: '' });
-    renderOrderLines(orderLines, menuItems, updateNote);
+function drawBasket() {
+    renderBasket(orderLines, menuItems, {
+        onAdd: addGroupItem,
+        onRemove: removeGroupItem,
+        onNoteChange: updateNote,
+    });
     updateSendButton();
 }
 
-function updateNote(index, note) {
-    orderLines[index].note = note;
+function addDish(dish) {
+    orderLines = addNewLine(orderLines, dish.id, nextLineId++);
+    drawBasket();
+}
+
+function addGroupItem(group) {
+    orderLines = addPieceToLine(orderLines, group.lineId);
+    drawBasket();
+}
+
+function removeGroupItem(group) {
+    orderLines = removePieceFromLine(orderLines, group.lineId);
+    drawBasket();
+}
+
+function updateNote(lineId, note) {
+    orderLines = setLineNote(orderLines, lineId, note);
+}
+
+function updateTableDisplay() {
+    const table = document.getElementById('table-input').value;
+    document.getElementById('basket-table').textContent = table ? `Bord ${table}` : 'Bord';
+    updateSendButton();
 }
 
 async function loadOwnOrders() {
@@ -81,8 +107,8 @@ async function sendOrder() {
         const sent = await fetchJson(`/api/orders/${created.id}/send`, { method: 'POST' });
         renderConfirmation(sent);
         document.getElementById('table-input').value = '';
-        orderLines.length = 0;
-        renderOrderLines(orderLines, menuItems, updateNote);
+        orderLines = [];
+        drawBasket();
         await loadOwnOrders();
     } catch {
         showError('Bestillingen kunne ikke oprettes eller sendes.');
@@ -104,6 +130,7 @@ async function loadWaiter() {
     }
 }
 
-document.getElementById('table-input').addEventListener('input', updateSendButton);
+document.getElementById('table-input').addEventListener('input', updateTableDisplay);
 document.getElementById('send-order-button').addEventListener('click', sendOrder);
+drawBasket();
 loadWaiter();
