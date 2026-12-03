@@ -81,5 +81,5 @@ async function logout() {
     }
 }
 
-document.getElementById('logout-button').addEventListener('click', logout);
+document.getElementById('logout-button')?.addEventListener('click', logout);
 loadCurrentWeather();
