@@ -6,12 +6,21 @@ export function renderMenu(menuItems, onDishClick) {
 
     for (const dish of menuItems) {
         const item = document.createElement('li');
+        const info = document.createElement('div');
         const name = document.createElement('span');
         const price = document.createElement('span');
         const button = document.createElement('button');
         item.className = 'menu__row';
+        info.className = 'menu__info';
         name.className = 'item-name';
         name.textContent = dish.name;
+        info.append(name);
+        if (dish.allergies?.length) {
+            const allergies = document.createElement('span');
+            allergies.className = 'menu__allergies';
+            allergies.textContent = ` Allergener: ${dish.allergies.join(', ')}`;
+            info.append(allergies);
+        }
         price.className = 'item-price';
         price.textContent = `${dish.price} kr`;
         button.type = 'button';
@@ -19,13 +28,7 @@ export function renderMenu(menuItems, onDishClick) {
         button.textContent = '+';
         button.setAttribute('aria-label', `Tilføj ${dish.name}`);
         button.addEventListener('click', () => onDishClick(dish));
-        item.append(name, price, button);
-        if (dish.allergies?.length) {
-            const allergies = document.createElement('span');
-            allergies.className = 'menu__allergies';
-            allergies.textContent = ` Allergener: ${dish.allergies.join(', ')}`;
-            item.append(allergies);
-        }
+        item.append(info, price, button);
         content.append(item);
     }
     list.replaceChildren(content);

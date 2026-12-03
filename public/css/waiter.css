@@ -81,6 +81,7 @@
 }
 
 .section-heading__title {
+    margin-top: 8px;
     margin-bottom: 28px;
     font-size: 25px;
     letter-spacing: -.02em;
@@ -95,6 +96,7 @@
 
 .menu__row {
     min-height: 72px;
+    padding: 10px 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto 52px;
     align-items: center;
@@ -103,8 +105,8 @@
 }
 
 .menu__allergies {
-    grid-column: 1 / -1;
-    padding-bottom: 12px;
+    display: block;
+    margin-top: 2px;
     color: var(--color-muted);
     font-size: 13px;
 }
@@ -154,11 +156,10 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    height: 26px;
 }
 
 .eyebrow {
-    margin-bottom: 8px;
     font-size: 0.8rem;
     line-height: 26px;
     letter-spacing: 0.08em;
