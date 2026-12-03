@@ -8,39 +8,46 @@
     <link rel="stylesheet" href="/css/waiter.css">
 </head>
 <body>
-    <main class="order">
-        <header class="order-header">
-            <h1 class="order-header__title">Tjener</h1>
-            <div class="order-header__actions">
-                <a id="weather-link" class="weather" href="/weather" aria-label="Se detaljeret vejrudsigt">
-                    <span id="weather-icon" aria-hidden="true">⛅</span>
-                    <span id="weather-condition" class="sr-only">Henter vejret...</span>
-                    <span id="weather-temperature"></span>
-                </a>
-                <a class="order-header__link" href="/my-orders.html">Mine bestillinger</a>
-                <label class="table-picker__label" for="table-input">Bordnummer</label>
-                <input id="table-input" class="table-picker__input" type="number" min="1" step="1">
-            </div>
-        </header>
-        <p id="waiter-error" class="order__error" role="alert" hidden></p>
-        <div class="order__content">
-            <section class="menu" aria-labelledby="menu-heading">
-                <h2 id="menu-heading" class="section-heading__title">Menu</h2>
-                <ul id="menu-list" class="menu__list"></ul>
-            </section>
-            <section class="basket" aria-labelledby="order-heading">
-                <h2 id="order-heading" class="section-heading__title">Bestilling</h2>
-                <ul id="order-lines" class="basket__list"></ul>
-                <button id="send-order-button" class="primary-button basket__send" type="button" disabled>Send til køkken</button>
-            </section>
+<main class="order">
+    <header class="order-header">
+        <h1 class="order-header__title">Tjener</h1>
+        <div class="order-header__actions">
+            <a id="weather-link" class="weather" href="/weather" aria-label="Se detaljeret vejrudsigt">
+                <span id="weather-icon" aria-hidden="true">⛅</span>
+                <span id="weather-condition" class="sr-only">Henter vejret...</span>
+                <span id="weather-temperature"></span>
+            </a>
+            <a class="order-header__link" href="/my-orders.html">Mine bestillinger</a>
+            <label class="table-picker__label" for="table-input">Bordnummer</label>
+            <input id="table-input" class="table-picker__input" type="number" min="1" step="1">
         </div>
-        <section class="own-orders" aria-labelledby="waiter-orders-heading">
-            <h2 id="waiter-orders-heading" class="section-heading__title">Mine bestillinger</h2>
-            <ul id="waiter-orders" class="own-orders__list"></ul>
+    </header>
+    <p id="waiter-error" class="order__error" role="alert" hidden></p>
+    <div class="order__content">
+        <section class="menu" aria-labelledby="menu-heading">
+            <h2 id="menu-heading" class="section-heading__title">Menu</h2>
+            <ul id="menu-list" class="menu__list"></ul>
         </section>
-        <section id="order-confirmation" class="order-confirmation card" aria-live="polite" hidden></section>
-    </main>
-    <script src="/js/app.js"></script>
-    <script type="module" src="/js/pages/waiter.js"></script>
+        <section class="basket" aria-labelledby="order-heading">
+            <h2 id="order-heading" class="section-heading__title">Bestilling</h2>
+            <div class="basket__summary">
+                <p id="basket-count" class="basket__count">0 varer</p>
+                <p id="basket-table" class="basket__table">Bord</p>
+            </div>
+            <ul id="order-lines" class="basket__list"></ul>
+            <div class="basket__footer">
+                <p class="basket__total">I alt <span id="basket-total" class="basket__amount">0 kr</span></p>
+                <button id="send-order-button" class="primary-button basket__send" type="button" disabled>Send til køkken</button>
+            </div>
+        </section>
+    </div>
+    <section class="own-orders" aria-labelledby="waiter-orders-heading">
+        <h2 id="waiter-orders-heading" class="section-heading__title">Mine bestillinger</h2>
+        <ul id="waiter-orders" class="own-orders__list"></ul>
+    </section>
+    <section id="order-confirmation" class="order-confirmation card" aria-live="polite" hidden></section>
+</main>
+<script src="/js/app.js"></script>
+<script type="module" src="/js/pages/waiter.js"></script>
 </body>
 </html>
