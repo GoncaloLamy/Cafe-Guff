@@ -116,7 +116,6 @@
 
 **Vurdering:** Fejlen var vores egen, for #87 gjorde bestillinger login pligtige, og jeg opdagede det først i CI. Efter rettelsen er der 0 fejl i Postman og 184 grønne tests. Jeg tjekkede at kun Postman filen var ændret.
 
-<<<<<<< HEAD
 ## 3/12 Agent bygger login med talpad og lockout besked (#100)
 
 **Prompt (tests, opsummeret):** Jeg skrev selv de røde tests til `pinEntry` (7) og `loginMessages` (3). Agenten fik besked på at skrive den mindste kode, der gør dem grønne, uden at ændre tests, med plan først og vente på OK. Til `pinEntry` fik den alle testene på en gang for at spare tid, og til `loginMessages` én opgave med kun to filer.
@@ -132,7 +131,7 @@
 **Brug:** Vi prøvede at bruge CSS'en fra Figma Make mockuppet direkte, men den bygger på et framework, vi ikke kender, og vi kunne ikke få det til at se ens ud. Vi brugte i stedet mockuppets værdier (farver, størrelser, afstande) og skrev vores egen CSS med klasser og BEM navne efter reglerne i #57. En LLM i chat foreslog strukturen og værdierne, og jeg lagde dem ind, testede i browseren og rettede.
 
 **Vurdering:** Første udgave var ikke centreret og så anderledes ud end mockuppet, fordi frameworkets nulstilling manglede, og fordi inputfeltet gjorde kolonnen bredere. Det rettede vi med en lille nulstilling i `base.css` og bredder i login blokken. Nulstillingen bruger elementvælgere, som er en bevidst fortolkning af "kun klasser" i #57. Jeg tjekkede selv, at der ikke er id'er eller `!important` i CSS'en.
-=======
+
 ## 3/12 Agent laver klasser og struktur til tjenersiden (#57)
 
 **Prompt (opsummeret):** Issue #57. Agenten skulle give tjenersiden klassenavne efter de BEM navne, vi har aftalt ud fra kundens mockup, og kun røre waiter.html, waiter.js, waiterView.js og en ny ordersView.js. Plan først og vent på mit OK. Ingen id'er til styling, ingen ændring af tests og ingen ændring i hvad siden gør.
@@ -140,4 +139,3 @@
 **Hvad agenten gjorde:** Foreslog en plan, som vi godkendte med tre ændringer: en header og et indholdsområde omkring menu og bestilling, en "+" knap på hver menurække, og at visning af egne bestillinger og bekræftelse flyttes ud i ordersView.js. Derefter byggede den siden med klasserne, og id'erne blev stående til JavaScript. Tests og config er urørt.
 
 **Vurdering:** Jeg læste hele diffen og tjekkede, at kun de fire tilladte filer var ændret. `npm run check` er grøn med 222 tests og lint uden fejl. Jeg testede siden i browseren i iPad bredde, og bestilling, note, send, annuller og egne bestillinger virker som før. Vejrlinket i toppen lagde jeg selv ind i HTML, fordi mockuppen har det. CSS'en i waiter.css skrev jeg selv med hjælp fra en LLM ud fra mockuppens værdier og tjekkede den mod reglerne i issuet: ingen id'er, ingen !important og ingen faste farver uden for variablerne.
->>>>>>> origin/feature/57_css_tjener_og_koekken
