@@ -1,4 +1,4 @@
-import { canRemoveDish } from '../modules/orderList.js';
+import { canRemoveDish, formatOrderTime } from '../modules/orderList.js';
 import { summarizeOrder } from '../modules/orderSummary.js';
 
 export function renderOrders(activeOrders, completedOrders, onClose, onRemoveDish) {
@@ -20,12 +20,22 @@ function buildOrder(order, isActive, onClose, onRemoveDish) {
     dishes.className = 'my-order__lines';
     heading.textContent = `Bord ${order.table}`;
 
+    const orderTime = formatOrderTime(order.createdAt);
+    if (orderTime) {
+        const time = document.createElement('p');
+        time.className = 'my-order__time';
+        time.textContent = `Bestilt kl. ${orderTime}`;
+        orderItem.append(heading, time);
+    } else {
+        orderItem.append(heading);
+    }
+
     summarizeOrder(order).forEach(line => dishes.append(buildDishLine(order, line, actions)));
 
     const total = document.createElement('p');
     total.className = 'my-order__total';
     total.textContent = `Samlet pris: ${order.total} kr`;
-    orderItem.append(heading, dishes, total);
+    orderItem.append(dishes, total);
     orderItem.append(isActive ? buildCloseButton(order, onClose) : buildPaidLabel());
     return orderItem;
 }

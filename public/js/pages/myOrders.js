@@ -1,4 +1,4 @@
-import { buildRemoveDishPayload, splitOrders } from '../modules/orderList.js';
+import { buildRemoveDishPayload, sortNewestFirst, splitOrders } from '../modules/orderList.js';
 import { renderOrders } from './myOrdersView.js';
 
 // Temporary endpoint; the correct address will be provided in issue #88.
@@ -32,7 +32,7 @@ async function loadOrders() {
         const response = await fetch(OWN_ORDERS_URL);
         if (!response.ok) throw new Error('Request failed');
         const orders = await response.json();
-        const { active, completed } = splitOrders(orders);
+        const { active, completed } = splitOrders(sortNewestFirst(orders));
         renderOrders(active, completed, closeOrder, removeDish);
         clearError();
     } catch {
