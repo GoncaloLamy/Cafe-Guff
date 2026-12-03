@@ -265,8 +265,11 @@
 
 /* Bekræftelse */
 .order-confirmation {
+    flex-shrink: 0;
+    max-height: 30vh;
     margin: 0 26px 30px;
     padding: 20px;
+    overflow-y: auto;
 }
 
 .order-confirmation__title {
