@@ -1,8 +1,8 @@
 import {
     buildOrderView,
-    formatWaitingTime,
     getKitchenOrderClass,
 } from '../modules/kitchenOrders.js';
+import { formatWaitingTime } from '../modules/waitingTime.js';
 
 async function fetchJson(url) {
     const response = await fetch(url);
