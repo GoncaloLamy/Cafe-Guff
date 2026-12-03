@@ -69,13 +69,11 @@
 - Under arbejdet var `npm run check` rød på lint, indtil #77 og PR #78 er merget. Efter refaktoreringen og kompleksitetsrettelsen var check grøn med 130 tests og lint uden fejl.
 - En Vitest worker crashede to gange, i waitingSeconds.test.js og under en check. Begge gange var næste kørsel grøn, og årsagen er ukendt.
 
-## 2/12 Agent bygger orderDraft og tjenersiden (#83)
 
-**Prompt (logikken):** Agenten skulle læse AGENTS.md, lave en plan og vente på OK, lave den mindst mulige ændring, ikke røre testfiler og køre `npm run check`. Derefter fik den en rød test ad gangen i `test/unit/orderDraft.test.js` (`buildOrderPayload` og `canSend`). Undervejs skiftede vi til ingen ventetid på OK og kun den enkelte testfil plus lint.
 
-**Prompt (siden, opsummeret):** Byg `waiter.html` og `waiter.js` efter samme mønster som køkkenskærmen, og brug `buildOrderPayload` og `canSend`: bordfelt, menu fra `/api/menu`, en knap pr. ret, en note pr. ret og en sendeknap, der kun er aktiv, når `canSend` er sand. Send med `POST /api/orders` og derefter `/send`, vis bord, retter og samlet pris, og vis en dansk fejltekst, hvis noget fejler. Ingen fjernelse af retter, ingen CSS og ingen `innerHTML`. Læs de rigtige feltnavne i koden, og lav en plan først. Rettelsesprompt: flyt visningen til `waiterView.js`, ryd bord og retter efter afsendelse, fjern reserven i bekræftelsen og sæt tomme linjer ind igen.
+## 2/12 Agent bygger login på tjenersiden (#87)
 
-**Hvad agenten gjorde:** Skrev `buildOrderPayload` og `canSend` en test ad gangen. Til siden byggede den `waiter.html` og `waiter.js` direkte uden den plan, vi bad om. Den kørte den fulde check, hvor Vitest workers crashede i to integrationsfiler uden fejlede tests, og næste kørsel var grøn med 169 tests. For at komme under 120 linjer fjernede den tomme linjer. I anden runde viste den en plan, flyttede visningen til `waiterView.js`, ryddede formularen efter afsendelse og tilføjede `isSending`, som vi ikke havde bedt om. Da vi spurgte, hvad der manglede, foreslog den en `/waiter` rute og DOM tests.
+**Prompt (første, opsummeret):** Issue #87. Jeg har skrevet fem røde tests i test/integration/routes/waiterLogin.test.js. Lav en plan først og vent på mit OK. Gør derefter testene grønne med den mindste kode. Du må ikke ændre tests. Hold dig til reglerne i AGENTS.md.
 
 **Vurdering:** Vores egen test havde en tastefejl, `dishId` i stedet for `dishIds`, som vi rettede, før agenten fortsatte. `dishWithoutNote` var grøn fra start, så vi gjorde den strengere ved at fjerne `note` helt fra testdata, og så blev den rød. `tableNotANumber` var også grøn fra start, fordi heltalstjekket allerede afviste tekst. Agentens plan for `canSend` indeholdt bordtjek og retter, før nogen test krævede det, så vi satte den tilbage til `return true` og lod testene drive resten. Vi kørte selv `npm run check` (169 tests og lint grøn). Slutkoden er lidt mere kompliceret end nødvendigt, for `.trim()` på bordet er overflødigt, men testene dækker det, så vi lod det stå. Tomme linjer tæller ikke med i `max-lines`, så agentens oprydning hjalp ikke, og vi bad den dele filen i stedet. `isSending` beholdt vi, fordi den forhindrer to bestillinger ved to hurtige klik. DOM tests og en pæn `/waiter` adresse afviste vi, fordi sidekoden testes manuelt, og logikken ligger i `orderDraft.js` med enhedstests. Vi testede siden manuelt: Efter at have oprettet retter som admin sendte vi bord 1 med tre retter og noter, bekræftelsen viste 285 kr, og køkkenskærmen viste bestillingen med noterne i rødt. Efter afsendelse blev bord og retter tømt, og bestillingen stod en gang på køkkenskærmen. Da vi stoppede serveren, kom den danske fejltekst, og bord og retter blev stående.
 
@@ -88,3 +86,30 @@
 **Hvad agenten gjorde:** Agenten skrev den mindste kode for hver rød test: først alt i `active`, så filtrering på betalt, så annullerede udeladt, så fjernelse af en ret på position, så noterne på samme position, og til sidst `RangeError` for negativt index, ikke heltal og index uden for listen. Syv af testene bestod med det samme, fordi koden allerede opfyldte dem (fire på `splitOrders` og tre på `buildRemoveDishPayload`). De er sikkerhedsnet, og der blev ikke ændret kode for dem.
 
 **Vurdering:** Første rød kørsel var en importfejl, fordi filen ikke fandtes. Alle de andre røde tests fejlede på selve resultatet. Én gang sagde agentens tekst, at der ikke var nogen kodeændring, men diffen viste en ændring (`Number.isInteger`), og tallene i testoutputtet passede med diffen. Vi gik derfor ud fra diffen. Vi fik et forslag med `structuredClone` i to af testene, og det fik lint til at fejle (`no-undef`). Vi rettede det med en JSON kopi og rørte ikke ved lintreglerne. Til sidst er der 15 tests i `orderList.test.js`, 184 tests i alt og ingen lintfejl.
+
+## 2/12 Agent bygger egne bestillinger (#88)
+
+**Prompt:** Jeg skrev selv fire tests til en ny route for en tjeners egne bestillinger. Agenten fik besked på at skrive den mindste kode, der gør dem grønne, kun i router og controller, og stoppe og spørge, hvis den havde brug for en ny repository metode. Ruten skulle stå før /orders/:id.
+
+**Hvad agenten gjorde:** Den lagde GET /orders/mine ind med kun requireAuth og en lille controller funktion, der bruger det eksisterende getOrderHistory med waiter filteret. Ingen nye metoder og ingen ændring af tests. Tre tests var røde (403) og en var grøn på forhånd, fordi /orders/:id også kræver login. Efter ændringen var alle fire grønne og npm run check var grøn med 180 tests.
+
+**Vurdering:** Diffen var lille og ens med det, vi bad om. Rækkefølgen i routeren er det vigtige, for ellers rammer "mine" id ruten. MongoDB versionen af waiter filteret er ikke dækket af vores tests, så det tjekkede vi ved at læse repository koden.
+
+## 2/12 Agent bygger login på tjenersiden (#87)
+
+**Prompt (første, opsummeret):** Issue #87. Jeg har skrevet fem røde tests i test/integration/routes/waiterLogin.test.js. Lav en plan først og vent på mit OK. Gør derefter testene grønne med den mindste kode. Du må ikke ændre tests. Hold dig til reglerne i AGENTS.md.
+
+**Prompt (anden, opsummeret):** Efter login skal en tjener sendes til /waiter.html og alle andre roller til /. Jeg har skrevet tre røde tests i test/unit/landingPage.test.js. Plan først, derefter den mindste kode i public/js/modules/landingPage.js og login.js. Ingen køkken gren, og du må ikke ændre tests.
+
+**Hvad agenten gjorde:** Foreslog en plan, som vi godkendte. Tjenersiderne /waiter.html og /my-orders.html kræver nu login og sender ikke loggede ind brugere til /login. Bestillinger via API'et kræver login. I app.js samlede den auth middleware i `createAuthMiddleware`, og i orderRouter.js omdøbte den fjerde parameter til `orderAuth`. Da vi kørte hele `npm run check`, fandt agenten, at en eksisterende test i orderRouter.test.js oprettede bestillinger uden login. Den ændrede ikke testen, fordi den ikke må, og spurgte os i stedet. Til landingssiden skrev den `getLandingPage(role)` og brugte den i login.js. Fordi lint læser filer i public/js som almindelige scripts, brugte den et dynamisk `import()` i login.js. Den ændrede også login.html til `type="module"`.
+
+**Vurdering:** Testene var røde først og blev grønne en ad gangen. Konflikten med orderRouter.test.js løste jeg selv ved at lade testen bruge `createApp()` i stedet for standard appen, så adfærden ved login er uændret. Ændringen i login.html var unødvendig, fordi dynamisk import virker i almindelige scripts, så jeg satte filen tilbage. Dynamisk import er stadig en omvej, men en lint ændring kræver sit eget issue. Køkkenrolle, låsning af kitchen.html og skjulte drikkevarer for køkkenet er bevidst ikke med. `npm run check` er grøn med 184 tests og lint uden fejl. Manuel test i browseren: tjenerkode sendte mig til /waiter.html, ejerkode sendte mig til forsiden, en forkert kode gav den danske fejlbesked og blev på login, og uden login blev /waiter.html sendt til login. Tjenerkoden blev oprettet via POST /api/register i konsollen, da der ikke er en side til det.
+
+
+## 2/12 Agent retter Postman tjekket efter login (#87)
+
+**Prompt:** Jeg gav agenten fejlen fra CI, hvor Postman fik 401 på alle bestillinger, og bad om at rette samlingen, så den logger ind som tjener. Den skulle kun røre Postman filen og lave en plan først.
+
+**Hvad agenten gjorde:** Den læste koden, fandt loginruten og feltet, og satte et login med tjenerkoden 9876 først i samlingen med tjek på status og rolle. Newman genbruger session cookien. Den testede mod en server uden .env, så den bruger hukommelsesbrugerne som i CI. Første forsøg ramte min gamle server på port 3000, og anden gang blev .env alligevel læst, så den startede serveren direkte med `node src/server.js`.
+
+**Vurdering:** Fejlen var vores egen, for #87 gjorde bestillinger login pligtige, og jeg opdagede det først i CI. Efter rettelsen er der 0 fejl i Postman og 184 grønne tests. Jeg tjekkede at kun Postman filen var ændret.

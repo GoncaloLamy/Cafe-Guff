@@ -8,6 +8,47 @@
   },
   "item": [
     {
+      "name": "Waiter login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login succeeds as waiter', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().role).to.eql('waiter');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"accessCode\":\"9876\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Story 2 and 12, order and total",
       "item": [
         {

@@ -23,7 +23,7 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Tjenerside | Siden `/waiter.html`: tjeneren skriver et bordnummer, vælger retter fra menuen (samme ret kan vælges flere gange), skriver en note pr. ret og sender bestillingen til køkkenet. Bagefter vises bord, retter og samlet pris. Knappen er kun aktiv, når der er et bord og mindst en ret |
 | Annullering | Annuller en bestilling, så længe den ikke er betalt eller allerede annulleret |
 | Notifikationer til køkkenet | Køkkenet får besked, når en bestilling annulleres, eller en ret fjernes fra den |
-| Login | Log ind med en firecifret adgangskode som ejer eller tjener. Forsiden og vejrsiden kræver login. Køkkenskærmen og tjenersiden kræver ikke login endnu |
+| Login | Log ind med en firecifret adgangskode som ejer eller tjener. Forsiden, vejrsiden og tjenersiden kræver login. Køkkenskærmen kræver ikke login endnu |
 | Vejr | Aktuelt vejr og 7 dages prognose fra Open-Meteo, vist på en vejrside |
 | Sikring af API'et | Tydelige fejlsvar, grænse på forespørgslens størrelse og et health check |
 | Database | Bestillinger og notifikationer til køkkenet gemmes i MongoDB, når `MONGODB_URI` er sat |
@@ -93,6 +93,7 @@ npm run postman
 | POST| `/api/orders/:id/send`| Sender en bestilling til køkkenet |
 | POST | `/api/bills/:billId/close` | Markerer én regning som betalt |
 | GET | `/api/kitchen/orders` | Køkkenets sendte bestillinger med en tidsbaseret `indicator` |
+| GET | `/api/orders/mine` | Den indloggede tjeners egne bestillinger |
 | POST | `/api/kitchen/orders/:id/start` | Starter tilberedning af en bestilling |
 | POST | `/api/kitchen/orders/:id/ready` | Marker bestillingen klar |
 | POST | `/api/kitchen/orders/:id/pickup` | Markerer en klar bestilling som `picked_up` og fjerner den fra køkkenlisten |

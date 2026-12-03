@@ -38,6 +38,11 @@ async function getOrderHistory(orderService, req, res) {
     return res.status(200).json(orders.map((order) => formatOrder(order)));
 }
 
+async function getOwnOrders(orderService, req, res) {
+    const orders = await orderService.getOrderHistory({ waiter: req.auth.id });
+    return res.status(200).json(orders.map((order) => formatOrder(order)));
+}
+
 async function getOrderById(orderService, req, res) {
     const result = await orderService.getOrderById(req.params.id);
     const errorResponse = sendOrderError(res, result);
@@ -94,6 +99,7 @@ export default function createOrderController(orderService, billService, kitchen
         kitchenOrders: (req, res) => getKitchenOrders(orderService, res),
         kitchenNotifications: (req, res) => getKitchenNotifications(kitchenService, res),
         history: (req, res) => getOrderHistory(orderService, req, res),
+        ownOrders: (req, res) => getOwnOrders(orderService, req, res),
         get: (req, res) => getOrderById(orderService, req, res),
         start: (req, res) => updateKitchenOrder(kitchenService.startOrder, req, res),
         ready: (req, res) => updateKitchenOrder(kitchenService.markReady, req, res),
