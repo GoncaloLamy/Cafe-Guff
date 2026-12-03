@@ -35,3 +35,7 @@ export function buildNotificationMessage(notification, menu) {
 export function findNewNotifications(notifications, seenCount) {
     return notifications.slice(seenCount);
 }
+
+export async function advanceOrderRequest(orderId, action, fetchFn) {
+    return fetchFn(`/api/kitchen/orders/${orderId}/${action}`, { method: 'POST' });
+}

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { getKitchenAction, groupOrdersByStatus, buildNotificationMessage, findNewNotifications } from '../../public/js/modules/kitchenActions.js';
+import { describe, it, expect, vi } from 'vitest';
+import { getKitchenAction, groupOrdersByStatus, buildNotificationMessage, findNewNotifications, advanceOrderRequest } from '../../public/js/modules/kitchenActions.js';
 
 describe('getKitchenAction', () => {
     it('getKitchenAction_newOrder_returnsStartAction', () => {
@@ -169,6 +170,19 @@ describe('findNewNotifications', () => {
 });
 
 describe('advanceOrderRequest', () => {
-    it.todo('advanceOrderRequest_startAction_postsToStartEndpoint');
+    it('advanceOrderRequest_startAction_postsToStartEndpoint', async () => {
+        // Arrange
+        const fetchFn = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+
+        // Act
+        await advanceOrderRequest('7', 'start', fetchFn);
+
+        // Assert
+        expect(fetchFn).toHaveBeenCalledWith(
+            '/api/kitchen/orders/7/start',
+            expect.objectContaining({ method: 'POST' })
+        );
+    });
+
     it.todo('advanceOrderRequest_serverReturns409_returnsDanishErrorMessage');
 });
