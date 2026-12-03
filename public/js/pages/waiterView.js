@@ -1,18 +1,26 @@
-import { shouldShowCancelButton } from '../modules/cancelButton.js';
-
 export function renderMenu(menuItems, onDishClick) {
     const list = document.getElementById('menu-list');
     const content = document.createDocumentFragment();
 
     for (const dish of menuItems) {
         const item = document.createElement('li');
+        const name = document.createElement('span');
+        const price = document.createElement('span');
         const button = document.createElement('button');
+        item.className = 'menu__row';
+        name.className = 'item-name';
+        name.textContent = dish.name;
+        price.className = 'item-price';
+        price.textContent = `${dish.price} kr`;
         button.type = 'button';
-        button.textContent = `${dish.name}, ${dish.price} kr`;
+        button.className = 'item-button';
+        button.textContent = '+';
+        button.setAttribute('aria-label', `Tilføj ${dish.name}`);
         button.addEventListener('click', () => onDishClick(dish));
-        item.append(button);
+        item.append(name, price, button);
         if (dish.allergies?.length) {
             const allergies = document.createElement('span');
+            allergies.className = 'menu__allergies';
             allergies.textContent = ` Allergener: ${dish.allergies.join(', ')}`;
             item.append(allergies);
         }
@@ -29,7 +37,10 @@ export function renderOrderLines(orderLines, menuItems, onNoteChange) {
         const item = document.createElement('li');
         const name = document.createElement('span');
         const note = document.createElement('input');
+        item.className = 'basket__row';
+        name.className = 'item-name';
         name.textContent = findDishName(line.dishId, menuItems);
+        note.className = 'basket__note';
         note.type = 'text';
         note.setAttribute('aria-label', `Note til ${name.textContent}`);
         note.value = line.note;
@@ -40,49 +51,9 @@ export function renderOrderLines(orderLines, menuItems, onNoteChange) {
     list.replaceChildren(content);
 }
 
-export function renderConfirmation(order) {
-    const confirmation = document.getElementById('order-confirmation');
-    const heading = document.createElement('h2');
-    const dishes = document.createElement('ul');
-
-    heading.textContent = `Bord ${order.table}`;
-    for (const item of order.items) {
-        const dish = document.createElement('li');
-        dish.textContent = item.name;
-        dishes.append(dish);
-    }
-    const total = document.createElement('p');
-    total.textContent = `Samlet pris: ${order.total} kr`;
-    confirmation.replaceChildren(heading, dishes, total);
-    confirmation.hidden = false;
-}
-
 export function getWaiterOrderStatus(order) {
     if (order.paid) return 'Betalt';
     return order.status === 'cancelled' ? 'Annulleret' : order.status ?? 'Ny';
-}
-
-export function renderOwnOrders(orders, onCancel) {
-    const list = document.getElementById('waiter-orders');
-    const content = document.createDocumentFragment();
-
-    for (const order of orders) {
-        const item = document.createElement('li');
-        const heading = document.createElement('h3');
-        const status = document.createElement('p');
-        heading.textContent = `Bord ${order.table}`;
-        status.textContent = getWaiterOrderStatus(order);
-        item.append(heading, status);
-        if (shouldShowCancelButton(order)) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = 'Annuller';
-            button.addEventListener('click', () => onCancel(order));
-            item.append(button);
-        }
-        content.append(item);
-    }
-    list.replaceChildren(content);
 }
 
 function findDishName(dishId, menuItems) {
