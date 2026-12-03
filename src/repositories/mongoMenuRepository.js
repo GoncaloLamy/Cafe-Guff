@@ -10,6 +10,7 @@ function toMenuItem(item) {
         name: item.name,
         price: item.price,
         allergies: item.allergies,
+        beverage: item.beverage,
     };
 }
 

@@ -19,11 +19,24 @@ async function sendOrder(orderService, req, res) {
 
 async function getKitchenOrders(orderService, res) {
     const orders = await orderService.getKitchenOrders();
-    return res.status(200).json(orders.map((order) => ({
+    const kitchenOrders = orders
+        .map((order) => formatKitchenOrder(order))
+        .filter((order) => order.items.length > 0);
+    return res.status(200).json(kitchenOrders);
+}
+
+function formatKitchenOrder(order) {
+    const foodItems = order.items
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => !item.beverage);
+    return {
         ...formatOrder(order),
+        dishIds: foodItems.map(({ item }) => item.id),
+        items: foodItems.map(({ item }) => item),
+        notes: foodItems.map(({ index }) => order.notes[index]),
         indicator: getKitchenIndicator(order),
         waitingSeconds: getWaitingSeconds(order),
-    })));
+    };
 }
 
 async function getKitchenNotifications(kitchenService, res) {

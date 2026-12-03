@@ -41,13 +41,15 @@ function validateMenuItem(body) {
         name: body.name.trim(),
         price: body.price,
         allergies: body.allergies.map((allergy) => allergy.trim()).filter(Boolean),
+        beverage: body.beverage ?? false,
     };
 }
 
 function hasValidMenuItemFields(body) {
     return isValidName(body.name) &&
         isValidPrice(body.price) &&
-        isValidAllergies(body.allergies);
+        isValidAllergies(body.allergies) &&
+        isValidBeverage(body.beverage);
 }
 
 function isValidName(name) {
@@ -61,4 +63,8 @@ function isValidPrice(price) {
 function isValidAllergies(allergies) {
     return Array.isArray(allergies) &&
         allergies.every((allergy) => typeof allergy === 'string');
+}
+
+function isValidBeverage(beverage) {
+    return beverage === undefined || typeof beverage === 'boolean';
 }
