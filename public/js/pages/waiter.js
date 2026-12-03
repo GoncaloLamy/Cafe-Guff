@@ -1,13 +1,11 @@
 import { buildOrderPayload, canSend } from '../modules/orderDraft.js';
 import { addNewLine, addPieceToLine, removePieceFromLine, setLineNote } from '../modules/orderLines.js';
 import { renderBasket, renderMenu } from './waiterView.js';
-import { cancelOrderRequest } from '../modules/cancelButton.js';
-import { renderConfirmation, renderOwnOrders } from './ordersView.js';
+import { renderConfirmation } from './ordersView.js';
 
 const menuItems = [];
 let orderLines = [];
 let nextLineId = 1;
-let ownOrders = [];
 let isSending = false;
 
 async function fetchJson(url, options) {
@@ -68,28 +66,6 @@ function updateTableDisplay() {
     updateSendButton();
 }
 
-async function loadOwnOrders() {
-    try {
-        ownOrders = await fetchJson('/api/orders/mine');
-        renderOwnOrders(ownOrders, cancelOrder);
-        clearError();
-    } catch {
-        showError('Bestillingerne kunne ikke hentes.');
-    }
-}
-
-async function cancelOrder(order) {
-    if (!window.confirm('Er du sikker på, at du vil annullere bestillingen?')) return;
-    clearError();
-    const error = await cancelOrderRequest(order.id, fetch);
-    if (error) {
-        showError(error);
-        return;
-    }
-    order.status = 'cancelled';
-    renderOwnOrders(ownOrders, cancelOrder);
-}
-
 async function sendOrder() {
     const table = document.getElementById('table-input').value;
     if (isSending || !canSend(table, orderLines)) return;
@@ -109,7 +85,6 @@ async function sendOrder() {
         document.getElementById('table-input').value = '';
         orderLines = [];
         drawBasket();
-        await loadOwnOrders();
     } catch {
         showError('Bestillingen kunne ikke oprettes eller sendes.');
     } finally {
@@ -124,7 +99,6 @@ async function loadWaiter() {
         menuItems.push(...menu);
         renderMenu(menuItems, addDish);
         clearError();
-        await loadOwnOrders();
     } catch {
         showError('Menuen kunne ikke hentes.');
     }

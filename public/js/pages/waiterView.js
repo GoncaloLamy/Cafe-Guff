@@ -1,37 +1,55 @@
 import { calculateTotal, countItems, groupOrderLines } from '../modules/orderBasket.js';
+import { splitMenuByType } from '../modules/menuGroups.js';
 
 export function renderMenu(menuItems, onDishClick) {
     const list = document.getElementById('menu-list');
     const content = document.createDocumentFragment();
-
-    for (const dish of menuItems) {
-        const item = document.createElement('li');
-        const info = document.createElement('div');
-        const name = document.createElement('span');
-        const price = document.createElement('span');
-        const button = document.createElement('button');
-        item.className = 'menu__row';
-        info.className = 'menu__info';
-        name.className = 'item-name';
-        name.textContent = dish.name;
-        info.append(name);
-        if (dish.allergies?.length) {
-            const allergies = document.createElement('span');
-            allergies.className = 'menu__allergies';
-            allergies.textContent = ` Allergener: ${dish.allergies.join(', ')}`;
-            info.append(allergies);
-        }
-        price.className = 'item-price';
-        price.textContent = `${dish.price} kr`;
-        button.type = 'button';
-        button.className = 'item-button';
-        button.textContent = '+';
-        button.setAttribute('aria-label', `Tilføj ${dish.name}`);
-        button.addEventListener('click', () => onDishClick(dish));
-        item.append(info, price, button);
-        content.append(item);
-    }
+    const groups = splitMenuByType(menuItems);
+    content.append(
+        renderMenuGroup('Mad', groups.food, onDishClick),
+        renderMenuGroup('Drikke', groups.drinks, onDishClick),
+    );
     list.replaceChildren(content);
+}
+
+function renderMenuGroup(title, dishes, onDishClick) {
+    const group = document.createDocumentFragment();
+    if (dishes.length === 0) return group;
+
+    const heading = document.createElement('li');
+    heading.className = 'menu__group-title';
+    heading.textContent = title;
+    group.append(heading);
+    for (const dish of dishes) group.append(createMenuRow(dish, onDishClick));
+    return group;
+}
+
+function createMenuRow(dish, onDishClick) {
+    const item = document.createElement('li');
+    const info = document.createElement('div');
+    const name = document.createElement('span');
+    const price = document.createElement('span');
+    const button = document.createElement('button');
+    item.className = 'menu__row';
+    info.className = 'menu__info';
+    name.className = 'item-name';
+    name.textContent = dish.name;
+    info.append(name);
+    if (dish.allergies?.length) {
+        const allergies = document.createElement('span');
+        allergies.className = 'menu__allergies';
+        allergies.textContent = ` Allergener: ${dish.allergies.join(', ')}`;
+        info.append(allergies);
+    }
+    price.className = 'item-price';
+    price.textContent = `${dish.price} kr`;
+    button.type = 'button';
+    button.className = 'item-button';
+    button.textContent = '+';
+    button.setAttribute('aria-label', `Tilføj ${dish.name}`);
+    button.addEventListener('click', () => onDishClick(dish));
+    item.append(info, price, button);
+    return item;
 }
 
 export function renderBasket(orderLines, menuItems, handlers) {
