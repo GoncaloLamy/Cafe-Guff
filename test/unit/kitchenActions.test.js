@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getKitchenAction, groupOrdersByStatus } from '../../public/js/modules/kitchenActions.js';
-
+import { getKitchenAction, groupOrdersByStatus, buildNotificationMessage } from '../../public/js/modules/kitchenActions.js';
 describe('getKitchenAction', () => {
     it('getKitchenAction_newOrder_returnsStartAction', () => {
         // Arrange
@@ -99,7 +98,19 @@ describe('groupOrdersByStatus', () => {
 });
 
 describe('buildNotificationMessage', () => {
-    it.todo('buildNotificationMessage_dishRemoved_returnsTableAndDishName');
+    const menu = [{ id: 'd1', name: 'Pasta' }];
+
+    it('buildNotificationMessage_dishRemoved_returnsTableAndDishName', () => {
+        // Arrange
+        const notification = { type: 'DISH_REMOVED', orderId: '1', table: 4, dishId: 'd1' };
+
+        // Act
+        const message = buildNotificationMessage(notification, menu);
+
+        // Assert
+        expect(message).toBe('Bord 4: Pasta er fjernet fra bestillingen');
+    });
+
     it.todo('buildNotificationMessage_orderCancelled_returnsTableAndCancelledText');
     it.todo('buildNotificationMessage_unknownDish_returnsFallbackName');
 });
