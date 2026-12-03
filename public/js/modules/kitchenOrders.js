@@ -1,3 +1,13 @@
+const kitchenOrderClasses = {
+    green: 'kitchen-order--green',
+    yellow: 'kitchen-order--yellow',
+    red: 'kitchen-order--red',
+};
+
+export function getKitchenOrderClass(indicator) {
+    return kitchenOrderClasses[indicator] ?? '';
+}
+
 export function buildOrderView(order, menu) {
     return {
         table: order.table,
