@@ -122,7 +122,16 @@ describe('buildNotificationMessage', () => {
         expect(message).toBe('Bord 4: Bestillingen er annulleret');
     });
 
-    it.todo('buildNotificationMessage_unknownDish_returnsFallbackName');
+    it('buildNotificationMessage_unknownDish_returnsFallbackName', () => {
+        // Arrange
+        const notification = { type: 'DISH_REMOVED', orderId: '1', table: 4, dishId: 'finderikke' };
+
+        // Act
+        const message = buildNotificationMessage(notification, menu);
+
+        // Assert
+        expect(message).toBe('Bord 4: Ukendt ret er fjernet fra bestillingen');
+    });
 });
 
 describe('findNewNotifications', () => {

@@ -28,5 +28,6 @@ export function buildNotificationMessage(notification, menu) {
     }
 
     const dish = menu.find((item) => item.id === notification.dishId);
-    return `Bord ${notification.table}: ${dish.name} er fjernet fra bestillingen`;
+    const dishName = dish ? dish.name : 'Ukendt ret';
+    return `Bord ${notification.table}: ${dishName} er fjernet fra bestillingen`;
 }
