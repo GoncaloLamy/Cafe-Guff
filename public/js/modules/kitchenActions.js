@@ -37,5 +37,13 @@ export function findNewNotifications(notifications, seenCount) {
 }
 
 export async function advanceOrderRequest(orderId, action, fetchFn) {
-    return fetchFn(`/api/kitchen/orders/${orderId}/${action}`, { method: 'POST' });
+    const response = await fetchFn(`/api/kitchen/orders/${orderId}/${action}`, { method: 'POST' });
+    if (response.status === 409) {
+        return {
+            ok: false,
+            error: 'Bestillingen kan ikke ændres, den er allerede annulleret eller opdateret'
+        };
+    }
+
+    return { ok: true };
 }

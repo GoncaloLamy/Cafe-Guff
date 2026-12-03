@@ -184,5 +184,17 @@ describe('advanceOrderRequest', () => {
         );
     });
 
-    it.todo('advanceOrderRequest_serverReturns409_returnsDanishErrorMessage');
+    it('advanceOrderRequest_serverReturns409_returnsDanishErrorMessage', async () => {
+        // Arrange
+        const fetchFn = vi.fn().mockResolvedValue({ ok: false, status: 409 });
+
+        // Act
+        const result = await advanceOrderRequest('7', 'start', fetchFn);
+
+        // Assert
+        expect(result).toEqual({
+            ok: false,
+            error: 'Bestillingen kan ikke ændres, den er allerede annulleret eller opdateret'
+        });
+    });
 });
