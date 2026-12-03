@@ -4,13 +4,26 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Køkken - Café Guf</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/kitchen.css">
 </head>
 <body>
-    <main>
-        <h1>Køkken</h1>
-        <p id="kitchen-error" role="alert" hidden></p>
-        <ul id="kitchen-orders"></ul>
-    </main>
-    <script type="module" src="/js/pages/kitchen.js"></script>
+<main class="kitchen">
+    <header class="kitchen-header">
+        <div class="kitchen-header__brand">
+            <div class="brand-mark brand-mark--small" aria-hidden="true">G</div>
+            <div>
+                <p class="eyebrow">Café Guf</p>
+                <h1 class="kitchen-header__title">Køkken</h1>
+            </div>
+        </div>
+        <div class="kitchen-header__actions">
+            <p id="kitchen-clock" class="kitchen-header__clock"></p>
+        </div>
+    </header>
+    <p id="kitchen-error" class="kitchen__error" role="alert" hidden></p>
+    <ul id="kitchen-orders"></ul>
+</main>
+<script type="module" src="/js/pages/kitchen.js"></script>
 </body>
 </html>
