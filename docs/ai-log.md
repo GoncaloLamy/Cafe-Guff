@@ -115,3 +115,11 @@
 **Hvad agenten gjorde:** Den læste koden, fandt loginruten og feltet, og satte et login med tjenerkoden 9876 først i samlingen med tjek på status og rolle. Newman genbruger session cookien. Den testede mod en server uden .env, så den bruger hukommelsesbrugerne som i CI. Første forsøg ramte min gamle server på port 3000, og anden gang blev .env alligevel læst, så den startede serveren direkte med `node src/server.js`.
 
 **Vurdering:** Fejlen var vores egen, for #87 gjorde bestillinger login pligtige, og jeg opdagede det først i CI. Efter rettelsen er der 0 fejl i Postman og 184 grønne tests. Jeg tjekkede at kun Postman filen var ændret.
+
+## 3/12 Agent laver klasser og struktur til tjenersiden (#57)
+
+**Prompt (opsummeret):** Issue #57. Agenten skulle give tjenersiden klassenavne efter de BEM navne, vi har aftalt ud fra kundens mockup, og kun røre waiter.html, waiter.js, waiterView.js og en ny ordersView.js. Plan først og vent på mit OK. Ingen id'er til styling, ingen ændring af tests og ingen ændring i hvad siden gør.
+
+**Hvad agenten gjorde:** Foreslog en plan, som vi godkendte med tre ændringer: en header og et indholdsområde omkring menu og bestilling, en "+" knap på hver menurække, og at visning af egne bestillinger og bekræftelse flyttes ud i ordersView.js. Derefter byggede den siden med klasserne, og id'erne blev stående til JavaScript. Tests og config er urørt.
+
+**Vurdering:** Jeg læste hele diffen og tjekkede, at kun de fire tilladte filer var ændret. `npm run check` er grøn med 222 tests og lint uden fejl. Jeg testede siden i browseren i iPad bredde, og bestilling, note, send, annuller og egne bestillinger virker som før. Vejrlinket i toppen lagde jeg selv ind i HTML, fordi mockuppen har det. CSS'en i waiter.css skrev jeg selv med hjælp fra en LLM ud fra mockuppens værdier og tjekkede den mod reglerne i issuet: ingen id'er, ingen !important og ingen faste farver uden for variablerne.
