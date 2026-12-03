@@ -154,7 +154,19 @@ describe('findNewNotifications', () => {
             expect(newOnes).toEqual([notifications[3], notifications[4]]);
         });
 
-        it.todo('findNewNotifications_noNewOnes_returnsEmptyList');
+        it('findNewNotifications_noNewOnes_returnsEmptyList', () => {
+            // Arrange
+            const notifications = [
+                { type: 'DISH_REMOVED', orderId: '1', table: 1, dishId: 'd1' },
+                { type: 'ORDER_CANCELLED', orderId: '2', table: 2, dishIds: ['d1'] }
+            ];
+
+            // Act
+            const newOnes = findNewNotifications(notifications, 2);
+
+            // Assert
+            expect(newOnes).toEqual([]);
+        });
     });
 
     it.todo('findNewNotifications_noNewOnes_returnsEmptyList');
