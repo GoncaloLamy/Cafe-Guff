@@ -1,6 +1,6 @@
 import { buildNotificationMessage, getKitchenAction } from '../modules/kitchenActions.js';
 import { buildOrderView, getKitchenOrderClass } from '../modules/kitchenOrders.js';
-import { formatWaitingTime } from '../modules/waitingTime.js';
+import { formatOrderWaitingTime } from '../modules/waitingTime.js';
 
 function createColumn(title) {
     const section = document.createElement('section');
@@ -55,11 +55,9 @@ function createOrderItem(order, menu, onAction) {
     }
 
     const waitingTime = document.createElement('p');
-    if (order.waitingSeconds === null) {
-        waitingTime.textContent = 'Ventetid ikke tilgængelig';
-    } else {
+    waitingTime.textContent = formatOrderWaitingTime(order.waitingSeconds);
+    if (order.waitingSeconds !== null) {
         waitingTime.dataset.waitingSeconds = order.waitingSeconds;
-        waitingTime.textContent = `Ventetid: ${formatWaitingTime(order.waitingSeconds)}`;
     }
 
     for (const dish of orderView.dishes) {

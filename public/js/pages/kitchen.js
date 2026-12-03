@@ -8,7 +8,7 @@ import {
     createKitchenView,
     renderOrders,
 } from './kitchenView.js';
-import { formatWaitingTime } from '../modules/waitingTime.js';
+import { formatOrderWaitingTime } from '../modules/waitingTime.js';
 
 const view = createKitchenView();
 let menu = [];
@@ -39,7 +39,7 @@ function incrementWaitingTimes() {
     for (const waitingTime of waitingTimes) {
         const seconds = Number(waitingTime.dataset.waitingSeconds) + 1;
         waitingTime.dataset.waitingSeconds = seconds;
-        waitingTime.textContent = `Ventetid: ${formatWaitingTime(seconds)}`;
+        waitingTime.textContent = formatOrderWaitingTime(seconds);
     }
 }
 
