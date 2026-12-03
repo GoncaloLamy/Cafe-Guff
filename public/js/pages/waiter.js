@@ -1,7 +1,7 @@
 import { buildOrderPayload, canSend } from '../modules/orderDraft.js';
 import { addNewLine, addPieceToLine, removePieceFromLine, setLineNote } from '../modules/orderLines.js';
 import { renderBasket, renderMenu } from './waiterView.js';
-import { renderConfirmation } from './ordersView.js';
+import { hideOrderConfirmation, renderConfirmation } from './ordersView.js';
 
 const menuItems = [];
 let orderLines = [];
@@ -42,6 +42,7 @@ function drawBasket() {
 }
 
 function addDish(dish) {
+    hideOrderConfirmation();
     orderLines = addNewLine(orderLines, dish.id, nextLineId++);
     drawBasket();
 }
