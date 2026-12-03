@@ -4,7 +4,8 @@
 
 /* Side */
 .kitchen {
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     background: var(--color-canvas);
@@ -52,15 +53,19 @@
 /* Kolonner */
 .kitchen-columns {
     flex: 1;
+    min-height: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: minmax(0, 1fr);
 }
 
 .kitchen-column {
     min-width: 0;
     padding: 20px;
+    overflow-y: auto;
     border-right: 1px solid var(--color-line);
 }
+
 
 .kitchen-column--ready {
     border-right: 0;
@@ -178,7 +183,9 @@
 
 /* Notifikationer */
 .kitchen-notifications {
+    max-height: 30vh;
     padding: 16px 24px;
+    overflow-y: auto;
     background: var(--color-card);
     border-top: 1px solid var(--color-line);
 }
