@@ -28,14 +28,14 @@ describe('kitchen test', () => {
          await agent.post('/api/login').send(waiterCreds);
         const order = await  agent.post('/api/orders').send({
             table: 1,
-            dishIds: [1,4],
-            notes: ['', '']
+             dishIds: [1, 4, 5],
+             notes: ['', '', ''],
         });
 
         expect(order.status).toBe(201);
         expect(order.body.id).toBeDefined();
-        expect(order.body.total).toBe(100);
-        expect(order.body.items).toHaveLength(2);
+        expect(order.body.total).toBe(150);
+        expect(order.body.items).toHaveLength(3);
 
         const sendToKitchen = await agent.post(`/api/orders/${order.body.id}/send`)
 
@@ -46,7 +46,7 @@ describe('kitchen test', () => {
         expect(kitchenOrders.body[0].items).toHaveLength(1);
         expect(kitchenOrders.body[0].items).toEqual(
             expect.arrayContaining([
-                expect.objectContaining({ id: '1', name: 'Soup of the day', price: 65, beverage: false }),
+                expect.objectContaining({ id: '1', name: 'Soup of the day', price: 65, category: 'Food' }),
             ])
         );
 
@@ -57,7 +57,7 @@ describe('kitchen test', () => {
         const order = await orderRepository.create({
             tableNumber: 4,
             dishIds: ['3'],
-            items: [{ id: '3', name: 'Cola', price: 35, beverage: true }],
+            items: [{ id: '3', name: 'Cola', price: 35, category: 'Beverage' }],
             notes: [''],
             total: 35,
             createdAt: new Date().toISOString(),
@@ -71,6 +71,28 @@ describe('kitchen test', () => {
 
         const kitchenOrders = await request(kitchenApp).get('/api/kitchen/orders');
 
+        expect(kitchenOrders.status).toBe(200);
+        expect(kitchenOrders.body).toHaveLength(0);
+    });
+
+    it('kitchen_shouldNotGetDesserts_returnNoKitchenOrders', async () => {
+        const orderRepository = createInMemoryOrderRepository();
+        const order = await orderRepository.create({
+            tableNumber: 4,
+            dishIds: ['5'],
+            items: [{ id: '5', name: 'Sorbet', price: 50, category: 'Dessert' }],
+            notes: [''],
+            total: 50,
+            createdAt: new Date().toISOString(),
+        });
+        await orderRepository.send(order.id);
+        const kitchenApp = createApp({
+            menuRepository: createInMemoryMenuRepository(),
+            orderRepository,
+            userRepository: createInMemoryUserRepository(),
+        });
+
+        const kitchenOrders = await request(kitchenApp).get('/api/kitchen/orders');
         expect(kitchenOrders.status).toBe(200);
         expect(kitchenOrders.body).toHaveLength(0);
     });

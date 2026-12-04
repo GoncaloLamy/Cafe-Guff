@@ -32,6 +32,8 @@ export default function createMenuController(menuService) {
     };
 }
 
+const menuCategories = ['Food', 'Beverage', 'Dessert'];
+
 function validateMenuItem(body) {
     if (!body || !hasValidMenuItemFields(body)) {
         return null;
@@ -41,7 +43,7 @@ function validateMenuItem(body) {
         name: body.name.trim(),
         price: body.price,
         allergies: body.allergies.map((allergy) => allergy.trim()).filter(Boolean),
-        beverage: body.beverage ?? false,
+        category: body.category ?? 'Food',
     };
 }
 
@@ -49,7 +51,7 @@ function hasValidMenuItemFields(body) {
     return isValidName(body.name) &&
         isValidPrice(body.price) &&
         isValidAllergies(body.allergies) &&
-        isValidBeverage(body.beverage);
+        isValidCategory(body.category);
 }
 
 function isValidName(name) {
@@ -65,6 +67,6 @@ function isValidAllergies(allergies) {
         allergies.every((allergy) => typeof allergy === 'string');
 }
 
-function isValidBeverage(beverage) {
-    return beverage === undefined || typeof beverage === 'boolean';
+function isValidCategory(category) {
+    return category === undefined || menuCategories.includes(category);
 }

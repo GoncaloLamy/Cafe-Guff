@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildOrderPayload, canSend } from '../../public/js/modules/orderDraft.js';
+import { buildOrderPayload, canSend, hasFood } from '../../public/js/modules/orderDraft.js';
 
 describe('buildOrderPayload', () => {
     it('buildOrderPayload_twoDishes_returnsDishIdsInOrder', () => {
@@ -164,6 +164,38 @@ describe('canSend', () => {
 
         // Act
         const result = canSend(' 4 ', items);
+
+        // Assert
+        expect(result).toBe(true);
+    });
+});
+
+describe('hasFood', () => {
+    it('hasFood_orderContainsOnlyBeverageAndDessert_returnsFalse', () => {
+        // Arrange
+        const lines = [{ dishId: '3' }, { dishId: '5' }];
+        const menuItems = [
+            { id: '3', category: 'Beverage' },
+            { id: '5', category: 'Dessert' },
+        ];
+
+        // Act
+        const result = hasFood(lines, menuItems);
+
+        // Assert
+        expect(result).toBe(false);
+    });
+
+    it('hasFood_orderContainsFoodAndDessert_returnsTrue', () => {
+        // Arrange
+        const lines = [{ dishId: '1' }, { dishId: '5' }];
+        const menuItems = [
+            { id: '1', category: 'Food' },
+            { id: '5', category: 'Dessert' },
+        ];
+
+        // Act
+        const result = hasFood(lines, menuItems);
 
         // Assert
         expect(result).toBe(true);
