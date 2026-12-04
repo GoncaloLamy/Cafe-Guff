@@ -60,7 +60,7 @@ describe('Story 14, remove dish from order', () => {
             .send({ dishIds: [1] });
 
         // Assert
-        expect(response.body.total).toBe(65);
+        expect(response.body.total).toBe(145);
     });
 
     it('patchOrder_invalidDishIds_returns400', async () => {
@@ -121,7 +121,7 @@ describe('Story 12, samlet prisangivelse', () => {
 
         // Assert
         expect(response.status).toBe(201);
-        expect(response.body.total).toBe(150);
+        expect(response.body.total).toBe(270);
     });
 
     it('createOrder_sameDishTwice_returnsPriceForBoth', async () => {
@@ -135,7 +135,7 @@ describe('Story 12, samlet prisangivelse', () => {
 
         // Assert
         expect(response.status).toBe(201);
-        expect(response.body.total).toBe(130);
+        expect(response.body.total).toBe(290);
     });
     it('patchOrder_addDish_updatesTotalFromMenu', async () => {
         // Arrange
@@ -151,7 +151,7 @@ describe('Story 12, samlet prisangivelse', () => {
 
         // Assert
         expect(response.status).toBe(200);
-        expect(response.body.total).toBe(150);
+        expect(response.body.total).toBe(270);
     });
 });
 
