@@ -27,3 +27,11 @@ export function formatWaitingTime(seconds) {
 
     return parts.join(', ');
 }
+
+export function formatOrderWaitingTime(seconds) {
+    if (seconds === null) {
+        return 'Ventetid ikke tilgængelig';
+    }
+
+    return `Ventetid: ${formatWaitingTime(seconds)}`;
+}
