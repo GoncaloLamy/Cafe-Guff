@@ -5,7 +5,7 @@ const initialMenu = [
     { id: '4', name: 'Brownie', price: 55, allergies: ['gluten', 'æg', 'mælk', 'nødder'], category: 'Dessert' },
     { id: '5', name: 'Kaffe', price: 35, allergies: [], category: 'Beverage' },
     { id: '6', name: 'Te', price: 35, allergies: [], category: 'Beverage' },
-    { id: '7', name: 'Varm kakao', price: 35, allergies: ['mælk'], category: 'Beverage' },
+    { id: '7', name: 'Varm kakao', price: 35, allergies: [], category: 'Beverage' },
     { id: '8', name: 'Sodavand', price: 35, allergies: [], category: 'Beverage' },
 ];
 
