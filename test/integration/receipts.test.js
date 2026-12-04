@@ -85,19 +85,19 @@ describe('Story 17, owner documents receipts', () => {
     // Decision: only admin can find receipts, a waiter is denied
     it('getReceipts_waiter_isDenied', async () => {
         // Arrange
-        const app = createApp();
-        const created = await request(app)
+        const app = createApp({ authEnabled: true });
+        const waiter = request.agent(app);
+        await waiter.post('/api/login').send({ accessCode: '9876', role: 'waiter' });
+        const created = await waiter
             .post('/api/orders')
             .send({ table: 3, dishIds: [1, 2], notes: ['', ''], waiter: 'Anna' });
-        await request(app).post(`/api/orders/${created.body.id}/close`);
+        await waiter.post(`/api/orders/${created.body.id}/close`);
 
         // Act
-        const response = await request(app)
-            .get('/api/receipts')
-            .set('x-role', 'waiter');
+        const response = await waiter.get('/api/receipts');
 
         // Assert
         expect(response.status).toBe(403);
-        expect(response.body.error).toBe('Forbidden');
+        expect(response.body.message).toBe('Access denied');
     });
 });
