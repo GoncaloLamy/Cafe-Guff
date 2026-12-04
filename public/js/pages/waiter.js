@@ -1,6 +1,7 @@
 import { buildOrderPayload, canSend, hasFood } from '../modules/orderDraft.js';
 import { cancelOrderRequest } from '../modules/cancelButton.js';
-import { renderConfirmation, renderMenu, renderOrderLines, renderOwnOrders } from './waiterView.js';
+import { renderConfirmation, renderOwnOrders } from './ordersView.js';
+import { renderMenu, renderOrderLines } from './waiterView.js';
 
 const menuItems = [];
 const orderLines = [];
