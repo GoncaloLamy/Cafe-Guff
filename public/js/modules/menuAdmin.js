@@ -1,5 +1,6 @@
 export function getMenuItemTypeLabel(item) {
-    return item.beverage ? 'Drikke' : 'Mad';
+    const labels = { Food: 'Mad', Beverage: 'Drikke', Dessert: 'Dessert' };
+    return labels[item.category] ?? 'Mad';
 }
 
 export async function deleteMenuItem(itemId, request) {
@@ -9,11 +10,11 @@ export async function deleteMenuItem(itemId, request) {
     }
 }
 
-export function buildMenuItemPayload({ name, price, allergies, beverage }) {
+export function buildMenuItemPayload({ name, price, allergies, category }) {
     return {
         name: name.trim(),
         price: Number(price),
         allergies: allergies.split(',').map((allergy) => allergy.trim()).filter(Boolean),
-        beverage: beverage === 'true',
+        category,
     };
 }

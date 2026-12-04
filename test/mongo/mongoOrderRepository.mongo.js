@@ -56,8 +56,8 @@ describe('Mongo order repository', () => {
         const orderWithItems = {
             ...orderData,
             items: [
-                { id: '1', name: 'Soup of the day', price: 65, beverage: false },
-                { id: '3', name: 'Cola', price: 35, beverage: true },
+                { id: '1', name: 'Soup of the day', price: 65, category: 'Food' },
+                { id: '3', name: 'Cola', price: 35, category: 'Beverage' },
             ],
         };
 

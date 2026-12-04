@@ -28,8 +28,8 @@ async function sendOrder(orderRepository, id) {
     if (active.error) {
         return active;
     }
-    if (active.order.items.every((item) => item.beverage)) {
-        return { error: 'beverage-only-order' };
+    if (active.order.items.every((item) => item.category !== 'Food')) {
+        return { error: 'non-food-only-order' };
     }
 
     const order = await orderRepository.send(id);
