@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatWaitingTime } from '../../public/js/modules/waitingTime.js';
+import { formatWaitingTime, formatOrderWaitingTime } from '../../public/js/modules/waitingTime.js';
 
 describe('formatWaitingTime', () => {
     it('formatWaitingTime_0Seconds_returns0Sek', () => {
@@ -99,5 +99,40 @@ describe('formatWaitingTime', () => {
 
         // Assert
         expect(result).toBe('2 Min, 30 Sek');
+    });
+});
+
+describe('formatOrderWaitingTime', () => {
+    it('formatOrderWaitingTime_noWaitingTime_returnsNotAvailableText', () => {
+        // Arrange
+        const seconds = null;
+
+        // Act
+        const result = formatOrderWaitingTime(seconds);
+
+        // Assert
+        expect(result).toBe('Ventetid ikke tilgængelig');
+    });
+
+    it('formatOrderWaitingTime_90Seconds_returnsLabelWithFormattedTime', () => {
+        // Arrange
+        const seconds = 90;
+
+        // Act
+        const result = formatOrderWaitingTime(seconds);
+
+        // Assert
+        expect(result).toBe(`Ventetid: ${formatWaitingTime(90)}`);
+    });
+
+    it('formatOrderWaitingTime_zeroSeconds_returnsLabelWithFormattedTime', () => {
+        // Arrange
+        const seconds = 0;
+
+        // Act
+        const result = formatOrderWaitingTime(seconds);
+
+        // Assert
+        expect(result).toBe(`Ventetid: ${formatWaitingTime(0)}`);
     });
 });

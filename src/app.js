@@ -21,7 +21,15 @@ import createWeatherController from './controllers/weatherController.js';
 import createWeatherService from './services/weatherService.js';
 import createAuthService from './services/authService.js';
 import createAuthController from './controllers/authController.js';
+import createReceiptController from './controllers/receiptController.js';
+import createReceiptRouter from './routes/receiptRouter.js';
+import createReceiptService from './services/receiptService.js';
+import createInMemoryReceiptRepository from './repositories/inMemoryReceiptRepository.js';
 import { createOptionalAuth, createRequireAuth, createRequireRole } from './middleware/auth.js';
+
+function firstDefined(...values) {
+    return values.find((value) => value !== undefined);
+}
 
 function registerApiRoutes(app, services, middleware) {
     const {
@@ -31,19 +39,12 @@ function registerApiRoutes(app, services, middleware) {
         billService,
         kitchenService,
         weatherService,
+        receiptService,
     } = services;
-    const { requireAuth, requireAdmin, orderAuth } = middleware;
+    const { requireAuth, requireAdmin, orderAuth, authEnabled } = middleware;
 
-    app.use('/api', createAuthRouter(
-        createAuthController(authService),
-        requireAuth,
-        requireAdmin,
-    ));
-    app.use('/api/menu', createMenuRouter(
-        createMenuController(menuService),
-        requireAuth,
-        requireAdmin,
-    ));
+    app.use('/api', createAuthRouter(createAuthController(authService), requireAuth, requireAdmin));
+    app.use('/api/menu', createMenuRouter(createMenuController(menuService), requireAuth, requireAdmin));
     app.use('/api', createOrderRouter(
         createOrderController(orderService, billService, kitchenService),
         requireAuth,
@@ -51,26 +52,30 @@ function registerApiRoutes(app, services, middleware) {
         orderAuth,
     ));
     app.use('/api/weather', createWeatherRouter(createWeatherController(weatherService)));
+    app.use('/api', createReceiptRouter(createReceiptController(receiptService), requireAuth, requireAdmin, authEnabled));
 }
 
 function createDependencies(options) {
     return {
-        menuRepository: options.menuRepository ?? createInMemoryMenuRepository(),
-        orderRepository: options.orderRepository ?? createInMemoryOrderRepository(),
-        userRepository: options.userRepository ?? createInMemoryUserRepository(),
-        fetch: options.fetch ?? globalThis.fetch,
-        authEnabled: options.authEnabled ?? false,
+        menuRepository: firstDefined(options.menuRepository, createInMemoryMenuRepository()),
+        orderRepository: firstDefined(options.orderRepository, createInMemoryOrderRepository()),
+        userRepository: firstDefined(options.userRepository, createInMemoryUserRepository()),
+        receiptRepository: firstDefined(options.receiptRepository, createInMemoryReceiptRepository()),
+        fetch: firstDefined(options.fetch, globalThis.fetch),
+        authEnabled: firstDefined(options.authEnabled, false),
     };
 }
 
 function createAuthMiddleware(authService, authEnabled) {
     const optionalAuth = createOptionalAuth(authService);
     const requireAuth = createRequireAuth(authService);
+    const requireAdmin = createRequireRole('admin');
     return {
         optionalAuth,
         requireAuth,
-        requireAdmin: createRequireRole('admin'),
+        requireAdmin,
         orderAuth: authEnabled ? requireAuth : optionalAuth,
+        authEnabled,
     };
 }
 
@@ -81,21 +86,20 @@ export function createApp(options = {}) {
         userRepository,
         fetch,
         authEnabled,
+        receiptRepository,
     } = createDependencies(options);
     const app = express();
     const menuService = createMenuService(menuRepository);
-    const orderService = createOrderService(orderRepository, menuRepository);
+    const orderService = createOrderService(orderRepository, menuRepository, receiptRepository);
     const kitchenService = createKitchenService(orderRepository);
-    const billService = createBillService(orderRepository, menuRepository);
+    const billService = createBillService(orderRepository, menuRepository, receiptRepository);
     const weatherService = createWeatherService(fetch);
     const authService = createAuthService(userRepository);
     const middleware = createAuthMiddleware(authService, authEnabled);
 
     app.use(logger);
     app.use(express.json());
-    app.get('/health', (req, res) => {
-        res.status(200).json({ status: 'ok' });
-    });
+    app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
     registerApiRoutes(app, {
         authService,
         menuService,
@@ -103,6 +107,7 @@ export function createApp(options = {}) {
         billService,
         kitchenService,
         weatherService,
+        receiptService: createReceiptService(receiptRepository),
     }, middleware);
     registerLoginPageRoutes(app);
     registerFrontendPageRoutes(app, authEnabled, middleware.requireAuth);

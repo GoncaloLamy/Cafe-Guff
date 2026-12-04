@@ -1,6 +1,7 @@
 import { calculateTotal, findActiveOrder } from './orderService.js';
+import { createReceipt } from './receiptService.js';
 
-async function closeBill(orderRepository, id) {
+async function closeBill(orderRepository, receiptRepository, id) {
     const bill = await orderRepository.findBillById(id);
     if (!bill) {
         return { error: 'bill-not-found' };
@@ -9,7 +10,18 @@ async function closeBill(orderRepository, id) {
         return { error: 'bill-paid' };
     }
 
-    return { bill: await orderRepository.closeBill(id) };
+    const closedBill = await orderRepository.closeBill(id);
+    const orders = await orderRepository.findAll();
+    const order = orders.find((item) => item.bills?.some((value) => value.id === id));
+    await createReceipt({
+        id: order?.id ?? bill.id,
+        date: new Date().toISOString(),
+        dishIds: closedBill.dishIds,
+        price: closedBill.price,
+        table: closedBill.tableNumber,
+        waiter: order?.waiterId,
+    }, receiptRepository);
+    return { bill: closedBill };
 }
 
 function isCompleteSplit(orderDishIds, bills) {
@@ -59,9 +71,9 @@ async function getBillPrice(menuRepository, dishIds, orderItems) {
     return calculateTotal(dishIds.map(String), menuRepository);
 }
 
-export default function createBillService(orderRepository, menuRepository) {
+export default function createBillService(orderRepository, menuRepository, receiptRepository) {
     return {
-        closeBill: (id) => closeBill(orderRepository, id),
+        closeBill: (id) => closeBill(orderRepository, receiptRepository, id),
         splitOrder: (id, bills) =>
             splitOrder(orderRepository, menuRepository, id, bills),
     };

@@ -8,6 +8,8 @@ import createMongoOrderRepository from './repositories/mongoOrderRepository.js';
 import createMongoUserRepository from './repositories/mongoUserRepository.js';
 import createInMemoryUserRepository from './repositories/inMemoryUserRepository.js';
 import createOrderRepository from './repositories/createOrderRepository.js';
+import createInMemoryReceiptRepository from './repositories/inMemoryReceiptRepository.js';
+import { createReceiptRepository } from './repositories/mongoReceiptRepository.js';
 
 async function startServer() {
     const userRepository = process.env.MONGODB_URI
@@ -24,6 +26,9 @@ async function startServer() {
             createMemory: createInMemoryOrderRepository,
             createMongo: createMongoOrderRepository,
         }),
+        receiptRepository: process.env.MONGODB_URI
+            ? createReceiptRepository()
+            : createInMemoryReceiptRepository(),
         userRepository,
         authEnabled: true,
     });
