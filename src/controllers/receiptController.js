@@ -7,5 +7,9 @@ export default function createReceiptController(receiptService) {
             });
             return res.status(200).json(receipts);
         },
+        getTodayRevenue: async (req, res) => {
+            const revenue = await receiptService.getTodayRevenue();
+            return res.status(200).json(revenue);
+        },
     };
 }

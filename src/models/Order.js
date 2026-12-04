@@ -6,6 +6,7 @@ const billSchema = new mongoose.Schema({
     items: [{ id: String, name: String, price: Number }],
     price: { type: Number, required: true },
     paid: { type: Boolean, default: false },
+    closedAt: { type: Date, default: null },
 });
 
 const orderSchema = new mongoose.Schema({
@@ -24,6 +25,7 @@ const orderSchema = new mongoose.Schema({
     paid: { type: Boolean, default: false },
     status: { type: String, enum: ['new', 'in_progress', 'ready', 'picked_up', 'cancelled'] },
     sentAt: Date,
+    closedAt: { type: Date, default: null },
     bills: [billSchema],
 });
 

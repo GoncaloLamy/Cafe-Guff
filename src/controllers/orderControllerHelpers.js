@@ -10,7 +10,10 @@ export function formatOrder(order) {
             category,
         })),
         notes: order.notes,
-        total: order.total, waiterId: order.waiterId, date: order.createdAt,
+        total: order.total,
+        price: order.total,
+        waiterId: order.waiterId,
+        date: order.createdAt,
         createdAt: order.createdAt, paid: order.paid, status: order.status,
     };
 }
