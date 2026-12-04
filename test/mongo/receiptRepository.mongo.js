@@ -37,4 +37,17 @@ describe('Story 17, receiptRepository (MongoDB)', () => {
         expect(found).toHaveLength(1);
         expect(found[0]).toMatchObject(receipt);
     });
+
+    it('findAll_receipts_returnsAllReceipts', async () => {
+        // Arrange
+        const receipt = { orderId: 'abc', date: '2026-12-03', table: 3, dishIds: ['1'], price: 150, waiter: 'Anna' };
+        await repository.save(receipt);
+
+        // Act
+        const found = await repository.findAll();
+
+        // Assert
+        expect(found).toHaveLength(1);
+        expect(found[0]).toMatchObject(receipt);
+    });
 });

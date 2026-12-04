@@ -6,6 +6,7 @@ export function createReceiptRepository() {
             const saved = await Receipt.create(receipt);
             return saved.toObject();
         },
+        findAll: async () => Receipt.find({}).lean(),
         findByDateAndTable: async (date, table) => {
             const query = {};
             if (date) query.date = { $regex: `^${date}` };
