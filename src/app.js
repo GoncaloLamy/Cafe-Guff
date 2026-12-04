@@ -107,7 +107,7 @@ export function createApp(options = {}) {
         billService,
         kitchenService,
         weatherService,
-        receiptService: createReceiptService(receiptRepository),
+        receiptService: createReceiptService(receiptRepository, orderRepository),
     }, middleware);
     registerLoginPageRoutes(app);
     registerFrontendPageRoutes(app, authEnabled, middleware.requireAuth);

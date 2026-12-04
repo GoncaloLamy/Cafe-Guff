@@ -6,5 +6,9 @@ export default function createReceiptRouter(controller, requireAuth, requireAdmi
         if (!authEnabled) return next();
         return requireAuth(req, res, () => requireAdmin(req, res, next));
     }, controller.getAll);
+    router.get('/revenue/today', (req, res, next) => {
+        if (!authEnabled) return next();
+        return requireAuth(req, res, () => requireAdmin(req, res, next));
+    }, controller.getTodayRevenue);
     return router;
 }
