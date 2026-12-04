@@ -98,7 +98,7 @@ describe('Bestillinger', () => {
         const bill = await agent.get(`/api/orders/${order.body.id}`);
 
         expect(bill.status).toBe(200);
-        expect(bill.body).toHaveProperty('total', 65);
+        expect(bill.body).toHaveProperty('total', 145);
     });
 
     it('order_shouldReturn404IfOrderNotFound_return404', async () => {

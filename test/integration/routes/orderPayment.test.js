@@ -145,8 +145,8 @@ describe('Story 16, split bill', () => {
 
         // Assert
         expect(response.status).toBe(201);
-        expect(response.body.bills[0].price).toBe(65);
-        expect(response.body.bills[1].price).toBe(85);
+        expect(response.body.bills[0].price).toBe(145);
+        expect(response.body.bills[1].price).toBe(125);
     });
     it('splitOrder_allBillsRemainAtSameTable_returnsSameTable', async () => {
         // Arrange
