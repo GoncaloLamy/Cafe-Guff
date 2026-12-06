@@ -160,3 +160,28 @@ Reglerne for AI agenter står i [AGENTS.md](AGENTS.md), og vores prompts og vurd
 | Mattias | MatthFPS |
 | Jannik | jannikwk |
 | Nicklas | nicky4gun |
+## Åbn systemet fra iPad'en
+
+iPad'en og computeren med serveren skal være på samme Wi-Fi.
+
+1. Start serveren på computeren med `npm start`.
+2. Find computerens IP adresse. På Windows kører du `ipconfig` og kigger efter "IPv4 Address" under Wi-Fi, fx `192.168.1.23`.
+3. Skriv `http://<IP adressen>:3000` i iPad'ens browser, fx `http://192.168.1.23:3000`.
+
+Hvis siden ikke kan åbnes, er det som regel Windows Firewall, der blokerer. Tillad Node.js på private netværk, når Windows spørger, eller tjek at begge enheder er på samme netværk.
+
+## Mappestruktur
+
+- `src` er serverens kode. Den er delt i lag, der hver har ét ansvar.
+  - `config` indstillinger som port og databaseforbindelse
+  - `routes` URL'erne i API'et, som peger videre til controllers
+  - `controllers` tager imod en request og sender svaret tilbage
+  - `middleware` login, rettigheder og validering af input
+  - `services` reglerne bag bestillinger, regninger og kvitteringer
+  - `repositories` gemmer og henter data, enten i hukommelsen eller i MongoDB
+  - `models` datamodellerne
+  - `utils` små hjælpefunktioner
+- `public` er frontenden, altså siderne i browseren med tilhørende `css` og `js`.
+- `test` er testene, som kører med `npm test`.
+- `docs` er dokumentationen: [teknisk beskrivelse](docs/technical-description.md), Postman samlingen i `docs/postman` og AI loggen.
+- `.github` er GitHub opsætningen til repoet.
