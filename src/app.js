@@ -107,10 +107,10 @@ export function createApp(options = {}) {
         billService,
         kitchenService,
         weatherService,
-        receiptService: createReceiptService(receiptRepository),
+        receiptService: createReceiptService(receiptRepository, orderRepository),
     }, middleware);
     registerLoginPageRoutes(app);
-    registerFrontendPageRoutes(app, authEnabled, middleware.requireAuth);
+    registerFrontendPageRoutes(app, authEnabled, middleware.requireAuth, middleware.requireAdmin);
     app.get('/admin-only-route', middleware.requireAuth, middleware.requireAdmin, (req, res) => {
         res.status(200).json({ message: 'Access granted' });
     });
