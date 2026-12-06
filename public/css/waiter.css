@@ -1,0 +1,302 @@
+/* waiter.css
+   Tjenerens sider: login og bestilling.
+   Layout og mål er hentet fra Figma Make mockuppen, som kunden har godkendt. */
+
+/* Login */
+.login {
+    min-height: 100vh;
+    padding: 64px 24px;
+    display: grid;
+    place-items: center;
+    background: var(--color-canvas);
+}
+
+.login__panel {
+    width: min(100%, 390px);
+    text-align: center;
+}
+
+.login__title {
+    margin-bottom: 8px;
+    font-size: 38px;
+    letter-spacing: -.03em;
+}
+
+.login__description {
+    color: var(--color-muted);
+    font-size: 17px;
+}
+
+/* Prikker for indtastede cifre */
+.login__pin-dots {
+    margin: 42px 0 34px;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+}
+
+.login__pin-dot {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: transparent;
+}
+
+.login__pin-dot--filled {
+    background: var(--color-accent);
+}
+
+/* Talpad */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.keypad__button {
+    min-width: var(--touch-size);
+    min-height: var(--touch-size);
+    height: 76px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-card);
+    color: var(--color-ink);
+    font-size: 25px;
+    font-weight: 650;
+}
+
+.keypad__button:active {
+    background: var(--color-accent-soft);
+}
+
+.keypad__button--icon {
+    display: grid;
+    place-items: center;
+    border-color: transparent;
+    background: transparent;
+}
+
+.login__submit {
+    margin-top: 30px;
+}
+
+.login__error {
+    margin-top: 16px;
+    color: var(--color-danger);
+    font-weight: 750;
+    min-height: 3em; /* plads til to linjer, så siden ikke hopper */
+    text-wrap: balance;
+}
+/* Bestilling: side */
+.order {
+    min-height: 100vh;
+    background: var(--color-canvas);
+}
+
+/* Bestilling: top */
+.order-header {
+    min-height: 94px;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--color-card);
+    border-bottom: 1px solid var(--color-line);
+}
+
+.order-header__title {
+    font-size: 27px;
+    line-height: 1;
+}
+
+.order-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.order-header__link {
+    min-height: 52px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.table-picker__label {
+    font-weight: 750;
+}
+
+.table-picker__input {
+    width: 96px;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-card);
+    color: var(--color-ink);
+    font-weight: 750;
+}
+
+.order__error {
+    margin: 16px 28px 0;
+    color: var(--color-danger);
+    font-weight: 750;
+}
+
+/* Bestilling: kolonner */
+.order__content {
+    min-height: 60vh;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.menu,
+.basket {
+    padding: 30px 26px;
+}
+
+.menu {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+}
+
+.basket {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--color-line);
+    background: var(--color-card);
+}
+
+.basket__send {
+    position: sticky;
+    bottom: 16px;
+    margin-top: auto;
+}
+
+.section-heading__title {
+    margin-bottom: 28px;
+    font-size: 25px;
+    letter-spacing: -.02em;
+}
+
+/* Menu */
+.menu__list,
+.basket__list {
+    margin-bottom: 24px;
+    border-top: 1px solid var(--color-line);
+}
+
+.menu__row {
+    min-height: 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 52px;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.menu__allergies {
+    grid-column: 1 / -1;
+    padding-bottom: 12px;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.item-name {
+    font-weight: 750;
+}
+
+.item-price {
+    color: var(--color-muted);
+    white-space: nowrap;
+}
+
+.item-button {
+    min-width: var(--touch-size);
+    min-height: var(--touch-size);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius);
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+    font-size: 25px;
+}
+
+/* Kurv */
+.basket__row {
+    padding: 15px 0;
+    display: grid;
+    gap: 10px;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.basket__note {
+    width: 100%;
+    min-height: var(--touch-size);
+    padding: 0 13px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-canvas);
+    color: var(--color-ink);
+}
+
+.basket__send {
+    margin-top: auto;
+}
+
+/* Mine bestillinger */
+.own-orders {
+    padding: 30px 26px;
+    border-top: 1px solid var(--color-line);
+}
+
+.own-orders__list {
+    display: grid;
+    gap: 14px;
+}
+
+.own-orders__item {
+    padding: 17px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 14px;
+}
+
+.own-orders__table {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.own-orders__status {
+    color: var(--color-muted);
+    font-weight: 700;
+}
+
+.own-orders__cancel {
+    grid-column: 1 / -1;
+}
+
+/* Bekræftelse */
+.order-confirmation {
+    margin: 0 26px 30px;
+    padding: 20px;
+}
+
+.order-confirmation__title {
+    margin-bottom: 8px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.order-confirmation__total {
+    margin-top: 12px;
+    font-weight: 800;
+}
