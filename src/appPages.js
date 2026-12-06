@@ -13,7 +13,7 @@ export function registerLoginPageRoutes(app) {
     });
 }
 
-export function registerFrontendPageRoutes(app, authEnabled, requireAuth) {
+export function registerFrontendPageRoutes(app, authEnabled, requireAuth, requireAdmin) {
     const pageAuth = getAuthMiddleware(authEnabled, requireAuth);
     app.get('/', ...pageAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'index.html'));
@@ -26,6 +26,10 @@ export function registerFrontendPageRoutes(app, authEnabled, requireAuth) {
     });
     app.get('/weather.html', ...pageAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'weather.html'));
+    });
+    const revenueAuth = authEnabled ? [requireAuth, requireAdmin] : [];
+    app.get('/revenue.html', ...revenueAuth, (req, res) => {
+        res.sendFile(path.join(import.meta.dirname, '..', 'public', 'revenue.html'));
     });
     app.get('/waiter.html', ...pageAuth, (req, res, next) => next());
     app.get('/my-orders.html', ...pageAuth, (req, res, next) => next());
