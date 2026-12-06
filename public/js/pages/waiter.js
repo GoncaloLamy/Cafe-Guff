@@ -1,4 +1,5 @@
 import { buildOrderPayload, canSend } from '../modules/orderDraft.js';
+import { clearBasket } from '../modules/orderBasket.js';
 import { addNewLine, addPieceToLine, removePieceFromLine, setLineNote } from '../modules/orderLines.js';
 import { renderBasket, renderMenu } from './waiterView.js';
 import { hideOrderConfirmation, renderConfirmation } from './ordersView.js';
@@ -61,6 +62,12 @@ function updateNote(lineId, note) {
     orderLines = setLineNote(orderLines, lineId, note);
 }
 
+function cancelOrder() {
+    const confirmed = window.confirm('Vil du annullere ordren?');
+    orderLines = clearBasket(orderLines, confirmed);
+    drawBasket();
+}
+
 function updateTableDisplay() {
     const table = document.getElementById('table-input').value;
     document.getElementById('basket-table').textContent = table ? `Bord ${table}` : 'Bord';
@@ -107,5 +114,6 @@ async function loadWaiter() {
 
 document.getElementById('table-input').addEventListener('input', updateTableDisplay);
 document.getElementById('send-order-button').addEventListener('click', sendOrder);
+document.getElementById('cancel-order-button').addEventListener('click', cancelOrder);
 drawBasket();
 loadWaiter();

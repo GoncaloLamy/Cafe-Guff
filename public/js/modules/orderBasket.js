@@ -32,3 +32,7 @@ export function calculateTotal(lines, menu) {
 export function countItems(lines) {
     return lines.length;
 }
+
+export function clearBasket(lines, confirmed) {
+    return confirmed ? [] : [...lines];
+}
