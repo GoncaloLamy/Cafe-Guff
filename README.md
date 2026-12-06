@@ -160,6 +160,7 @@ Reglerne for AI agenter står i [AGENTS.md](AGENTS.md), og vores prompts og vurd
 | Mattias | MatthFPS |
 | Jannik | jannikwk |
 | Nicklas | nicky4gun |
+
 ## Åbn systemet fra iPad'en
 
 iPad'en og computeren med serveren skal være på samme Wi-Fi.
