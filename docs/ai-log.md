@@ -230,3 +230,19 @@ Her står, hvordan vi har brugt AI i projektet, hvad den fik at vide, hvad den g
 **Vurdering:** Jeg læste diffen: kun de tre tilladte filer var ændret, `clearBasket` er en ren funktion, og der er ingen ny `fetch` i klikhandleren. `npm run check` var grøn med 279 tests og lint uden fejl. En Vitest worker crashede en gang i `bill.test.js` (exit code 3221226505) under den røde kørsel, og næste kørsel var grøn. Jeg testede manuelt i browseren, og Annuller ordre virker.
 
 **Kort sagt:** Testene var røde først, agenten spurgte om lov, og diffen var lille og passede med planen.
+
+## 6/12 Read only kodereview af main efter login og roller
+
+**Opgave:** Finde sikkerheds, arkitektur og fejlhåndteringsproblemer efter login og roller, uden at ændre noget.
+
+**Prompt (opsummeret):** Agenten fik en fil med de åbne issues og skulle gennemgå src og public/js uden at ændre filer, med fokus på login, roller og hvad der kan nås uden login. Kun fund i kode, der findes nu og ikke allerede er planlagt, med fil og linje, en request og et forslag, og den skulle sige, når den gættede. Anden runde var kun arkitektur og fejlhåndtering. Tredje runde i agent mode skulle kun køre fund 1, 4 og 7 uden at ændre filer.
+
+**Hvad agenten gjorde:** De to første runder kunne ikke køre noget, så eksemplerne var gæt. I tredje runde kørte den tre små scripts mod appen i hukommelsen. git status var tom bagefter.
+
+**Vurdering:**
+* Rettes (nye issues, røde tests først): køkkenets API uden login (#133, bygger på #92), ugyldigt input giver 404 og 500 i stedet for 400 (#134), ordre lukkes før kvitteringen er gemt (#135), og dublet hvis sendingen fejler (#136).
+* Afvist: login slået fra som standard (testtilstand, serveren sender true) og secure på cookien (virker ikke uden HTTPS).
+* Senere eller støj: ugyldige datoer, samtidige ændringer og uventede vejrsvar står som kendte huller. #108, #112 og #114 hørte ikke til.
+* Kritik: Over halvdelen af fundene var gæt, og agenten svarede ikke på, hvilke sider der kan åbnes uden login, så jeg tjekkede selv (kun køkkenet). Fund 1 og 4 blev vist ved at køre dem. Fund 7 viste kun, at ugyldige koordinater når frem til vejrtjenesten, og fund 8 læste jeg i koden.
+
+**Kort sagt:** Agenten fandt et rigtigt hul i login og tre rigtige fejl, men jeg skulle selv teste og sortere, før noget blev et issue.
