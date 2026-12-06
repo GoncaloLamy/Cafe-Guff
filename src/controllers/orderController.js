@@ -4,7 +4,8 @@ import { getKitchenIndicator, getWaitingSeconds } from '../services/orderRules.j
 
 async function createOrder(orderService, req, res) {
     const { table, dishIds, notes } = req.body;
-    const order = await orderService.createOrder(table, dishIds, notes, req.auth?.id);
+    const waiterId = req.auth?.id ?? req.body.waiter;
+    const order = await orderService.createOrder(table, dishIds, notes, waiterId);
     if (!order) return res.status(404).json({ error: 'Menu item not found' });
 
     return res.status(201).json(formatOrder(order));
@@ -27,7 +28,7 @@ async function getKitchenOrders(orderService, res) {
 function formatKitchenOrder(order) {
     const foodItems = order.items
         .map((item, index) => ({ item, index }))
-        .filter(({ item }) => !item.beverage);
+        .filter(({ item }) => item.category === 'Food');
     return {
         ...formatOrder(order),
         dishIds: foodItems.map(({ item }) => item.id),

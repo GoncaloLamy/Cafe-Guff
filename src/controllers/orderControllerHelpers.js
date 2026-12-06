@@ -3,9 +3,17 @@ export function formatOrder(order) {
         id: order.id,
         table: order.tableNumber,
         dishIds: order.dishIds,
-        items: (order.items ?? []).map(({ id, name, price }) => ({ id, name, price })),
+        items: (order.items ?? []).map(({ id, name, price, category }) => ({
+            id,
+            name,
+            price,
+            category,
+        })),
         notes: order.notes,
-        total: order.total, waiterId: order.waiterId, date: order.createdAt,
+        total: order.total,
+        price: order.total,
+        waiterId: order.waiterId,
+        date: order.createdAt,
         createdAt: order.createdAt, paid: order.paid, status: order.status,
     };
 }
@@ -13,7 +21,7 @@ export function formatOrder(order) {
 const orderErrors = {
     'order-not-found': { status: 404, message: 'Order not found' },
     'dish-not-found': { status: 404, message: 'Menu item not found' },
-    'beverage-only-order': { status: 400, message: 'Order confirmed not sent to kitchen' },
+    'non-food-only-order': { status: 400, message: 'Order confirmed not sent to kitchen' },
     'order-paid': { status: 409, message: 'Order already paid' },
     'order-already-sent': { status: 409, message: 'Order already sent' },
     'order-cancelled': { status: 409, message: 'Order already cancelled' },

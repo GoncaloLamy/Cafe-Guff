@@ -173,6 +173,22 @@ Her står, hvordan vi har brugt AI i projektet, hvad den fik at vide, hvad den g
 
 **Kort sagt:** CI fangede fejlen, og agenten rettede kun Postman filen.
 
+## 3/12 Agent bygger login med talpad og lockout besked (#100)
+
+**Prompt (tests, opsummeret):** Jeg skrev selv de røde tests til `pinEntry` (7) og `loginMessages` (3). Agenten fik besked på at skrive den mindste kode, der gør dem grønne, uden at ændre tests, med plan først og vente på OK. Til `pinEntry` fik den alle testene på en gang for at spare tid, og til `loginMessages` én opgave med kun to filer.
+
+**Hvad agenten gjorde:** Skrev `addDigit`, `removeLastDigit` og `isPinComplete`, og `getLoginErrorMessage(status)`, som giver låsebeskeden ved 423 og den gamle pinkodefejl ellers. Den koblede dem på `login.js`, som ellers kun skulle have talpad og prikker. Første version brugte et dynamisk `import()` med `await` flere steder, fordi lint behandler `public/js` som almindelige scripts. Et forsøg med almindeligt `import` i samme fil fejlede på lint.
+
+**Vurdering:** Det dynamiske `import()` var en omvej, ligesom på køkkenskærmen. Vi flyttede `login.js` til `public/js/pages`, hvor lint allerede kender moduler, og opdaterede script tagget i `login.html`. Så blev `npm run check` grøn med 229 tests, og med `loginMessages` 232. Agenten kører Node 18, så den kørte ikke Vitest, og jeg kørte testene selv. Til `pinEntry` fik agenten alle testene på en gang, så vi så ikke hver test gå fra rød til grøn en ad gangen. Agentens opsummering sagde kun, at Vitest ikke var kørt, så jeg tjekkede diffen og kørte selv testene i stedet for at stole på teksten.
+
+**Manuel test:** Login med ejerkoden virkede først efter jeg genstartede serveren og rettede min `.env`, fordi jeg havde ramt låsen og overskrevet filen ved en fejl. Bagefter testede jeg prikker, slet, knap ved fire cifre, forkert kode, rigtig kode og låsebesked. Grænsen i koden er 5 forkerte forsøg, og så er koden låst i 5 minutter.
+
+## 3/12 Figma Make og LLM i chat til login CSS (#57, #100)
+
+**Brug:** Vi prøvede at bruge CSS'en fra Figma Make mockuppet direkte, men den bygger på et framework, vi ikke kender, og vi kunne ikke få det til at se ens ud. Vi brugte i stedet mockuppets værdier (farver, størrelser, afstande) og skrev vores egen CSS med klasser og BEM navne efter reglerne i #57. En LLM i chat foreslog strukturen og værdierne, og jeg lagde dem ind, testede i browseren og rettede.
+
+**Vurdering:** Første udgave var ikke centreret og så anderledes ud end mockuppet, fordi frameworkets nulstilling manglede, og fordi inputfeltet gjorde kolonnen bredere. Det rettede vi med en lille nulstilling i `base.css` og bredder i login blokken. Nulstillingen bruger elementvælgere, som er en bevidst fortolkning af "kun klasser" i #57. Jeg tjekkede selv, at der ikke er id'er eller `!important` i CSS'en.
+
 ## 3/12 Agent laver klasser og struktur til tjenersiden (#57)
 
 **Prompt (opsummeret):** Issue #57. Agenten skulle give tjenersiden klassenavne efter de BEM navne, vi har aftalt ud fra kundens mockup, og kun røre waiter.html, waiter.js, waiterView.js og en ny ordersView.js. Plan først og vent på mit ok. Ingen id'er til styling, ingen ændring af tests og ingen ændring i, hvad siden gør.
@@ -182,6 +198,24 @@ Her står, hvordan vi har brugt AI i projektet, hvad den fik at vide, hvad den g
 **Vurdering:** Jeg læste hele diffen og tjekkede, at kun de fire tilladte filer var ændret. `npm run check` var grøn med 222 tests og lint uden fejl. Jeg testede siden i iPad bredde, og bestilling, note, send, annuller og egne bestillinger virker som før. Vejrlinket i toppen lagde jeg selv ind i HTML, fordi mockuppen har det. CSS'en i waiter.css skrev jeg selv med hjælp fra en LLM ud fra mockuppens værdier og tjekkede den mod reglerne i issuet: ingen id'er, ingen !important og ingen faste farver uden for variablerne.
 
 **Kort sagt:** Agenten byggede strukturen, vi rettede planen, og jeg skrev CSS'en selv.
+
+## 3/12 Agent kobler køkkenskærmen (#81)
+
+**Opgave:** Køkkenet skal kunne sætte en ordre i gang og markere den klar, tjeneren skal kunne trykke Hentet, og køkkenet skal få en besked, når en ret fjernes, eller en ordre annulleres.
+
+**Arbejdsdeling:** Jeg skrev alle tests selv (`test/unit/kitchenActions.test.js`, 15 tests), og agenten skrev kun den mindste kode, der gjorde hver test grøn. Agenten kunne ikke køre Vitest (Node 18 mangler `styleText`), så jeg kørte testene selv i min egen terminal. Logikken ligger i rene funktioner i `kitchenActions.js`, og siden (`kitchen.js` og `kitchenView.js`) kalder dem.
+
+**Vurdering:**
+- Min første `inProgress` test var forkert (`'In progress'` og forkert handling), og agenten byggede kode efter den. Jeg opdagede det, før den blev committet, rettede testen, så den rød, og lod agenten rette koden.
+- Agentens første `getKitchenAction` havde en `return null` ud over det, testen krævede. Det er ikke en fejl, men mere end minimalt.
+- Min prompt til `advanceOrderRequest` glemte svar med fejl ud over 409 (fx 500), så første udgave svarede `ok: true` på dem. Jeg fangede det ved at læse diffen og skrev en ekstra test.
+- Agentens plan for siden havde to fejl, som jeg fangede, før der blev skrevet kode: filerne ville blive for lange til lint, og `seenCount` startede på 0, så gamle notifikationer ville dukke op ved hver sideåbning.
+- Agentens første kode til siden havde tre fejl: den røde note var fjernet, fejlteksten forsvandt aldrig, og opdateringen startede ikke, hvis første hentning fejlede. Menuen blev heller ikke hentet igen. Alt blev rettet, før committen.
+- Lint fangede en dobbelt `vitest` import i testfilen, som testene selv ikke fangede.
+
+**Manuel test:** Gjort i browseren med tjener og køkkenskærm. Ordre går fra Ny til I gang til Klar og forsvinder ved Hentet. Røde noter vises stadig. En fjernet ret giver en besked inden for 3 sekunder, og den bliver stående, til jeg trykker Kvitter. Annullering giver besked, og ordren forsvinder fra skærmen (testet via API, fordi annulleringsknappen kommer med #69). Efter Kvitter og genindlæsning kommer gamle beskeder ikke tilbage. Når serveren stoppes, vises en fejl, og den forsvinder af sig selv, når den startes igen.
+
+**Kort sagt:** Jeg skrev testene selv, agenten skrev kun den mindste kode, og jeg fangede fejl i både test, prompt, plan og kode, før noget blev committet.
 
 ## 6/12 Agent bygger Annuller ordre (#102)
 

@@ -64,7 +64,7 @@ function editMenuItem(item) {
     form.elements.name.value = item.name;
     form.elements.price.value = item.price;
     form.elements.allergies.value = item.allergies.join(', ');
-    form.elements.beverage.value = String(Boolean(item.beverage));
+    form.elements.category.value = item.category;
     saveButton.textContent = 'Gem ændringer';
     cancelButton.hidden = false;
     error.textContent = '';
@@ -90,7 +90,7 @@ async function saveMenuItem(event) {
                 name: form.elements.name.value,
                 price: form.elements.price.value,
                 allergies: form.elements.allergies.value,
-                beverage: form.elements.beverage.value,
+                category: form.elements.category.value,
             })),
         });
         if (!response.ok) {

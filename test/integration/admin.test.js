@@ -26,7 +26,8 @@ beforeEach(() => {
 const dish = {
     name: 'Crap Fish',
     price: 120,
-    allergies: ['shellfish']
+    allergies: ['shellfish'],
+    category: 'Food',
 }
 
 describe('Admin Permissions', () => {
@@ -156,6 +157,7 @@ describe('Admin Permissions', () => {
                 id: menuItemResponse.body.id,
                 name: dish.name,
                 price: dish.price,
+                category: dish.category,
             }],
         }));
     })

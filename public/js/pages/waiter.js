@@ -1,4 +1,4 @@
-import { buildOrderPayload, canSend } from '../modules/orderDraft.js';
+import { buildOrderPayload, canSend, hasFood } from '../modules/orderDraft.js';
 import { clearBasket } from '../modules/orderBasket.js';
 import { addNewLine, addPieceToLine, removePieceFromLine, setLineNote } from '../modules/orderLines.js';
 import { renderBasket, renderMenu } from './waiterView.js';
@@ -88,8 +88,10 @@ async function sendOrder() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
         });
-        const sent = await fetchJson(`/api/orders/${created.id}/send`, { method: 'POST' });
-        renderConfirmation(sent);
+        const confirmed = hasFood(orderLines, menuItems)
+            ? await fetchJson(`/api/orders/${created.id}/send`, { method: 'POST' })
+            : created;
+        renderConfirmation(confirmed);
         document.getElementById('table-input').value = '';
         orderLines = [];
         drawBasket();
