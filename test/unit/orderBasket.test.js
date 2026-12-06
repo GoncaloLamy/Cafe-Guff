@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { groupOrderLines, calculateTotal, countItems } from '../../public/js/modules/orderBasket.js';
+import { groupOrderLines, calculateTotal, countItems, clearBasket } from '../../public/js/modules/orderBasket.js';
 
 describe('groupOrderLines', () => {
     it('groupOrderLines_noLines_returnsEmptyList', () => {
@@ -273,5 +273,49 @@ describe('countItems', () => {
 
         // Assert
         expect(result).toBe(2);
+    });
+});
+
+describe('clearBasket', () => {
+    it('clearBasket_confirmed_returnsEmptyList', () => {
+        // Arrange
+        const lines = [
+            { lineId: 'a', dishId: '1', note: '' },
+            { lineId: 'b', dishId: '2', note: 'uden løg' },
+        ];
+
+        // Act
+        const result = clearBasket(lines, true);
+
+        // Assert
+        expect(result).toEqual([]);
+    });
+
+    it('clearBasket_notConfirmed_keepsAllLines', () => {
+        // Arrange
+        const lines = [
+            { lineId: 'a', dishId: '1', note: '' },
+            { lineId: 'b', dishId: '2', note: 'uden løg' },
+        ];
+
+        // Act
+        const result = clearBasket(lines, false);
+
+        // Assert
+        expect(result).toEqual(lines);
+    });
+
+    it('clearBasket_notConfirmed_returnsNewArray', () => {
+        // Arrange
+        const lines = [
+            { lineId: 'a', dishId: '1', note: '' },
+            { lineId: 'b', dishId: '2', note: 'uden løg' },
+        ];
+
+        // Act
+        const result = clearBasket(lines, false);
+
+        // Assert
+        expect(result).not.toBe(lines);
     });
 });
