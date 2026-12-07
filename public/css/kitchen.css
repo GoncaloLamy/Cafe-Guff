@@ -138,19 +138,6 @@
     font-weight: 700;
 }
 
-/* Statusprikken får farve efter ventetid (klassen kommer fra getKitchenOrderClass) */
-.kitchen-order--green .status-dot {
-    background: var(--color-status-fresh);
-}
-
-.kitchen-order--yellow .status-dot {
-    background: var(--color-status-waiting);
-}
-
-.kitchen-order--red .status-dot {
-    background: var(--color-status-late);
-}
-
 /* Sidehovedet får statusfarven, så ventetiden kan ses på afstand */
 .kitchen-order--green .kitchen-order__header,
 .kitchen-order--yellow .kitchen-order__header,
