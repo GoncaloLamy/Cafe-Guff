@@ -28,7 +28,7 @@ async function getKitchenOrders(orderService, res) {
 function formatKitchenOrder(order) {
     const foodItems = order.items
         .map((item, index) => ({ item, index }))
-        .filter(({ item }) => !item.beverage);
+        .filter(({ item }) => item.category === 'Food');
     return {
         ...formatOrder(order),
         dishIds: foodItems.map(({ item }) => item.id),

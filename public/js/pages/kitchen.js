@@ -80,6 +80,13 @@ function acknowledgeNotifications() {
     view.notificationList.replaceChildren();
 }
 
+function updateClock() {
+    view.clock.textContent = new Date().toLocaleTimeString('da-DK', {
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
+
 async function refreshKitchen() {
     try {
         const [orders, fetchedMenu, notifications] = await Promise.all([
@@ -97,6 +104,8 @@ async function refreshKitchen() {
 }
 
 async function startKitchen() {
+    updateClock();
+    window.setInterval(updateClock, 1000);
     view.acknowledgeButton.addEventListener('click', acknowledgeNotifications);
     window.setInterval(incrementWaitingTimes, 1000);
     window.setInterval(refreshKitchen, 3000);

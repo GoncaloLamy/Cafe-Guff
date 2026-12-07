@@ -21,9 +21,15 @@ async function updateOrder(id, changes) {
 }
 
 async function sendOrder(id) {
+    const latest = await Order.findOne({ sentAt: { $ne: null } })
+        .sort({ sentAt: -1 })
+        .select({ sentAt: 1 })
+        .lean();
+    const latestTime = latest?.sentAt?.getTime() ?? 0;
+    const sentAt = new Date(Math.max(Date.now(), latestTime + 1));
     const sent = await Order.findOneAndUpdate(
         { _id: id, sentAt: null },
-        { status: 'new', sentAt: new Date() },
+        { status: 'new', sentAt },
         returnUpdated,
     ).lean();
     if (sent) {
@@ -50,10 +56,37 @@ async function findBill(id) {
 async function closeBill(id) {
     const doc = await Order.findOneAndUpdate(
         { 'bills._id': id },
-        { $set: { 'bills.$.paid': true } },
+        { $set: { 'bills.$.paid': true, 'bills.$.closedAt': new Date() } },
         returnUpdated,
     ).lean();
     return doc ? findBillIn(doc, id) : null;
+}
+
+async function findPaidAndClosedBetween(from, to) {
+    const closedOrders = await Order.find({
+        paid: true,
+        status: { $ne: 'cancelled' },
+        closedAt: { $gte: from, $lt: to },
+    }).lean();
+    const splitDocs = await Order.find({
+        status: { $ne: 'cancelled' },
+        'bills.paid': true,
+        'bills.closedAt': { $gte: from, $lt: to },
+    }).lean();
+    const closedOrdersResult = closedOrders.map((doc) =>
+        ({ ...toOrder(doc), price: doc.total }));
+    const closedBillsResult = splitDocs.flatMap((doc) =>
+        (doc.bills ?? [])
+            .filter((bill) => bill.paid
+                && bill.closedAt
+                && bill.closedAt >= from
+                && bill.closedAt < to)
+            .map((bill) => ({ id: String(bill._id), price: bill.price, status: 'new' })));
+    return [...closedOrdersResult, ...closedBillsResult];
+}
+
+export function createOrderRepository() {
+    return createMongoOrderRepository();
 }
 
 export default function createMongoOrderRepository() {
@@ -76,6 +109,7 @@ export default function createMongoOrderRepository() {
             }
             return (await Order.find(query).sort({ createdAt: -1 }).lean()).map(toOrder);
         },
+        findPaidAndClosedBetween,
         findById: guardId(async (id) => toOrder(await Order.findById(id).lean())),
         send: guardId(sendOrder),
         findSent: async () => {
@@ -87,7 +121,7 @@ export default function createMongoOrderRepository() {
         },
         updateStatus: guardId((id, status) => updateOrder(id, { status })),
         update: guardId((id, changes) => updateOrder(id, changes)),
-        close: guardId((id) => updateOrder(id, { paid: true })),
+        close: guardId((id) => updateOrder(id, { paid: true, closedAt: new Date() })),
         findBillById: guardId(findBill),
         closeBill: guardId(closeBill),
         split: guardId(splitOrder),

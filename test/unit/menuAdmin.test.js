@@ -7,23 +7,24 @@ import {
 
 describe('owner menu administration', () => {
     it('getMenuItemTypeLabel_foodAndBeverage_returnsDanishLabels', () => {
-        expect(getMenuItemTypeLabel({ beverage: false })).toBe('Mad');
-        expect(getMenuItemTypeLabel({ beverage: true })).toBe('Drikke');
+        expect(getMenuItemTypeLabel({ category: 'Food' })).toBe('Mad');
+        expect(getMenuItemTypeLabel({ category: 'Beverage' })).toBe('Drikke');
+        expect(getMenuItemTypeLabel({ category: 'Dessert' })).toBe('Dessert');
     });
 
-    it('buildMenuItemPayload_beverageSelected_returnsBooleanType', () => {
+    it('buildMenuItemPayload_dessertSelected_returnsCategory', () => {
         const payload = buildMenuItemPayload({
-            name: 'Coffee',
-            price: '45',
-            allergies: 'milk, caffeine',
-            beverage: 'true',
+            name: 'Sorbet',
+            price: '50',
+            allergies: 'fruit',
+            category: 'Dessert',
         });
 
         expect(payload).toEqual({
-            name: 'Coffee',
-            price: 45,
-            allergies: ['milk', 'caffeine'],
-            beverage: true,
+            name: 'Sorbet',
+            price: 50,
+            allergies: ['fruit'],
+            category: 'Dessert',
         });
     });
 

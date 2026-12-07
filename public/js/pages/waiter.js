@@ -1,6 +1,7 @@
-import { buildOrderPayload, canSend } from '../modules/orderDraft.js';
+import { buildOrderPayload, canSend, hasFood } from '../modules/orderDraft.js';
 import { cancelOrderRequest } from '../modules/cancelButton.js';
-import { renderConfirmation, renderMenu, renderOrderLines, renderOwnOrders } from './waiterView.js';
+import { renderConfirmation, renderOwnOrders } from './ordersView.js';
+import { renderMenu, renderOrderLines } from './waiterView.js';
 
 const menuItems = [];
 const orderLines = [];
@@ -77,8 +78,10 @@ async function sendOrder() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
         });
-        const sent = await fetchJson(`/api/orders/${created.id}/send`, { method: 'POST' });
-        renderConfirmation(sent);
+        const confirmed = hasFood(orderLines, menuItems)
+            ? await fetchJson(`/api/orders/${created.id}/send`, { method: 'POST' })
+            : created;
+        renderConfirmation(confirmed);
         document.getElementById('table-input').value = '';
         orderLines.length = 0;
         renderOrderLines(orderLines, menuItems, updateNote);
