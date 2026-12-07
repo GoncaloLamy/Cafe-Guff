@@ -1,11 +1,12 @@
 import { buildOrderPayload, canSend, hasFood } from '../modules/orderDraft.js';
-import { cancelOrderRequest } from '../modules/cancelButton.js';
-import { renderConfirmation, renderOwnOrders } from './ordersView.js';
-import { renderMenu, renderOrderLines } from './waiterView.js';
+import { clearBasket } from '../modules/orderBasket.js';
+import { addNewLine, addPieceToLine, removePieceFromLine, setLineNote } from '../modules/orderLines.js';
+import { renderBasket, renderMenu } from './waiterView.js';
+import { hideOrderConfirmation, renderConfirmation } from './ordersView.js';
 
 const menuItems = [];
-const orderLines = [];
-let ownOrders = [];
+let orderLines = [];
+let nextLineId = 1;
 let isSending = false;
 
 async function fetchJson(url, options) {
@@ -32,36 +33,45 @@ function updateSendButton() {
         isSending || !canSend(table, orderLines);
 }
 
-function addDish(dish) {
-    orderLines.push({ dishId: String(dish.id), note: '' });
-    renderOrderLines(orderLines, menuItems, updateNote);
+function drawBasket() {
+    renderBasket(orderLines, menuItems, {
+        onAdd: addGroupItem,
+        onRemove: removeGroupItem,
+        onNoteChange: updateNote,
+    });
     updateSendButton();
 }
 
-function updateNote(index, note) {
-    orderLines[index].note = note;
+function addDish(dish) {
+    hideOrderConfirmation();
+    orderLines = addNewLine(orderLines, dish.id, nextLineId++);
+    drawBasket();
 }
 
-async function loadOwnOrders() {
-    try {
-        ownOrders = await fetchJson('/api/orders/mine');
-        renderOwnOrders(ownOrders, cancelOrder);
-        clearError();
-    } catch {
-        showError('Bestillingerne kunne ikke hentes.');
-    }
+function addGroupItem(group) {
+    orderLines = addPieceToLine(orderLines, group.lineId);
+    drawBasket();
 }
 
-async function cancelOrder(order) {
-    if (!window.confirm('Er du sikker på, at du vil annullere bestillingen?')) return;
-    clearError();
-    const error = await cancelOrderRequest(order.id, fetch);
-    if (error) {
-        showError(error);
-        return;
-    }
-    order.status = 'cancelled';
-    renderOwnOrders(ownOrders, cancelOrder);
+function removeGroupItem(group) {
+    orderLines = removePieceFromLine(orderLines, group.lineId);
+    drawBasket();
+}
+
+function updateNote(lineId, note) {
+    orderLines = setLineNote(orderLines, lineId, note);
+}
+
+function cancelOrder() {
+    const confirmed = window.confirm('Vil du annullere ordren?');
+    orderLines = clearBasket(orderLines, confirmed);
+    drawBasket();
+}
+
+function updateTableDisplay() {
+    const table = document.getElementById('table-input').value;
+    document.getElementById('basket-table').textContent = table ? `Bord ${table}` : 'Bord';
+    updateSendButton();
 }
 
 async function sendOrder() {
@@ -83,9 +93,8 @@ async function sendOrder() {
             : created;
         renderConfirmation(confirmed);
         document.getElementById('table-input').value = '';
-        orderLines.length = 0;
-        renderOrderLines(orderLines, menuItems, updateNote);
-        await loadOwnOrders();
+        orderLines = [];
+        drawBasket();
     } catch {
         showError('Bestillingen kunne ikke oprettes eller sendes.');
     } finally {
@@ -100,12 +109,13 @@ async function loadWaiter() {
         menuItems.push(...menu);
         renderMenu(menuItems, addDish);
         clearError();
-        await loadOwnOrders();
     } catch {
         showError('Menuen kunne ikke hentes.');
     }
 }
 
-document.getElementById('table-input').addEventListener('input', updateSendButton);
+document.getElementById('table-input').addEventListener('input', updateTableDisplay);
 document.getElementById('send-order-button').addEventListener('click', sendOrder);
+document.getElementById('cancel-order-button').addEventListener('click', cancelOrder);
+drawBasket();
 loadWaiter();
