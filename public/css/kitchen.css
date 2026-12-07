@@ -8,7 +8,7 @@
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    background: var(--color-canvas);
+    background: var(--color-kitchen-canvas);
 }
 
 .kitchen__error {
@@ -149,6 +149,39 @@
 
 .kitchen-order--red .status-dot {
     background: var(--color-status-late);
+}
+
+/* Sidehovedet får statusfarven, så ventetiden kan ses på afstand */
+.kitchen-order--green .kitchen-order__header,
+.kitchen-order--yellow .kitchen-order__header,
+.kitchen-order--red .kitchen-order__header {
+    margin: -17px -17px 14px;
+    padding: 17px;
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    color: var(--color-ink);
+}
+
+.kitchen-order--green .kitchen-order__header {
+    background: var(--color-status-fresh);
+}
+
+.kitchen-order--yellow .kitchen-order__header {
+    background: var(--color-status-waiting);
+}
+
+.kitchen-order--red .kitchen-order__header {
+    background: var(--color-status-late);
+    color: var(--color-card);
+}
+
+.kitchen-order--green .kitchen-order__label,
+.kitchen-order--yellow .kitchen-order__label,
+.kitchen-order--red .kitchen-order__label,
+.kitchen-order--green .kitchen-order__time,
+.kitchen-order--yellow .kitchen-order__time,
+.kitchen-order--red .kitchen-order__time {
+    color: inherit;
 }
 
 .kitchen-order__dishes {
