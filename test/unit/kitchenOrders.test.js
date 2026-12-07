@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildOrderView, findNewOrders } from '../../public/js/modules/kitchenOrders.js';
+import { buildOrderView, findNewOrders, groupDishes } from '../../public/js/modules/kitchenOrders.js';
 
 describe('buildOrderView', () => {
     const menu = [
@@ -63,6 +63,80 @@ describe('buildOrderView', () => {
 
         // Assert
         expect(result.dishes[0].name).toBe('Ukendt ret');
+    });
+});
+
+describe('groupDishes', () => {
+    it('groupDishes_sameDishAndNote_returnsOneLineWithCount', () => {
+        // Arrange
+        const dishes = [
+            { id: 1, name: 'Burger', note: null },
+            { id: 1, name: 'Burger', note: null },
+        ];
+
+        // Act
+        const result = groupDishes(dishes);
+
+        // Assert
+        expect(result).toEqual([{ name: 'Burger', note: null, count: 2 }]);
+    });
+
+    it('groupDishes_sameDishDifferentNotes_returnsSeparateLines', () => {
+        // Arrange
+        const dishes = [
+            { id: 2, name: 'Kaffe', note: null },
+            { id: 2, name: 'Kaffe', note: 'Gerne mild' },
+            { id: 2, name: 'Kaffe', note: null },
+        ];
+
+        // Act
+        const result = groupDishes(dishes);
+
+        // Assert
+        expect(result).toEqual([
+            { name: 'Kaffe', note: null, count: 2 },
+            { name: 'Kaffe', note: 'Gerne mild', count: 1 },
+        ]);
+    });
+
+    it('groupDishes_differentDishes_keepsOrderOfFirstAppearance', () => {
+        // Arrange
+        const dishes = [
+            { id: 2, name: 'Kaffe', note: null },
+            { id: 1, name: 'Burger', note: null },
+            { id: 2, name: 'Kaffe', note: null },
+        ];
+
+        // Act
+        const result = groupDishes(dishes);
+
+        // Assert
+        expect(result.map((line) => line.name)).toEqual(['Kaffe', 'Burger']);
+    });
+
+    it('groupDishes_noteWithExtraSpaces_groupsWithTrimmedNote', () => {
+        // Arrange
+        const dishes = [
+            { id: 1, name: 'Burger', note: ' uden ost ' },
+            { id: 1, name: 'Burger', note: 'uden ost' },
+        ];
+
+        // Act
+        const result = groupDishes(dishes);
+
+        // Assert
+        expect(result).toEqual([{ name: 'Burger', note: 'uden ost', count: 2 }]);
+    });
+
+    it('groupDishes_emptyList_returnsEmptyList', () => {
+        // Arrange
+        const dishes = [];
+
+        // Act
+        const result = groupDishes(dishes);
+
+        // Assert
+        expect(result).toEqual([]);
     });
 });
 
