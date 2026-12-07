@@ -1,6 +1,17 @@
 import { calculateTotal, countItems, groupOrderLines } from '../modules/orderBasket.js';
 import { splitMenuByType } from '../modules/menuGroups.js';
 
+const ORDER_STATUS_LABELS = {
+    initial: 'Ny',
+    new: 'Sendt til køkken',
+    in_progress: 'I gang',
+    ready: 'Klar',
+    picked_up: 'Hentet',
+    cancelled: 'Annulleret',
+    paid: 'Betalt',
+    unknown: 'Ukendt',
+};
+
 export function renderMenu(menuItems, onDishClick) {
     const list = document.getElementById('menu-list');
     const content = document.createDocumentFragment();
@@ -105,8 +116,9 @@ function createQuantityButton(text, label, onClick) {
 }
 
 export function getWaiterOrderStatus(order) {
-    if (order.paid) return 'Betalt';
-    return order.status === 'cancelled' ? 'Annulleret' : order.status ?? 'Ny';
+    if (order.paid) return ORDER_STATUS_LABELS.paid;
+    if (order.status === undefined || order.status === null) return ORDER_STATUS_LABELS.initial;
+    return ORDER_STATUS_LABELS[order.status] ?? ORDER_STATUS_LABELS.unknown;
 }
 
 function findDishName(dishId, menuItems) {
