@@ -4,6 +4,7 @@ export default function createInMemoryUserRepository(
     initialUsers = [
         { id: '1', accessCode: '1234', role: 'admin' },
         { id: '2', accessCode: '9876', role: 'waiter' },
+        { id: '3', accessCode: '1111', role: 'chef' },
     ],
 ) {
     const users = initialUsers.map((user) => ({

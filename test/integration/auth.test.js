@@ -344,3 +344,26 @@ describe('Admin Permissions', () => {
         expect(deleteAdminResponse.body.message).toBe('Unable to delete the last admin');
     })
 });
+describe('kitchen chef tests', () => {
+    it('login_aKitchenChefShouldBeAbleToViewTheMenu_return200', async () => {
+        const chefAgent = request.agent(app);
+        const loginResponse = await chefAgent.post('/api/login').send({accessCode: '1111', role: 'chef'});
+        expect(loginResponse.status).toBe(200);
+        expect(loginResponse.body.role).toBe('chef');
+
+        const menuResponse = await chefAgent.get('/api/menu');
+        expect(menuResponse.status).toBe(200);
+    })
+
+
+    it('login_ifNotLoggedInShouldNotBeAbleToViewTheKitchenOrders_returnToLogin', async () => {
+        const loginResponse = await request(app).get('/kitchen.html');
+        expect(loginResponse.status).toBe(302);
+        expect(loginResponse.headers.location).toBe('/login');
+
+    });
+
+});
+
+
+

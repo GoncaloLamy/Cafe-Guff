@@ -15,6 +15,9 @@ export function registerLoginPageRoutes(app) {
 
 export function registerFrontendPageRoutes(app, authEnabled, requireAuth, requireAdmin) {
     const pageAuth = getAuthMiddleware(authEnabled, requireAuth);
+    app.get('/kitchen.html', ...pageAuth, (req, res) => {
+        res.sendFile(path.join(import.meta.dirname, '..', 'public', 'kitchen.html'));
+    });
     app.get('/', ...pageAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'index.html'));
     });

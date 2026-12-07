@@ -69,7 +69,7 @@ function validateRegistration(body) {
             return validationError;
         }
     }
-    if (!['admin', 'waiter'].includes(body?.role)) {
+    if (!['admin', 'waiter', 'chef'].includes(body?.role)) {
         return 'Invalid role';
     }
     return null;
