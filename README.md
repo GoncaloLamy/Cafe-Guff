@@ -24,16 +24,16 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Mine bestillinger | Siden `/my-orders.html` viser kun den indloggede tjeners egne åbne bestillinger. Tjeneren kan fjerne en ret fra en bestilling og afslutte den, når gæsten har betalt. Siden kræver login og har et link fra tjenersiden |
 | Annullering | Annuller en bestilling, så længe den ikke er betalt eller allerede annulleret |
 | Notifikationer til køkkenet | Køkkenet får besked, når en bestilling annulleres, eller en ret fjernes fra den. Beskeden står som en tekstlinje på køkkenskærmen, til køkkenet trykker Kvitter. Beskeder fra mens siden var lukket vises ikke |
-| Login | Log ind med en firecifret adgangskode som ejer eller tjener. Forsiden, vejrsiden, tjenersiden og Mine bestillinger kræver login. Køkkenskærmen kræver ikke login endnu |
+| Login | Log ind med en firecifret adgangskode som ejer, tjener eller køkken. Forsiden, vejrsiden, tjenersiden, Mine bestillinger og køkkenskærmen kræver login. Køkkenets API kræver ikke login endnu (issue #133) |
 | Vejr | Aktuelt vejr og 7 dages prognose fra Open-Meteo, vist på en vejrside |
 | Sikring af API'et | Tydelige fejlsvar, grænse på forespørgslens størrelse og et health check |
 | Database | Bestillinger og notifikationer til køkkenet gemmes i MongoDB, når `MONGODB_URI` er sat |
 
-Endnu ikke lavet: kvitteringer og , og historik og tjener på bestillinger (issue #70). Uden `MONGODB_URI` ligger data i hukommelsen og forsvinder, når serveren genstartes. Login og brugere ligger altid i hukommelsen, så man skal logge ind igen efter en genstart.
+Uden `MONGODB_URI` ligger data i hukommelsen og forsvinder, når serveren genstartes. Login og brugere ligger altid i hukommelsen, så man skal logge ind igen efter en genstart.
 
 ## Kom i gang
 
-Du skal have en nyere Node.js (projektet er udviklet med Node 24).
+Du skal have en nyere Node.js (projektet er udviklet med Node 24). Kommandoerne herunder kører du i en terminal.
 
 ```bash
 git clone https://github.com/GoncaloLamy/Cafe-Guff.git
@@ -41,7 +41,7 @@ cd Cafe-Guff
 npm install
 ```
 
-Opret en fil `.env` i projektets rod med linjen `OWNER_ACCESS_CODE=` efterfulgt af en firecifret kode, fx `OWNER_ACCESS_CODE=4821`. Serveren opretter ejeren med den kode ved opstart, hvis der ikke findes en ejer, og starter ikke uden den. Start derefter serveren:
+Opret en fil `.env` i projektets rod med linjen `OWNER_ACCESS_CODE=` efterfulgt af en firecifret kode, fx `OWNER_ACCESS_CODE=4821`. Serveren opretter ejeren med den kode ved opstart, hvis der ikke findes en ejer, og starter ikke uden den. Start derefter serveren i terminalen:
 
 ```bash
 npm start
@@ -160,3 +160,29 @@ Reglerne for AI agenter står i [AGENTS.md](AGENTS.md), og vores prompts og vurd
 | Mattias | MatthFPS |
 | Jannik | jannikwk |
 | Nicklas | nicky4gun |
+
+## Åbn systemet fra iPad'en
+
+iPad'en og computeren med serveren skal være på samme Wi-Fi.
+
+1. Start serveren på computeren med `npm start`.
+2. Find computerens IP adresse. På Windows kører du `ipconfig` og kigger efter "IPv4 Address" under Wi-Fi, fx `192.168.1.23`.
+3. Skriv `http://<IP adressen>:3000` i iPad'ens browser, fx `http://192.168.1.23:3000`.
+
+Hvis siden ikke kan åbnes, er det som regel Windows Firewall, der blokerer. Tillad Node.js på private netværk, når Windows spørger, eller tjek at begge enheder er på samme netværk.
+
+## Mappestruktur
+
+- `src` er serverens kode. Den er delt i lag, der hver har ét ansvar.
+  - `config` indstillinger som port og databaseforbindelse
+  - `routes` URL'erne i API'et, som peger videre til controllers
+  - `controllers` tager imod en request og sender svaret tilbage
+  - `middleware` login, rettigheder og validering af input
+  - `services` reglerne bag bestillinger, regninger og kvitteringer
+  - `repositories` gemmer og henter data, enten i hukommelsen eller i MongoDB
+  - `models` datamodellerne
+  - `utils` små hjælpefunktioner
+- `public` er frontenden, altså siderne i browseren med tilhørende `css` og `js`.
+- `test` er testene, som kører med `npm test`.
+- `docs` er dokumentationen: [teknisk beskrivelse](docs/technical-description.md), Postman samlingen i `docs/postman` og AI loggen.
+- `.github` er GitHub opsætningen til repoet.
