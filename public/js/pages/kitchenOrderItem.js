@@ -4,12 +4,10 @@ import { formatOrderWaitingTime } from '../modules/waitingTime.js';
 
 function createWaitingTime(waitingSeconds) {
     const time = document.createElement('p');
-    const statusDot = document.createElement('span');
     const text = document.createElement('span');
     time.classList.add('kitchen-order__time');
-    statusDot.classList.add('status-dot');
     text.textContent = formatOrderWaitingTime(waitingSeconds);
-    time.append(statusDot, text);
+    time.append(text);
     if (waitingSeconds === null) {
         return time;
     }
