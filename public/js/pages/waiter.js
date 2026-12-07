@@ -1,6 +1,7 @@
-import { buildOrderPayload, canSend, hasFood } from '../modules/orderDraft.js';
+import { canSend } from '../modules/orderDraft.js';
 import { clearBasket } from '../modules/orderBasket.js';
 import { addNewLine, addPieceToLine, removePieceFromLine, setLineNote } from '../modules/orderLines.js';
+import createWaiterOrderSender from '../modules/waiterOrderSender.js';
 import { renderBasket, renderMenu } from './waiterView.js';
 import { hideOrderConfirmation, renderConfirmation } from './ordersView.js';
 
@@ -14,6 +15,8 @@ async function fetchJson(url, options) {
     if (!response.ok) throw new Error('Request failed');
     return response.json();
 }
+
+const orderSender = createWaiterOrderSender(fetchJson);
 
 function showError(message) {
     const error = document.getElementById('waiter-error');
@@ -33,11 +36,16 @@ function updateSendButton() {
         isSending || !canSend(table, orderLines);
 }
 
+function setOrderEditingEnabled(enabled) {
+    document.getElementById('table-input').disabled = !enabled;
+    document.getElementById('cancel-order-button').disabled = !enabled;
+    document.querySelectorAll('#menu-list button, #order-lines button, #order-lines input')
+        .forEach((control) => { control.disabled = !enabled; });
+}
+
 function drawBasket() {
     renderBasket(orderLines, menuItems, {
-        onAdd: addGroupItem,
-        onRemove: removeGroupItem,
-        onNoteChange: updateNote,
+        onAdd: addGroupItem, onRemove: removeGroupItem, onNoteChange: updateNote,
     });
     updateSendButton();
 }
@@ -48,15 +56,9 @@ function addDish(dish) {
     drawBasket();
 }
 
-function addGroupItem(group) {
-    orderLines = addPieceToLine(orderLines, group.lineId);
-    drawBasket();
-}
+function addGroupItem(group) { orderLines = addPieceToLine(orderLines, group.lineId); drawBasket(); }
 
-function removeGroupItem(group) {
-    orderLines = removePieceFromLine(orderLines, group.lineId);
-    drawBasket();
-}
+function removeGroupItem(group) { orderLines = removePieceFromLine(orderLines, group.lineId); drawBasket(); }
 
 function updateNote(lineId, note) {
     orderLines = setLineNote(orderLines, lineId, note);
@@ -78,25 +80,24 @@ async function sendOrder() {
     const table = document.getElementById('table-input').value;
     if (isSending || !canSend(table, orderLines)) return;
     isSending = true;
+    setOrderEditingEnabled(false);
     updateSendButton();
 
     try {
         clearError();
-        const payload = buildOrderPayload(table, orderLines);
-        const created = await fetchJson('/api/orders', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-        });
-        const confirmed = hasFood(orderLines, menuItems)
-            ? await fetchJson(`/api/orders/${created.id}/send`, { method: 'POST' })
-            : created;
+        const confirmed = await orderSender.send(table, orderLines, menuItems);
         renderConfirmation(confirmed);
         document.getElementById('table-input').value = '';
         orderLines = [];
         drawBasket();
+        setOrderEditingEnabled(true);
     } catch {
-        showError('Bestillingen kunne ikke oprettes eller sendes.');
+        if (orderSender.hasPendingOrder()) {
+            showError('Bestillingen er oprettet, men kunne ikke sendes til køkkenet. Tryk på Send til køkken igen.');
+        } else {
+            showError('Bestillingen kunne ikke oprettes. Prøv igen.');
+            setOrderEditingEnabled(true);
+        }
     } finally {
         isSending = false;
         updateSendButton();
