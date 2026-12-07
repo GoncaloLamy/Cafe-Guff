@@ -69,7 +69,7 @@ function validateRegistration(body) {
             return validationError;
         }
     }
-    if (!['admin', 'waiter'].includes(body?.role)) {
+    if (!['admin', 'waiter', 'chef'].includes(body?.role)) {
         return 'Invalid role';
     }
     return null;
@@ -87,7 +87,6 @@ async function register(authService, req, res) {
     }
     return res.status(201).json({
         id: user.id,
-        accessCode: user.accessCode,
         role: user.role,
         message: 'Registration successful',
     });

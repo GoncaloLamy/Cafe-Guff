@@ -61,6 +61,33 @@ function findOrders(orders, { date, waiter } = {}) {
     return orders.filter((order) => matchesOrderFilters(order, date, waiter));
 }
 
+function findPaidAndClosedBetween(orders, from, to) {
+    const closedOrders = orders
+        .filter((order) => order.paid
+            && order.status !== 'cancelled'
+            && order.closedAt
+            && order.closedAt >= from
+            && order.closedAt < to)
+        .map((order) => ({ ...order, price: order.total }));
+    const closedBills = orders
+        .filter((order) => order.status !== 'cancelled')
+        .flatMap((order) => order.bills ?? [])
+        .filter((bill) => bill.paid
+            && bill.closedAt
+            && bill.closedAt >= from
+            && bill.closedAt < to)
+        .map((bill) => ({ id: bill.id, price: bill.price, status: 'new' }));
+    return [...closedOrders, ...closedBills];
+}
+
+async function closeOrder(orders, id) {
+    const order = orders.find((item) => item.id === String(id));
+    if (!order) return null;
+    order.paid = true;
+    order.closedAt = new Date();
+    return order;
+}
+
 function createKitchenOrderMethods(orders) {
     const sentOrderIds = [];
     return {
@@ -83,6 +110,8 @@ export default function createInMemoryOrderRepository() {
             return order;
         },
         findAll: async (filters) => findOrders(orders, filters),
+        findPaidAndClosedBetween: async (from, to) =>
+            findPaidAndClosedBetween(orders, from, to),
         findById: async (id) => orders.find((order) => order.id === String(id)) ?? null,
         ...createInMemoryKitchenNotificationRepository(notifications),
         ...createKitchenOrderMethods(orders),
@@ -101,14 +130,6 @@ export default function createInMemoryOrderRepository() {
             order.total = total;
             return order;
         },
-        close: async (id) => {
-            const order = orders.find((item) => item.id === String(id));
-            if (!order) {
-                return null;
-            }
-
-            order.paid = true;
-            return order;
-        },
+        close: async (id) => closeOrder(orders, id),
     };
 }

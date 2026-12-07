@@ -56,8 +56,8 @@ describe('Mongo order repository', () => {
         const orderWithItems = {
             ...orderData,
             items: [
-                { id: '1', name: 'Soup of the day', price: 65, beverage: false },
-                { id: '3', name: 'Cola', price: 35, beverage: true },
+                { id: '1', name: 'Burger', price: 145, category: 'Food' },
+                { id: '5', name: 'Kaffe', price: 35, category: 'Beverage' },
             ],
         };
 
@@ -104,6 +104,22 @@ describe('Mongo order repository', () => {
 
         // Assert
         expect(closed.paid).toBe(true);
+    });
+
+    it('findPaidAndClosedBetween_paidClosedOrder_returnsOrder', async () => {
+        // Arrange
+        const created = await repository.create(orderData);
+        await repository.close(created.id);
+
+        // Act
+        const found = await repository.findPaidAndClosedBetween(
+            new Date('2020-01-01T00:00:00.000Z'),
+            new Date('2100-01-01T00:00:00.000Z'),
+        );
+
+        // Assert
+        expect(found).toHaveLength(1);
+        expect(found[0]).toMatchObject({ id: created.id, price: 160, paid: true });
     });
 
     it('send_newOrder_returnsStatusNew', async () => {

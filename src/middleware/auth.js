@@ -13,7 +13,7 @@ export function createRequireAuth(authService) {
     return (req, res, next) => {
         const session = authService.getSession(getToken(req));
         if (!session) {
-            if (['/', '/index.html', '/weather', '/weather.html', '/waiter.html', '/my-orders.html'].includes(req.path)) {
+            if (['/', '/index.html', '/weather', '/weather.html', '/waiter.html', '/my-orders.html', '/kitchen.html', '/revenue.html'].includes(req.path)) {
                 return res.redirect(302, '/login');
             }
             return res.status(401).json({ message: 'Not logged in' });

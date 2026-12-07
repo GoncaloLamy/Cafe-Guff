@@ -4,18 +4,50 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Log ind - Café Guf</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/waiter.css">
 </head>
 <body>
-    <main>
-        <h1>Log ind</h1>
+<main class="login">
+    <div class="login__panel">
+        <header class="login__heading">
+            <div class="brand-mark" aria-hidden="true">G</div>
+            <p class="eyebrow">CAFÉ GUF</p>
+            <h1 class="login__title">Velkommen</h1>
+            <p class="login__description">Indtast din personlige kode</p>
+        </header>
+        <div id="pin-dots" class="login__pin-dots" aria-label="0 af 4 cifre indtastet">
+            <span class="login__pin-dot"></span>
+            <span class="login__pin-dot"></span>
+            <span class="login__pin-dot"></span>
+            <span class="login__pin-dot"></span>
+        </div>
         <form id="login-form">
-            <label for="access-code">Pinkode</label>
-            <input id="access-code" name="accessCode" type="text" inputmode="numeric"
-                   minlength="4" maxlength="4" autocomplete="current-password" required>
-            <button type="submit">Log ind</button>
-            <p id="login-error" role="alert"></p>
+            <div class="keypad">
+                <button type="button" class="keypad__button" data-digit="1">1</button>
+                <button type="button" class="keypad__button" data-digit="2">2</button>
+                <button type="button" class="keypad__button" data-digit="3">3</button>
+                <button type="button" class="keypad__button" data-digit="4">4</button>
+                <button type="button" class="keypad__button" data-digit="5">5</button>
+                <button type="button" class="keypad__button" data-digit="6">6</button>
+                <button type="button" class="keypad__button" data-digit="7">7</button>
+                <button type="button" class="keypad__button" data-digit="8">8</button>
+                <button type="button" class="keypad__button" data-digit="9">9</button>
+                <span class="keypad__spacer"></span>
+                <button type="button" class="keypad__button" data-digit="0">0</button>
+                <button type="button" class="keypad__button keypad__button--icon icon-button"
+                        data-action="delete" aria-label="Slet sidste ciffer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m9 7-5 5 5 5h10a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H9Z"/>
+                        <path d="m12 10 4 4m0-4-4 4"/>
+                    </svg>
+                </button>
+            </div>
+            <button id="login-submit" class="primary-button login__submit" type="submit" disabled>Log ind</button>
+            <p id="login-error" class="login__error" role="alert"></p>
         </form>
-    </main>
-    <script src="/js/login.js" defer></script>
+    </div>
+</main>
+<script type="module" src="/js/pages/login.js"></script>
 </body>
 </html>

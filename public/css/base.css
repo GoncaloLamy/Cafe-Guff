@@ -260,3 +260,42 @@ button {
     font-size: 25px;
     letter-spacing: -.02em;
 }
+
+/* Vejr */
+.weather {
+    min-height: 52px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.weather__icon {
+    font-size: 1.25rem;
+    filter: drop-shadow(0 0 1px var(--color-ink)) drop-shadow(0 0 1px var(--color-ink));
+}
+
+/* Smal skærm: sidehovedet skifter linje */
+@media (max-width: 639px) {
+    .order-header {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .order-header__actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .order-header__link,
+    .weather {
+        white-space: nowrap;
+    }
+}

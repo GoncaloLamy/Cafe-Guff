@@ -17,7 +17,7 @@ export async function createOrderItems(dishIds, menuRepository) {
             id: String(menuItem.id),
             name: menuItem.name,
             price: menuItem.price,
-            beverage: menuItem.beverage ?? false,
+            category: menuItem.category ?? (menuItem.beverage ? 'Beverage' : 'Food'),
         };
     });
 }

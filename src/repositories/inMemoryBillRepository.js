@@ -26,6 +26,7 @@ function markBillPaid(orders, id) {
         return null;
     }
     bill.paid = true;
+    bill.closedAt = new Date();
     return bill;
 }
 

@@ -25,7 +25,7 @@ export function toOrder(doc) {
             id: item.id,
             name: item.name,
             price: item.price,
-            beverage: item.beverage ?? false,
+            category: item.category ?? (item.beverage ? 'Beverage' : 'Food'),
         })) ?? [],
         notes: doc.notes,
         total: doc.total,

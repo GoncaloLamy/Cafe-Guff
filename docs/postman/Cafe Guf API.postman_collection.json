@@ -92,7 +92,7 @@
           "response": []
         },
         {
-          "name": "POST order table 5 dishIds [1,2] - 201 total 150",
+          "name": "POST order table 5 dishIds [1,2] - 201 total 270",
           "event": [
             {
               "listen": "test",
@@ -101,9 +101,9 @@
                   "pm.test('Status code is 201', function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
-                  "pm.test('Response total is 150', function () {",
+                  "pm.test('Response total is 270', function () {",
                   "    var json = pm.response.json();",
-                  "    pm.expect(json.total).to.eql(150);",
+                  "    pm.expect(json.total).to.eql(270);",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -136,7 +136,7 @@
           "response": []
         },
         {
-          "name": "POST order table 5 dishIds [1,1] - 201 total 130",
+          "name": "POST order table 5 dishIds [1,1] - 201 total 290",
           "event": [
             {
               "listen": "test",
@@ -145,9 +145,9 @@
                   "pm.test('Status code is 201', function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
-                  "pm.test('Response total is 130', function () {",
+                  "pm.test('Response total is 290', function () {",
                   "    var json = pm.response.json();",
-                  "    pm.expect(json.total).to.eql(130);",
+                  "    pm.expect(json.total).to.eql(290);",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -505,7 +505,7 @@
       "name": "Story 14, change order",
       "item": [
         {
-          "name": "PATCH order dishIds [1] - 200 total 65",
+          "name": "PATCH order dishIds [1] - 200 total 145",
           "event": [
             {
               "listen": "prerequest",
@@ -531,9 +531,9 @@
                   "pm.test('Status code is 200', function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test('Response total is 65', function () {",
+                  "pm.test('Response total is 145', function () {",
                   "    var json = pm.response.json();",
-                  "    pm.expect(json.total).to.eql(65);",
+                  "    pm.expect(json.total).to.eql(145);",
                   "});"
                 ],
                 "type": "text/javascript"

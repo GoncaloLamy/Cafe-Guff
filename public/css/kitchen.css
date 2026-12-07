@@ -1,0 +1,228 @@
+/* kitchen.css
+   Køkkenskærmen: sidehoved, tre kolonner, bonner og notifikationer.
+   Layout og mål er hentet fra Figma Make mockuppen, som kunden har godkendt. */
+
+/* Side */
+.kitchen {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-canvas);
+}
+
+.kitchen__error {
+    padding: 12px 24px;
+    color: var(--color-danger);
+    font-weight: 750;
+}
+
+/* Sidehoved */
+.kitchen-header {
+    min-height: 86px;
+    padding: 15px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--color-card);
+    border-bottom: 1px solid var(--color-line);
+}
+
+.kitchen-header__brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.kitchen-header__title {
+    font-size: 22px;
+    line-height: 1;
+}
+
+.kitchen-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.kitchen-header__clock {
+    font-size: 20px;
+    font-weight: 750;
+}
+
+/* Kolonner */
+.kitchen-columns {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.kitchen-column {
+    min-width: 0;
+    padding: 20px;
+    overflow-y: auto;
+    border-right: 1px solid var(--color-line);
+}
+
+
+.kitchen-column--ready {
+    border-right: 0;
+    background: var(--color-secondary-soft);
+}
+
+.kitchen-column__heading {
+    min-height: 52px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.kitchen-column__title {
+    font-size: 23px;
+}
+
+.kitchen-column__count {
+    min-width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-accent);
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.kitchen-column__orders {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Bon */
+.kitchen-order {
+    padding: 17px;
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    font-size: 20px;
+}
+
+.kitchen-order__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.kitchen-order__label {
+    color: var(--color-muted);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.kitchen-order__table {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.kitchen-order__time {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-muted);
+    font-weight: 700;
+}
+
+/* Statusprikken får farve efter ventetid (klassen kommer fra getKitchenOrderClass) */
+.kitchen-order--green .status-dot {
+    background: var(--color-status-fresh);
+}
+
+.kitchen-order--yellow .status-dot {
+    background: var(--color-status-waiting);
+}
+
+.kitchen-order--red .status-dot {
+    background: var(--color-status-late);
+}
+
+.kitchen-order__dishes {
+    padding: 14px 0 6px;
+}
+
+.kitchen-order__dish {
+    margin-bottom: 8px;
+}
+
+.kitchen-order__dish-name {
+    font-weight: 700;
+}
+
+.kitchen-order__note {
+    padding-left: 12px;
+    color: var(--color-danger);
+    font-weight: 850;
+}
+
+.kitchen-order__action {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 4px;
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius);
+    background: var(--color-accent);
+    color: var(--color-ink);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+/* Notifikationer */
+.kitchen-notifications {
+    max-height: 30vh;
+    padding: 16px 24px;
+    overflow-y: auto;
+    background: var(--color-card);
+    border-top: 1px solid var(--color-line);
+}
+
+.kitchen-notifications__title {
+    margin-bottom: 8px;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.kitchen-notifications__list {
+    margin-bottom: 12px;
+    color: var(--color-danger);
+    font-weight: 750;
+}
+
+.kitchen-notifications__acknowledge {
+    padding: 0 16px;
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius);
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+    font-weight: 700;
+}
+
+/* Smal skærm: kolonnerne under hinanden */
+@media (max-width: 639px) {
+    .kitchen-columns {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        align-content: start;
+        overflow-y: auto;
+    }
+
+    .kitchen-column {
+        overflow-y: visible;
+        border-right: 0;
+        border-bottom: 1px solid var(--color-line);
+    }
+}

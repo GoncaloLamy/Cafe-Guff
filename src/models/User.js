@@ -9,7 +9,7 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['admin', 'waiter'],
+        enum: ['admin', 'waiter', 'chef'],
         required: true,
     },
     registered: { type: Boolean, default: false },

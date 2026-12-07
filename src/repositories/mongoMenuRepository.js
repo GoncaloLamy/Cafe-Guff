@@ -10,7 +10,7 @@ function toMenuItem(item) {
         name: item.name,
         price: item.price,
         allergies: item.allergies,
-        beverage: item.beverage,
+        category: item.category ?? (item.beverage ? 'Beverage' : 'Food'),
     };
 }
 

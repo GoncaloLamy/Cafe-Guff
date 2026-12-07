@@ -8,7 +8,7 @@ async function loadCurrentRole() {
         }
 
         const session = await response.json();
-        const roleLabels = { admin: 'Ejer', waiter: 'Tjener' };
+        const roleLabels = { admin: 'Ejer', waiter: 'Tjener', chef: 'Køkken' };
         roleElement.textContent = roleLabels[session.role] ?? 'Ukendt rolle';
     } catch {
         roleElement.textContent = 'Rolle kunne ikke hentes.';
