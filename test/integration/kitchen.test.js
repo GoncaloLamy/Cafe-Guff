@@ -25,16 +25,16 @@ const waiterCreds = {
 describe('kitchen test', () => {
     it('kitchen_shouldOnlyGetDisplayedFoodItems_returnFoodItems',async () => {
         const agent = request.agent(app);
-         await agent.post('/api/login').send(waiterCreds);
+        await agent.post('/api/login').send(waiterCreds);
         const order = await  agent.post('/api/orders').send({
             table: 1,
-             dishIds: [1, 4, 5],
-             notes: ['', '', ''],
+            dishIds: [1, 4, 5],
+            notes: ['', '', ''],
         });
 
         expect(order.status).toBe(201);
         expect(order.body.id).toBeDefined();
-        expect(order.body.total).toBe(150);
+        expect(order.body.total).toBe(235);
         expect(order.body.items).toHaveLength(3);
 
         const sendToKitchen = await agent.post(`/api/orders/${order.body.id}/send`)
@@ -46,7 +46,7 @@ describe('kitchen test', () => {
         expect(kitchenOrders.body[0].items).toHaveLength(1);
         expect(kitchenOrders.body[0].items).toEqual(
             expect.arrayContaining([
-                expect.objectContaining({ id: '1', name: 'Soup of the day', price: 65, category: 'Food' }),
+                expect.objectContaining({ id: '1', name: 'Burger', price: 145, category: 'Food' }),
             ])
         );
 
@@ -56,8 +56,8 @@ describe('kitchen test', () => {
         const orderRepository = createInMemoryOrderRepository();
         const order = await orderRepository.create({
             tableNumber: 4,
-            dishIds: ['3'],
-            items: [{ id: '3', name: 'Cola', price: 35, category: 'Beverage' }],
+            dishIds: ['5'],
+            items: [{ id: '5', name: 'Kaffe', price: 35, category: 'Beverage' }],
             notes: [''],
             total: 35,
             createdAt: new Date().toISOString(),
@@ -79,10 +79,10 @@ describe('kitchen test', () => {
         const orderRepository = createInMemoryOrderRepository();
         const order = await orderRepository.create({
             tableNumber: 4,
-            dishIds: ['5'],
-            items: [{ id: '5', name: 'Sorbet', price: 50, category: 'Dessert' }],
+            dishIds: ['4'],
+            items: [{ id: '4', name: 'Brownie', price: 55, category: 'Dessert' }],
             notes: [''],
-            total: 50,
+            total: 55,
             createdAt: new Date().toISOString(),
         });
         await orderRepository.send(order.id);

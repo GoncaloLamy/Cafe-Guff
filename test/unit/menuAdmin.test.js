@@ -14,16 +14,16 @@ describe('owner menu administration', () => {
 
     it('buildMenuItemPayload_dessertSelected_returnsCategory', () => {
         const payload = buildMenuItemPayload({
-            name: 'Sorbet',
-            price: '50',
-            allergies: 'fruit',
+            name: 'Brownie',
+            price: '55',
+            allergies: 'gluten,æg,mælk,nødder',
             category: 'Dessert',
         });
 
         expect(payload).toEqual({
-            name: 'Sorbet',
-            price: 50,
-            allergies: ['fruit'],
+            name: 'Brownie',
+            price: 55,
+            allergies: ['gluten', 'æg', 'mælk', 'nødder'],
             category: 'Dessert',
         });
     });

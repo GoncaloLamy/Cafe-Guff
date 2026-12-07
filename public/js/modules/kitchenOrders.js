@@ -18,6 +18,28 @@ export function buildOrderView(order, menu) {
     };
 }
 
+export function groupDishes(dishes) {
+    const groups = [];
+    const groupsById = new Map();
+    for (const dish of dishes) {
+        const note = dish.note?.trim() || null;
+        let notes = groupsById.get(dish.id);
+        if (!notes) {
+            notes = new Map();
+            groupsById.set(dish.id, notes);
+        }
+        const group = notes.get(note);
+        if (group) {
+            group.count += 1;
+            continue;
+        }
+        const newGroup = { name: dish.name, note, count: 1 };
+        notes.set(note, newGroup);
+        groups.push(newGroup);
+    }
+    return groups;
+}
+
 export function findNewOrders(previousOrders, currentOrders) {
     return currentOrders.filter(
         (order) => !previousOrders.some((previousOrder) => previousOrder.id === order.id),

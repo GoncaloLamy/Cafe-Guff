@@ -13,6 +13,17 @@ describe('getLandingPage', () => {
         expect(page).toBe('/waiter.html');
     });
 
+    it('getLandingPage_chef_returnsKitchenPage', () => {
+        // Arrange
+        const role = 'chef';
+
+        // Act
+        const page = getLandingPage(role);
+
+        // Assert
+        expect(page).toBe('/kitchen.html');
+    });
+
     it('getLandingPage_admin_returnsFrontPage', () => {
         // Arrange
         const role = 'admin';

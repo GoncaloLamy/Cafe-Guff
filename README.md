@@ -29,7 +29,7 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Sikring af API'et | Tydelige fejlsvar, grænse på forespørgslens størrelse og et health check |
 | Database | Bestillinger og notifikationer til køkkenet gemmes i MongoDB, når `MONGODB_URI` er sat |
 
-Endnu ikke lavet: kvitteringer og menustyring for ejeren, og historik og tjener på bestillinger (issue #70). Uden `MONGODB_URI` ligger data i hukommelsen og forsvinder, når serveren genstartes. Login og brugere ligger altid i hukommelsen, så man skal logge ind igen efter en genstart.
+Endnu ikke lavet: kvitteringer og , og historik og tjener på bestillinger (issue #70). Uden `MONGODB_URI` ligger data i hukommelsen og forsvinder, når serveren genstartes. Login og brugere ligger altid i hukommelsen, så man skal logge ind igen efter en genstart.
 
 ## Kom i gang
 

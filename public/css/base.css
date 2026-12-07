@@ -1,5 +1,5 @@
 /* base.css
-   Fælles look for alle sider: variabler, grundopsætning, knap, kort, statusprik og note.
+   Fælles look for alle sider: variabler, grundopsætning, knap, kort, statusprik, note, sidehoved og overskrifter.
    Farver, skrift og mål er hentet fra Figma Make mockuppen, som kunden har godkendt. */
 
 /* Variabler */
@@ -101,11 +101,13 @@ button {
 
 /* Tekst */
 .eyebrow {
-    margin: 0 0 5px;
+    margin: 0;
     color: var(--color-muted);
-    font-size: 12px;
+    font-size: 0.8rem;
     font-weight: 800;
-    letter-spacing: .13em;
+    line-height: 26px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
 .note {
@@ -209,6 +211,54 @@ button {
 
 .status-dot--late {
     background: var(--color-status-late);
+}
+
+/* Sidehoved og overskrifter (tjenersiderne) */
+.order-header {
+    min-height: 94px;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--color-card);
+    border-bottom: 1px solid var(--color-line);
+}
+
+.order-header__title {
+    font-size: 27px;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.order-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.order-header__link {
+    min-height: 52px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.order-header__link:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+}
+
+.section-heading__title {
+    margin-top: 8px;
+    margin-bottom: 28px;
+    font-size: 25px;
+    letter-spacing: -.02em;
 }
 
 /* Vejr */

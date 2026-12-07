@@ -4,22 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mine bestillinger - Café Guf</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/my-orders.css">
 </head>
 <body>
-    <main>
-        <h1>Mine bestillinger</h1>
-        <p id="orders-error" role="alert" hidden></p>
+<header class="order-header">
+    <div>
+        <p class="eyebrow">Ordresystem · Tjener</p>
+        <h1 class="order-header__title">Café Guf</h1>
+    </div>
+    <div class="order-header__actions">
+        <a class="order-header__link" href="/waiter.html">Tilbage til bestilling</a>
+    </div>
+</header>
 
+<main class="orders-page">
+    <h2 class="section-heading__title">Mine bestillinger</h2>
+    <p id="orders-error" class="orders-error" role="alert" hidden></p>
+
+    <div class="orders-columns">
         <section aria-labelledby="active-heading">
-            <h2 id="active-heading">Aktive</h2>
-            <ul id="active-orders"></ul>
+            <h2 id="active-heading" class="orders-section__title">Aktive</h2>
+            <ul id="active-orders" class="orders-list"></ul>
         </section>
 
         <section aria-labelledby="completed-heading">
-            <h2 id="completed-heading">Fuldendte</h2>
-            <ul id="completed-orders"></ul>
+            <h2 id="completed-heading" class="orders-section__title">Fuldendte</h2>
+            <ul id="completed-orders" class="orders-list"></ul>
         </section>
-    </main>
-    <script type="module" src="/js/pages/myOrders.js"></script>
+    </div>
+</main>
+<script type="module" src="/js/pages/myOrders.js"></script>
 </body>
 </html>

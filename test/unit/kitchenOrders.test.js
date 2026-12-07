@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildOrderView, findNewOrders } from '../../public/js/modules/kitchenOrders.js';
+import { buildOrderView, findNewOrders, groupDishes } from '../../public/js/modules/kitchenOrders.js';
 
 describe('buildOrderView', () => {
     const menu = [
-        { id: '1', name: 'Soup of the day', price: 65, allergies: ['milk'] },
-        { id: '2', name: 'Grilled sandwich', price: 85, allergies: ['gluten', 'milk'] },
+        { id: '1', name: 'Burger', price: 145, allergies: ['gluten', 'æg', 'sennep'] },
+        { id: '2', name: 'Caesarsalat', price: 125, allergies: ['gluten', 'æg', 'fisk', 'mælk'] },
     ];
 
     it('buildOrderView_orderWithTwoDishes_returnsDishNames', () => {
@@ -16,8 +16,8 @@ describe('buildOrderView', () => {
 
         // Assert
         expect(result.dishes.map((dish) => dish.name)).toEqual([
-            'Soup of the day',
-            'Grilled sandwich',
+            'Burger',
+            'Caesarsalat',
         ]);
     });
 
@@ -63,6 +63,80 @@ describe('buildOrderView', () => {
 
         // Assert
         expect(result.dishes[0].name).toBe('Ukendt ret');
+    });
+});
+
+describe('groupDishes', () => {
+    it('groupDishes_sameDishAndNote_returnsOneLineWithCount', () => {
+        // Arrange
+        const dishes = [
+            { id: 1, name: 'Burger', note: null },
+            { id: 1, name: 'Burger', note: null },
+        ];
+
+        // Act
+        const result = groupDishes(dishes);
+
+        // Assert
+        expect(result).toEqual([{ name: 'Burger', note: null, count: 2 }]);
+    });
+
+    it('groupDishes_sameDishDifferentNotes_returnsSeparateLines', () => {
+        // Arrange
+        const dishes = [
+            { id: 2, name: 'Kaffe', note: null },
+            { id: 2, name: 'Kaffe', note: 'Gerne mild' },
+            { id: 2, name: 'Kaffe', note: null },
+        ];
+
+        // Act
+        const result = groupDishes(dishes);
+
+        // Assert
+        expect(result).toEqual([
+            { name: 'Kaffe', note: null, count: 2 },
+            { name: 'Kaffe', note: 'Gerne mild', count: 1 },
+        ]);
+    });
+
+    it('groupDishes_differentDishes_keepsOrderOfFirstAppearance', () => {
+        // Arrange
+        const dishes = [
+            { id: 2, name: 'Kaffe', note: null },
+            { id: 1, name: 'Burger', note: null },
+            { id: 2, name: 'Kaffe', note: null },
+        ];
+
+        // Act
+        const result = groupDishes(dishes);
+
+        // Assert
+        expect(result.map((line) => line.name)).toEqual(['Kaffe', 'Burger']);
+    });
+
+    it('groupDishes_noteWithExtraSpaces_groupsWithTrimmedNote', () => {
+        // Arrange
+        const dishes = [
+            { id: 1, name: 'Burger', note: ' uden ost ' },
+            { id: 1, name: 'Burger', note: 'uden ost' },
+        ];
+
+        // Act
+        const result = groupDishes(dishes);
+
+        // Assert
+        expect(result).toEqual([{ name: 'Burger', note: 'uden ost', count: 2 }]);
+    });
+
+    it('groupDishes_emptyList_returnsEmptyList', () => {
+        // Arrange
+        const dishes = [];
+
+        // Act
+        const result = groupDishes(dishes);
+
+        // Assert
+        expect(result).toEqual([]);
     });
 });
 
