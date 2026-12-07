@@ -281,8 +281,8 @@ button {
     filter: drop-shadow(0 0 1px var(--color-ink)) drop-shadow(0 0 1px var(--color-ink));
 }
 
-/* Smal skærm i stående format: sidehovedet skifter linje */
-@media (max-width: 800px) and (orientation: portrait) {
+/* Smal skærm: sidehovedet skifter linje */
+@media (max-width: 639px) {
     .order-header {
         padding: 12px 16px;
         flex-wrap: wrap;

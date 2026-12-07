@@ -211,8 +211,8 @@
     font-weight: 700;
 }
 
-/* Smal skærm i stående format: kolonnerne under hinanden */
-@media (max-width: 800px) and (orientation: portrait) {
+/* Smal skærm: kolonnerne under hinanden */
+@media (max-width: 639px) {
     .kitchen-columns {
         grid-template-columns: 1fr;
         grid-template-rows: none;
