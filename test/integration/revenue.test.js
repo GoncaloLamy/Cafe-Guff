@@ -118,7 +118,6 @@ describe('Story 15, owner sees todays revenue', () => {
 
         // Assert
         expect(response.status).toBe(200);
-        expect(response.body.total).toBe(150);
+        expect(response.body.total).toBe(270);
     });
-
 });

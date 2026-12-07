@@ -3,8 +3,8 @@ import { buildOrderView, findNewOrders, groupDishes } from '../../public/js/modu
 
 describe('buildOrderView', () => {
     const menu = [
-        { id: '1', name: 'Soup of the day', price: 65, allergies: ['milk'] },
-        { id: '2', name: 'Grilled sandwich', price: 85, allergies: ['gluten', 'milk'] },
+        { id: '1', name: 'Burger', price: 145, allergies: ['gluten', 'æg', 'sennep'] },
+        { id: '2', name: 'Caesarsalat', price: 125, allergies: ['gluten', 'æg', 'fisk', 'mælk'] },
     ];
 
     it('buildOrderView_orderWithTwoDishes_returnsDishNames', () => {
@@ -16,8 +16,8 @@ describe('buildOrderView', () => {
 
         // Assert
         expect(result.dishes.map((dish) => dish.name)).toEqual([
-            'Soup of the day',
-            'Grilled sandwich',
+            'Burger',
+            'Caesarsalat',
         ]);
     });
 

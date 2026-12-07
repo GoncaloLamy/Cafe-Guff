@@ -1,12 +1,20 @@
+const initialMenu = [
+    { id: '1', name: 'Burger', price: 145, allergies: ['gluten', 'æg', 'sennep'], category: 'Food' },
+    { id: '2', name: 'Caesarsalat', price: 125, allergies: ['gluten', 'æg', 'fisk', 'mælk'], category: 'Food' },
+    { id: '3', name: 'Dagens suppe', price: 85, allergies: ['selleri', 'mælk'], category: 'Food' },
+    { id: '4', name: 'Brownie', price: 55, allergies: ['gluten', 'æg', 'mælk', 'nødder'], category: 'Dessert' },
+    { id: '5', name: 'Kaffe', price: 35, allergies: [], category: 'Beverage' },
+    { id: '6', name: 'Te', price: 35, allergies: [], category: 'Beverage' },
+    { id: '7', name: 'Varm kakao', price: 35, allergies: [], category: 'Beverage' },
+    { id: '8', name: 'Sodavand', price: 35, allergies: [], category: 'Beverage' },
+];
+
 export default function createInMemoryMenuRepository() {
-    const menuItems = [
-        { id: '1', name: 'Soup of the day', price: 65, allergies: ['milk'], category: 'Food' },
-        { id: '2', name: 'Grilled sandwich', price: 85, allergies: ['gluten', 'milk'], category: 'Food' },
-        { id: '3', name: 'Coffee', price: 45, allergies: ['milk', 'caffeine'], category: 'Beverage' },
-        { id: '4', name: 'Tea', price: 35, allergies: ['milk', 'tea leaves '], category: 'Beverage' },
-        { id: '5', name: 'Sorbet', price: 50, allergies: ['fruit'], category: 'Dessert' },
-    ];
-    let nextId = 6;
+    const menuItems = initialMenu.map((item) => ({
+        ...item,
+        allergies: [...item.allergies],
+    }));
+    let nextId = 9;
 
     return {
         findAll: async () => menuItems,
