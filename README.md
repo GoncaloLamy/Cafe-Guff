@@ -24,12 +24,12 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Mine bestillinger | Siden `/my-orders.html` viser kun den indloggede tjeners egne åbne bestillinger. Tjeneren kan fjerne en ret fra en bestilling og afslutte den, når gæsten har betalt. Siden kræver login og har et link fra tjenersiden |
 | Annullering | Annuller en bestilling, så længe den ikke er betalt eller allerede annulleret |
 | Notifikationer til køkkenet | Køkkenet får besked, når en bestilling annulleres, eller en ret fjernes fra den. Beskeden står som en tekstlinje på køkkenskærmen, til køkkenet trykker Kvitter. Beskeder fra mens siden var lukket vises ikke |
-| Login | Log ind med en firecifret adgangskode som ejer eller tjener. Forsiden, vejrsiden, tjenersiden og Mine bestillinger kræver login. Køkkenskærmen kræver ikke login endnu |
+| Login | Log ind med en firecifret adgangskode som ejer, tjener eller køkken. Forsiden, vejrsiden, tjenersiden, Mine bestillinger og køkkenskærmen kræver login. Køkkenets API kræver ikke login endnu (issue #133) |
 | Vejr | Aktuelt vejr og 7 dages prognose fra Open-Meteo, vist på en vejrside |
 | Sikring af API'et | Tydelige fejlsvar, grænse på forespørgslens størrelse og et health check |
 | Database | Bestillinger og notifikationer til køkkenet gemmes i MongoDB, når `MONGODB_URI` er sat |
 
-Endnu ikke lavet: kvitteringer og , og historik og tjener på bestillinger (issue #70). Uden `MONGODB_URI` ligger data i hukommelsen og forsvinder, når serveren genstartes. Login og brugere ligger altid i hukommelsen, så man skal logge ind igen efter en genstart.
+Uden `MONGODB_URI` ligger data i hukommelsen og forsvinder, når serveren genstartes. Login og brugere ligger altid i hukommelsen, så man skal logge ind igen efter en genstart.
 
 ## Kom i gang
 
