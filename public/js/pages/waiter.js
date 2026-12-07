@@ -88,10 +88,11 @@ async function sendOrder() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
         });
-        const confirmed = hasFood(orderLines, menuItems)
+        const sentToKitchen = hasFood(orderLines, menuItems);
+        const confirmed = sentToKitchen
             ? await fetchJson(`/api/orders/${created.id}/send`, { method: 'POST' })
             : created;
-        renderConfirmation(confirmed);
+        renderConfirmation(confirmed, sentToKitchen);
         document.getElementById('table-input').value = '';
         orderLines = [];
         drawBasket();
