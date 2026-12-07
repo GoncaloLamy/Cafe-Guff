@@ -44,7 +44,7 @@ describe('Admin Permissions', () => {
         expect(createWaiterResponse.body.message).toBe('Registration successful');
     })
 
-    it('register_adminShouldBeAbleToReturnANew4DigitPasswordIfTheRandomPasswordIsAlreadyInUse_returns201', async () => {
+    it('register_adminShouldGenerateANewCodeIfTheRandomCodeIsAlreadyInUse_returns201', async () => {
         const agent = request.agent(app);
         await agent.post('/api/login').send({ accessCode: '1234', role: 'admin' });
 
@@ -54,7 +54,7 @@ describe('Admin Permissions', () => {
         const createWaiterResponse = await agent.post('/api/register').send({  role: 'waiter' });
 
         expect(createWaiterResponse.status).toBe(201);
-        expect(createWaiterResponse.body.accessCode).toBe('1236');
+        expect(createWaiterResponse.body).not.toHaveProperty('accessCode');
         expect(randomCode).toHaveBeenCalledTimes(2);
         expect(createWaiterResponse.body.message).toBe('Registration successful');
     })
@@ -292,7 +292,11 @@ describe('Admin Permissions', () => {
         expect(loginResponse.status).toBe(200);
         expect(loginResponse.body.role).toBe('admin');
 
-        const createWaiterResponse = await adminAgent.post('/api/register').send({ accessCode: randomCode(), role: 'waiter' });
+        const waiterAccessCode = '5678';
+        const createWaiterResponse = await adminAgent.post('/api/register').send({
+            accessCode: waiterAccessCode,
+            role: 'waiter',
+        });
         expect(createWaiterResponse.status).toBe(201);
         expect(createWaiterResponse.body.role).toBe('waiter');
 
@@ -303,7 +307,10 @@ describe('Admin Permissions', () => {
         expect(deleteWaiterResponse.status).toBe(204);
 
         const waiterAgent = request.agent(app);
-        const waiterLoginResponse = await waiterAgent.post('/api/login').send({ accessCode: createWaiterResponse.body.accessCode, role: 'waiter' });
+        const waiterLoginResponse = await waiterAgent.post('/api/login').send({
+            accessCode: waiterAccessCode,
+            role: 'waiter',
+        });
         expect(waiterLoginResponse.status).toBe(401);
         expect(waiterLoginResponse.body.message).toBe('Invalid access code');
 
@@ -343,6 +350,24 @@ describe('Admin Permissions', () => {
         expect(deleteAdminResponse.status).toBe(403);
         expect(deleteAdminResponse.body.message).toBe('Unable to delete the last admin');
     })
+   it('register_waiterNotToHaveAccessCode', async () => {
+       const adminAgent = request.agent(app);
+       const loginResponse = await adminAgent.post('/api/login').send({ accessCode: '1234', role: 'admin' });
+       expect(loginResponse.status).toBe(200);
+       expect(loginResponse.body.role).toBe('admin');
+
+       const createWaiterResponse = await adminAgent.post('/api/register').send({
+           accessCode: '5678',
+           role: 'waiter',
+       });
+       expect(createWaiterResponse.status).toBe(201);
+       expect(createWaiterResponse.body).toMatchObject({
+           id: expect.any(String),
+           role: 'waiter',
+           message: 'Registration successful',
+       });
+       expect(createWaiterResponse.body).not.toHaveProperty('accessCode');
+   });
 });
 describe('kitchen chef tests', () => {
     it('login_aKitchenChefShouldBeAbleToViewTheMenu_return200', async () => {
@@ -364,6 +389,4 @@ describe('kitchen chef tests', () => {
     });
 
 });
-
-
 
