@@ -138,6 +138,13 @@
     font-weight: 700;
 }
 
+.kitchen-order__ordered-at {
+    margin-top: 6px;
+    color: var(--color-muted);
+    font-size: 14px;
+    font-weight: 700;
+}
+
 /* Statusprikken får farve efter ventetid (klassen kommer fra getKitchenOrderClass) */
 .kitchen-order--green .status-dot {
     background: var(--color-status-fresh);
