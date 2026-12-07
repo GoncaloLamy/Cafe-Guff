@@ -33,7 +33,7 @@ Uden `MONGODB_URI` ligger data i hukommelsen og forsvinder, når serveren gensta
 
 ## Kom i gang
 
-Du skal have en nyere Node.js (projektet er udviklet med Node 24).
+Du skal have en nyere Node.js (projektet er udviklet med Node 24). Kommandoerne herunder kører du i en terminal.
 
 ```bash
 git clone https://github.com/GoncaloLamy/Cafe-Guff.git
@@ -41,7 +41,7 @@ cd Cafe-Guff
 npm install
 ```
 
-Opret en fil `.env` i projektets rod med linjen `OWNER_ACCESS_CODE=` efterfulgt af en firecifret kode, fx `OWNER_ACCESS_CODE=4821`. Serveren opretter ejeren med den kode ved opstart, hvis der ikke findes en ejer, og starter ikke uden den. Start derefter serveren:
+Opret en fil `.env` i projektets rod med linjen `OWNER_ACCESS_CODE=` efterfulgt af en firecifret kode, fx `OWNER_ACCESS_CODE=4821`. Serveren opretter ejeren med den kode ved opstart, hvis der ikke findes en ejer, og starter ikke uden den. Start derefter serveren i terminalen:
 
 ```bash
 npm start
