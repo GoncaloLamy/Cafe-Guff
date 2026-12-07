@@ -280,3 +280,22 @@ button {
     font-size: 1.25rem;
     filter: drop-shadow(0 0 1px var(--color-ink)) drop-shadow(0 0 1px var(--color-ink));
 }
+
+/* Smal skærm i stående format: sidehovedet skifter linje */
+@media (max-width: 800px) and (orientation: portrait) {
+    .order-header {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .order-header__actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .order-header__link,
+    .weather {
+        white-space: nowrap;
+    }
+}
