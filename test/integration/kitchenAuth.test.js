@@ -32,7 +32,7 @@ describe('kitchen authentication', () => {
         const response = await agent.get('/kitchen.html');
 
         expect(response.status).toBe(200);
-        expect(response.text).toContain('<h1>Køkken</h1>');
+        expect(response.text).toContain('<h1 class="kitchen-header__title">Køkken</h1>');
     });
 
     it('register_chefAsAdmin_createsChefAccount', async () => {
