@@ -1,5 +1,7 @@
 function isValidDishIds(dishIds) {
-    return Array.isArray(dishIds) && dishIds.length > 0;
+    return Array.isArray(dishIds)
+        && dishIds.length > 0
+        && dishIds.every((dishId) => typeof dishId === 'number' || typeof dishId === 'string');
 }
 
 export function isValidBills(bills) {

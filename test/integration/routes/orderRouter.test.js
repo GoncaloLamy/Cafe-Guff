@@ -235,3 +235,28 @@ describe('Story 11, table number', () => {
         expect(response.status).toBe(400);
     });
 });
+
+describe('Order dish ID validation', () => {
+    it('createOrder_objectDishId_returns400', async () => {
+        const app = createApp();
+
+        const response = await request(app)
+            .post('/api/orders')
+            .send({ table: 1, dishIds: [{}] });
+
+        expect(response.status).toBe(400);
+    });
+
+    it('patchOrder_objectDishId_returns400', async () => {
+        const app = createApp();
+        const created = await request(app)
+            .post('/api/orders')
+            .send({ table: 1, dishIds: [1] });
+
+        const response = await request(app)
+            .patch(`/api/orders/${created.body.id}`)
+            .send({ dishIds: [{}] });
+
+        expect(response.status).toBe(400);
+    });
+});

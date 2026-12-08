@@ -139,6 +139,23 @@ describe('GET /api/weather', () => {
         expect(response.status).toBe(400);
         expect(fakeFetch).not.toHaveBeenCalled();
     });
+
+    it.each([
+        ['latitude below range', 'latitude=-91&longitude=12.5439'],
+        ['latitude above range', 'latitude=91&longitude=12.5439'],
+        ['longitude below range', 'latitude=55.6861&longitude=-181'],
+        ['longitude above range', 'latitude=55.6861&longitude=181'],
+        ['empty latitude', 'latitude=&longitude=12.5439'],
+        ['empty longitude', 'latitude=55.6861&longitude='],
+    ])('responds with 400 for %s', async (_scenario, query) => {
+        const fakeFetch = vi.fn();
+        const testApp = createApp({ fetch: fakeFetch });
+
+        const response = await request(testApp).get(`/api/weather?${query}`);
+
+        expect(response.status).toBe(400);
+        expect(fakeFetch).not.toHaveBeenCalled();
+    });
 });
 
 describe('Weather Frontend-testing', () => {
