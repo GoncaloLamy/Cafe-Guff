@@ -2,6 +2,16 @@
 import request from 'supertest';
 import { describe, it, expect } from 'vitest';
 import { createApp } from '../../src/app.js';
+import createInMemoryReceiptRepository from "../../src/repositories/inMemoryReceiptRepository.js";
+
+
+function createFailingReceiptRepository() {
+    return {
+        ...createInMemoryReceiptRepository(),
+        save: () => Promise.reject(new Error('Receipt save failed')),
+    };
+}
+
 
 describe('Story 17, owner documents receipts', () => {
     it('closeOrder_paidBill_savesReceipt', async () => {
@@ -105,7 +115,7 @@ describe('Story 17, owner documents receipts', () => {
 describe('Issue 135, receipt saves before order closes', () => {
     it('closeOrder_receiptCannotBeSaved_returns500', async () => {
         // Arrange
-        const app = createApp({ failReceipts: true });
+        const app = createApp({ receiptRepository: createFailingReceiptRepository() });
         const created = await request(app)
             .post('/api/orders')
             .send({ table: 3, dishIds: [1, 2], notes: ['', ''] });
@@ -118,7 +128,7 @@ describe('Issue 135, receipt saves before order closes', () => {
     });
     it('closeOrder_receiptCannotBeSaved_orderIsNotClosed', async () => {
         // Arrange
-        const app = createApp({ failReceipts: true });
+        const app = createApp({ receiptRepository: createFailingReceiptRepository() });
         const created = await request(app)
             .post('/api/orders')
             .send({ table: 3, dishIds: [1, 2], notes: ['', ''] });
@@ -150,7 +160,7 @@ describe('Issue 135, receipt saves before order closes', () => {
     });
     it('closeBill_receiptCannotBeSaved_returns500', async () => {
         // Arrange
-        const app = createApp({ failReceipts: true });
+        const app = createApp({ receiptRepository: createFailingReceiptRepository() });
         const order = await request(app)
             .post('/api/orders')
             .send({ table: 3, dishIds: [1, 2] });
@@ -167,7 +177,7 @@ describe('Issue 135, receipt saves before order closes', () => {
     });
     it('closeBill_receiptCannotBeSaved_billIsNotClosed', async () => {
         // Arrange
-        const app = createApp({ failReceipts: true });
+        const app = createApp({ receiptRepository: createFailingReceiptRepository() });
         const order = await request(app)
             .post('/api/orders')
             .send({ table: 3, dishIds: [1, 2] });
@@ -210,7 +220,4 @@ describe('Issue 135, receipt saves before order closes', () => {
             })
         );
     });
-
-
-
 });
