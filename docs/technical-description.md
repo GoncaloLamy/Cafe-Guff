@@ -103,7 +103,7 @@ Rækkefølgen af middleware i `createApp` er: `logger`, `express.json()`, `/heal
 | GET | `/api/weather` | Aktuelt vejr og prognose for 7 dage | 200, 400, 500 |
 | GET | `/api/users` | Liste over tjenere (kun ejeren) | 200, 401, 403 |
 | DELETE | `/api/users/:id` | Fjerner en bruger (kun ejeren) | 204, 401, 403, 404 |
-| POST | `/api/menu` | Tilføjer ret til menukort (kun ejeren) | 201, 302, 400, 403 |
+| POST | `/api/menu` | Tilføjer ret til menukort (kun ejeren) | 201, 400, 401, 403 |
 | PUT | `/api/menu/:id` | Opdaterer en eksisterende ret på menukortet (kun ejeren) | 200, 400, 401, 403, 404 |
 | DELETE | `/api/menu/:id` | Fjerner en ret fra menukortet (kun ejeren) | 204, 401, 403, 404 |
 
@@ -172,7 +172,7 @@ Svar (201):
 7. Køkkenets `indicator` er grøn indtil 15 minutters ventetid, gul fra 15 minutter og rød fra 30 minutter. Annullerede bestillinger har ingen indikator (`null`). En afhentet bestilling har status `picked_up`, kan stadig betales, men kan ikke annulleres.
 8. Køkkenets liste viser kun mad (kategorien `Food`). Drikkevarer (`Beverage`) og desserter (`Dessert`) vises ikke, og en bestilling uden mad kan ikke sendes til køkkenet (400).
 9. `status` er `new`, når bestillingen er sendt til køkkenet, og går derefter til `in_progress`, `ready` og `picked_up`. En annulleret bestilling har `cancelled`.
-10. Ved oprettelse skal `table` være et helt tal over 0, og `dishIds` skal have mindst én ret. `notes` er valgfri, men skal have lige så mange noter som retter. Ved `PATCH` skal mindst `dishIds` eller `notes` være med. Ved opdeling skal der være mindst to regninger, og ingen må være tomme.
+10. Ved oprettelse skal `table` være et helt tal over 0, `dishIds` skal være en liste af tal eller tekst med mindst én ret, og `notes` skal være en liste af tekster med lige så mange noter som retter. `notes` er valgfri. Ved `PATCH` skal mindst `dishIds` eller `notes` være med. Ved opdeling skal der være mindst to regninger, og ingen må være tomme.
 
 ### Fejl
 
@@ -210,25 +210,30 @@ Tjenersiden har en knap, Annuller ordre, som spørger om bekræftelse, før best
 
 ## Køkkenskærmen
 
-`/kitchen.html` viser bestillingerne i tre kolonner: Ny, I gang og Klar. Hver bestilling har en knap til næste trin, og farven følger køkkenets `indicator`. Skærmen henter bestillinger og notifikationer hvert 3. sekund og har et ur. Notifikationerne vises i en liste, som køkkenet kan kvittere for.
+`/kitchen` viser bestillingerne i tre kolonner: Ny, I gang og Klar. Hver bestilling har en knap til næste trin, og farven følger køkkenets `indicator`. Skærmen henter bestillinger og notifikationer hvert 3. sekund og har et ur. Notifikationerne vises i en liste, som køkkenet kan kvittere for.
 
 ## Mine bestillinger
 
-`/my-orders.html` viser tjenerens egne bestillinger (`GET /api/orders/mine`), de nyeste først, delt i aktive og afsluttede. Tjeneren kan afslutte en regning (`POST /api/orders/:id/close`) og fjerne én ret ad gangen (`PATCH /api/orders/:id`).
+`/my-orders` viser tjenerens egne bestillinger (`GET /api/orders/mine`), de nyeste først, delt i aktive og afsluttede. Tjeneren kan afslutte en regning (`POST /api/orders/:id/close`) og fjerne én ret ad gangen (`PATCH /api/orders/:id`).
 
 ## Login
 
-Man logger ind på `/login` med en firecifret adgangskode. Der er tre roller: ejer (`admin`), tjener (`waiter`) og køkken (`chef`), og forsiden viser, hvilken rolle man har. Ved login sætter serveren en `httpOnly` cookie med navnet `session`. Samme token kan også sendes som `Authorization: Bearer ...`. Efter login sendes ejeren til `/`, tjeneren til `/waiter.html` og køkkenet til `/kitchen.html`.
+Man logger ind på `/login` med en firecifret adgangskode. Der er tre roller: ejer (`admin`), tjener (`waiter`) og køkken (`chef`), og forsiden viser, hvilken rolle man har. Ved login sætter serveren en `httpOnly` cookie med navnet `session`. Samme token kan også sendes som `Authorization: Bearer ...`. Efter login sendes ejeren til `/`, tjeneren til `/waiter` og køkkenet til `/kitchen`.
 
-1. Alle sider undtagen `/login` kræver login. Uden login sendes man videre til `/login` (302), og `/login.html` sendes videre til `/login` (301). `/revenue.html` er kun for ejeren, og andre får 403.
-2. Kun ejeren kan oprette en ny bruger (`admin`, `waiter` eller `chef`) med `POST /api/register`. Udelades `accessCode`, vælges en ledig kode automatisk. Andre får 401 eller 403.
-3. Efter 5 forkerte koder i træk fra samme IP adresse låses login i 5 minutter og giver 423. Antallet kan sættes med `MAX_LOGIN_ATTEMPTS`, og hvert nyt forsøg i låsetiden forlænger låsen.
-4. `createApp` har parameteren `authEnabled`. Den er til, når serveren starter, og fra som standard i tests, så de ikke skal logge ind.
-5. Svar fra login endpoints har formen `{ "message": "..." }` og ikke `{ "error": "..." }` som resten af API'et.
+1. Alle sider undtagen `/login` kræver login. Uden login sendes man videre til `/login` (302).
+2. De gamle adresser `/login.html`, `/kitchen.html`, `/waiter.html` og `/my-orders.html` sendes videre til de nye adresser (301).
+3. `/`, `/index.html` og `/revenue.html` er kun for ejeren. Andre roller sendes til deres egen forside (302), ikke 403. Forsiden er `/waiter` for tjeneren og `/kitchen` for køkkenet.
+4. `/kitchen`, `/waiter`, `/my-orders` og `/weather` kræver kun login, ikke en bestemt rolle.
+5. En bruger, der allerede er logget ind og åbner `/login`, sendes videre til sin egen forside (302).
+6. Log ud sker med `POST /api/logout`. Knappen sender brugeren til `/login`, og fejler det, vises "Kunne ikke logge ud. Prøv igen." Knappen findes på siderne `/`, `/waiter`, `/kitchen` og `/my-orders`.
+7. Kun ejeren kan oprette en ny bruger (`admin`, `waiter` eller `chef`) med `POST /api/register`. Udelades `accessCode`, vælges en ledig kode automatisk. Andre får 401 eller 403.
+8. Efter 5 forkerte koder i træk fra samme IP adresse låses login i 5 minutter og giver 423. Antallet kan sættes med `MAX_LOGIN_ATTEMPTS`, og hvert nyt forsøg i låsetiden forlænger låsen.
+9. `createApp` har parameteren `authEnabled`. Den er til, når serveren starter, og fra som standard i tests, så de ikke skal logge ind.
+10. Svar fra login endpoints har formen `{ "message": "..." }` og ikke `{ "error": "..." }` som resten af API'et.
 
 ## Vejr (tredjepartsservice)
 
-`GET /api/weather` kalder Open-Meteo to gange: én gang for vejr og prognose, og én gang for luftkvalitet (US AQI). Uden parametre bruges koordinaterne for København. Med `?latitude=...&longitude=...` kan et andet sted vælges, og ugyldige tal giver 400.
+`GET /api/weather` kalder Open-Meteo to gange: én gang for vejr og prognose, og én gang for luftkvalitet (US AQI). Uden parametre bruges koordinaterne for København. Med `?latitude=...&longitude=...` kan et andet sted vælges. Breddegrad skal ligge fra -90 til 90 og længdegrad fra -180 til 180, ellers giver API'et 400. `/api/weather` kræver ikke login, men siden `/weather` gør.
 
 Svaret indeholder aktuel temperatur, vindhastighed, vindretning, regn, følt temperatur, luftfugtighed, luftkvalitet og en prognose for 7 dage med en enkel tilstand (`clear`, `rain` eller `snow`). Hvis kaldet om luftkvalitet fejler, vises vejret alligevel, og frontenden skriver "Ikke tilgængelig" ved luftkvaliteten. Fejler selve vejrkaldet, får klienten 500.
 
