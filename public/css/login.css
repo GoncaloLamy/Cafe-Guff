@@ -1,0 +1,162 @@
+/* login.css
+   Loginsiden: talpad og prikker. Bruges af alle roller.
+   Layout og mål er hentet fra Figma Make mockuppen, som kunden har godkendt. */
+
+/* Login */
+.login {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 64px 24px;
+    display: grid;
+    place-items: center;
+    background: var(--color-canvas);
+}
+
+.login__panel {
+    width: min(100%, 390px);
+    text-align: center;
+}
+
+.login__title {
+    margin-bottom: 8px;
+    font-size: 38px;
+    letter-spacing: -.03em;
+}
+
+.login__description {
+    color: var(--color-muted);
+    font-size: 17px;
+}
+
+/* Prikker for indtastede cifre */
+.login__pin-dots {
+    margin: 42px 0 34px;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+}
+
+.login__pin-dot {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: transparent;
+}
+
+.login__pin-dot--filled {
+    background: var(--color-accent);
+}
+
+/* Talpad */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.keypad__button {
+    min-width: var(--touch-size);
+    min-height: var(--touch-size);
+    height: 76px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-card);
+    color: var(--color-ink);
+    font-size: 25px;
+    font-weight: 650;
+}
+
+.keypad__button:active {
+    background: var(--color-accent-soft);
+}
+
+.keypad__button--icon {
+    display: grid;
+    place-items: center;
+    border-color: transparent;
+    background: transparent;
+}
+
+.login__submit {
+    margin-top: 30px;
+}
+
+.login__error {
+    margin-top: 16px;
+    color: var(--color-danger);
+    font-weight: 750;
+    min-height: 3em; /* plads til to linjer, så siden ikke hopper */
+    text-wrap: balance;
+}
+
+/* Lav skærm: login og taltast skal kunne ses uden at scrolle */
+@media (max-height: 900px) {
+    .login {
+        padding: 12px 24px;
+    }
+
+    .login__pin-dots {
+        margin: 12px 0 14px;
+    }
+
+    .keypad {
+        gap: 8px;
+    }
+
+    .keypad__button {
+        height: 56px;
+    }
+
+    .login__submit {
+        margin-top: 14px;
+    }
+}
+
+/* Liggende telefon: overskrift og prikker til venstre, taltast til højre */
+@media (orientation: landscape) and (max-height: 500px) {
+    .login {
+        padding: 8px 24px;
+    }
+
+    .login__panel {
+        width: min(100%, 720px);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 32px;
+        align-content: center;
+    }
+
+    .login__heading {
+        grid-column: 1;
+        align-self: end;
+    }
+
+    .login__pin-dots {
+        grid-column: 1;
+        margin: 16px 0 0;
+        align-self: start;
+    }
+
+    .login__panel form {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    .keypad {
+        gap: 6px;
+    }
+
+    .keypad__button {
+        height: var(--touch-size);
+    }
+
+    .login__submit {
+        margin-top: 8px;
+    }
+
+    .login__error {
+        margin-top: 4px;
+        min-height: 1.5em;
+    }
+}
