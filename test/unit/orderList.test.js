@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { splitOrders, buildRemoveDishPayload, canRemoveDish } from '../../public/js/modules/orderList.js';
+import {
+    splitOrders,
+    buildRemoveDishPayload,
+    canRemoveDish,
+    sortNewestFirst,
+    formatOrderTime,
+} from '../../public/js/modules/orderList.js';
 
 describe('splitOrders', () => {
     it('splitOrders_unpaidOrder_returnsItInActive', () => {
@@ -207,5 +213,108 @@ describe('canRemoveDish', () => {
 
         // Assert
         expect(result).toBe(false);
+    });
+});
+
+describe('sortNewestFirst', () => {
+    it('sortNewestFirst_threeOrders_returnsNewestFirst', () => {
+        // Arrange
+        const orders = [
+            { id: '1', createdAt: '2026-12-03T10:00:00.000Z' },
+            { id: '3', createdAt: '2026-12-03T12:00:00.000Z' },
+            { id: '2', createdAt: '2026-12-03T11:00:00.000Z' },
+        ];
+
+        // Act
+        const result = sortNewestFirst(orders);
+
+        // Assert
+        expect(result.map((order) => order.id)).toEqual(['3', '2', '1']);
+    });
+
+    it('sortNewestFirst_sameInput_doesNotChangeOriginalList', () => {
+        // Arrange
+        const orders = [
+            { id: '1', createdAt: '2026-12-03T10:00:00.000Z' },
+            { id: '2', createdAt: '2026-12-03T11:00:00.000Z' },
+        ];
+        const copy = orders.map((order) => ({ ...order }));
+
+        // Act
+        sortNewestFirst(orders);
+
+        // Assert
+        expect(orders).toEqual(copy);
+    });
+
+    it('sortNewestFirst_emptyList_returnsEmptyList', () => {
+        // Arrange
+        const orders = [];
+
+        // Act
+        const result = sortNewestFirst(orders);
+
+        // Assert
+        expect(result).toEqual([]);
+    });
+
+    it('sortNewestFirst_sameCreatedAt_keepsOriginalOrder', () => {
+        // Arrange
+        const orders = [
+            { id: '1', createdAt: '2026-12-03T10:00:00.000Z' },
+            { id: '2', createdAt: '2026-12-03T10:00:00.000Z' },
+        ];
+
+        // Act
+        const result = sortNewestFirst(orders);
+
+        // Assert
+        expect(result.map((order) => order.id)).toEqual(['1', '2']);
+    });
+});
+
+describe('formatOrderTime', () => {
+    it('formatOrderTime_winterTime_returnsCopenhagenTime', () => {
+        // Arrange
+        const createdAt = '2026-12-03T19:42:48.613Z';
+
+        // Act
+        const result = formatOrderTime(createdAt);
+
+        // Assert
+        expect(result).toBe('20:42');
+    });
+
+    it('formatOrderTime_summerTime_returnsCopenhagenTime', () => {
+        // Arrange
+        const createdAt = '2026-07-01T10:00:00.000Z';
+
+        // Act
+        const result = formatOrderTime(createdAt);
+
+        // Assert
+        expect(result).toBe('12:00');
+    });
+
+    it('formatOrderTime_earlyMorning_padsHourAndMinute', () => {
+        // Arrange
+        const createdAt = '2026-12-03T06:05:00.000Z';
+
+        // Act
+        const result = formatOrderTime(createdAt);
+
+        // Assert
+        expect(result).toBe('07:05');
+    });
+
+    it('formatOrderTime_invalidDate_returnsEmptyString', () => {
+        // Arrange
+        const createdAt = 'not a date';
+
+        // Act
+        const result = formatOrderTime(createdAt);
+
+        // Assert
+        expect(result).toBe('');
     });
 });
