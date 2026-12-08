@@ -16,23 +16,25 @@ function registerLegacyPageRedirect(app, legacyRoute, route, middleware) {
     });
 }
 
-export function registerLoginPageRoutes(app) {
-    app.get('/login', (req, res) => {
+export function registerLoginPageRoutes(app, { authEnabled, redirectAuthenticatedUser }) {
+    const loginRedirect = authEnabled ? [redirectAuthenticatedUser] : [];
+    app.get('/login', ...loginRedirect, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'login.html'));
     });
-    app.get('/login.html', (req, res) => {
+    app.get('/login.html', ...loginRedirect, (req, res) => {
         res.redirect(301, '/login');
     });
 }
 
-export function registerFrontendPageRoutes(app, authEnabled, requireAuth, requireAdmin) {
+export function registerFrontendPageRoutes(app, { authEnabled, requireAuth, requireAdminPage }) {
     const pageAuth = getAuthMiddleware(authEnabled, requireAuth);
+    const adminPageAuth = authEnabled ? [requireAuth, requireAdminPage] : [];
     registerPageRoute(app, '/kitchen', 'kitchen.html', pageAuth);
     registerLegacyPageRedirect(app, '/kitchen.html', '/kitchen', pageAuth);
-    app.get('/', ...pageAuth, (req, res) => {
+    app.get('/', ...adminPageAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'index.html'));
     });
-    app.get('/index.html', ...pageAuth, (req, res) => {
+    app.get('/index.html', ...adminPageAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'index.html'));
     });
     app.get('/weather', ...pageAuth, (req, res) => {
@@ -41,7 +43,7 @@ export function registerFrontendPageRoutes(app, authEnabled, requireAuth, requir
     app.get('/weather.html', ...pageAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'weather.html'));
     });
-    const revenueAuth = authEnabled ? [requireAuth, requireAdmin] : [];
+    const revenueAuth = authEnabled ? [requireAuth, requireAdminPage] : [];
     app.get('/revenue.html', ...revenueAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'revenue.html'));
     });

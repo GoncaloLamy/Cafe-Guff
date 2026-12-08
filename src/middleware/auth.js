@@ -9,6 +9,27 @@ function getToken(req) {
     return sessionCookie?.slice('session='.length);
 }
 
+function getRoleLandingPath(role) {
+    if (role === 'waiter') return '/waiter';
+    if (role === 'chef') return '/kitchen';
+    return '/';
+}
+
+export function createRedirectAuthenticatedUser(authService) {
+    return (req, res, next) => {
+        const session = authService.getSession(getToken(req));
+        if (!session) return next();
+        return res.redirect(302, getRoleLandingPath(session.role));
+    };
+}
+
+export function createRequirePageRole(role) {
+    return (req, res, next) => {
+        if (req.auth?.role === role) return next();
+        return res.redirect(302, getRoleLandingPath(req.auth?.role));
+    };
+}
+
 export function createRequireAuth(authService) {
     return (req, res, next) => {
         const session = authService.getSession(getToken(req));
