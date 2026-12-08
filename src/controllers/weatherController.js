@@ -1,14 +1,30 @@
+function isCoordinateInRange(coordinate, minimum, maximum) {
+    return Number.isFinite(coordinate)
+        && coordinate >= minimum
+        && coordinate <= maximum;
+}
+
+function parseCoordinate(value, defaultValue, minimum, maximum) {
+    if (value === undefined) {
+        return defaultValue;
+    }
+    if (typeof value !== 'string' || value.trim() === '') {
+        return null;
+    }
+
+    const coordinate = Number(value);
+    return isCoordinateInRange(coordinate, minimum, maximum)
+        ? coordinate
+        : null;
+}
+
 export default function createWeatherController(weatherService) {
     return {
         getWeather: async (req, res) => {
-            const latitude = req.query.latitude === undefined
-                ? 55.6861
-                : Number(req.query.latitude);
-            const longitude = req.query.longitude === undefined
-                ? 12.5439
-                : Number(req.query.longitude);
+            const latitude = parseCoordinate(req.query.latitude, 55.6861, -90, 90);
+            const longitude = parseCoordinate(req.query.longitude, 12.5439, -180, 180);
 
-            if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+            if (latitude === null || longitude === null) {
                 return res.status(400).json({ error: 'Invalid weather request' });
             }
 

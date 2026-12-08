@@ -23,14 +23,59 @@ describe('Owner revenue page', () => {
         expect(response.text).toContain('inkl. moms');
     });
 
-    it('waiterOpensRevenuePage_isDenied', async () => {
+    it('waiterOpensRevenuePage_redirectsToWaiterHome', async () => {
         const app = createRevenueApp();
         const waiter = request.agent(app);
         await waiter.post('/api/login').send({ accessCode: '9876' });
 
         const response = await waiter.get('/revenue.html');
 
-        expect(response.status).toBe(403);
+        expect(response.status).toBe(302);
+        expect(response.headers.location).toBe('/waiter');
+    });
+
+    it('chefOpensRevenuePage_redirectsToKitchenHome', async () => {
+        const app = createRevenueApp();
+        const chef = request.agent(app);
+        await chef.post('/api/login').send({ accessCode: '1111' });
+
+        const response = await chef.get('/revenue.html');
+
+        expect(response.status).toBe(302);
+        expect(response.headers.location).toBe('/kitchen');
+    });
+
+    it('waiterOpensAdminHome_redirectsToWaiterHome', async () => {
+        const app = createRevenueApp();
+        const waiter = request.agent(app);
+        await waiter.post('/api/login').send({ accessCode: '9876' });
+
+        const response = await waiter.get('/');
+
+        expect(response.status).toBe(302);
+        expect(response.headers.location).toBe('/waiter');
+    });
+
+    it('chefOpensAdminHome_redirectsToKitchenHome', async () => {
+        const app = createRevenueApp();
+        const chef = request.agent(app);
+        await chef.post('/api/login').send({ accessCode: '1111' });
+
+        const response = await chef.get('/');
+
+        expect(response.status).toBe(302);
+        expect(response.headers.location).toBe('/kitchen');
+    });
+
+    it('adminOpensAdminHome_returnsPage', async () => {
+        const app = createRevenueApp();
+        const admin = request.agent(app);
+        await admin.post('/api/login').send({ accessCode: '1234' });
+
+        const response = await admin.get('/');
+
+        expect(response.status).toBe(200);
+        expect(response.text).toContain('id="menu-admin"');
     });
 
     it('anonymousOpensRevenuePage_redirectsToLogin', async () => {

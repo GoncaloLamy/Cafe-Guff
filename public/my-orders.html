@@ -15,11 +15,13 @@
     </div>
     <div class="order-header__actions">
         <a class="order-header__link" href="/waiter.html">Tilbage til bestilling</a>
+        <button id="logout-button" class="order-header__link" type="button">Log ud</button>
     </div>
 </header>
 
 <main class="orders-page">
     <h2 class="section-heading__title">Mine bestillinger</h2>
+    <p id="logout-error" class="orders-error" role="alert" hidden></p>
     <p id="orders-error" class="orders-error" role="alert" hidden></p>
 
     <div class="orders-columns">
@@ -34,6 +36,7 @@
         </section>
     </div>
 </main>
+<script type="module" src="/js/pages/logout.js"></script>
 <script type="module" src="/js/pages/myOrders.js"></script>
 </body>
 </html>

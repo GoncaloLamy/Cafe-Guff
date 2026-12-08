@@ -9,11 +9,44 @@ function getToken(req) {
     return sessionCookie?.slice('session='.length);
 }
 
+function getRoleLandingPath(role) {
+    if (role === 'waiter') return '/waiter';
+    if (role === 'chef') return '/kitchen';
+    return '/';
+}
+
+export function createRedirectAuthenticatedUser(authService) {
+    return (req, res, next) => {
+        const session = authService.getSession(getToken(req));
+        if (!session) return next();
+        return res.redirect(302, getRoleLandingPath(session.role));
+    };
+}
+
+export function createRequirePageRole(role) {
+    return (req, res, next) => {
+        if (req.auth?.role === role) return next();
+        return res.redirect(302, getRoleLandingPath(req.auth?.role));
+    };
+}
+
 export function createRequireAuth(authService) {
     return (req, res, next) => {
         const session = authService.getSession(getToken(req));
         if (!session) {
-            if (req.method === 'GET' && ['/', '/index.html', '/weather', '/weather.html', '/waiter.html', '/my-orders.html', '/kitchen.html', '/revenue.html'].includes(req.path)) {
+            if ([
+                '/',
+                '/index.html',
+                '/weather',
+                '/weather.html',
+                '/waiter',
+                '/waiter.html',
+                '/my-orders',
+                '/my-orders.html',
+                '/kitchen',
+                '/kitchen.html',
+                '/revenue.html',
+            ].includes(req.path)) {
                 return res.redirect(302, '/login');
             }
             return res.status(401).json({ message: 'Not logged in' });
