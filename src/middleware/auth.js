@@ -34,7 +34,7 @@ export function createRequireAuth(authService) {
     return (req, res, next) => {
         const session = authService.getSession(getToken(req));
         if (!session) {
-            if ([
+            if (req.method === 'GET' && [
                 '/',
                 '/index.html',
                 '/weather',
