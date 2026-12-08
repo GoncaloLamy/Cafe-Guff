@@ -17,7 +17,7 @@ function createWaitingTime(waitingSeconds) {
     return time;
 }
 
-function createOrderHeader(order, tableNumber) {
+function createOrderHeader(order, tableNumber, orderedAt) {
     const header = document.createElement('header');
     const tableDetails = document.createElement('div');
     const label = document.createElement('p');
@@ -26,7 +26,14 @@ function createOrderHeader(order, tableNumber) {
     label.classList.add('kitchen-order__label'); tableHeading.classList.add('kitchen-order__table');
     label.textContent = 'Bord';
     tableHeading.textContent = String(tableNumber);
-    tableDetails.append(label, tableHeading); header.append(tableDetails);
+    tableDetails.append(label, tableHeading);
+    if (orderedAt !== null) {
+        const orderedAtLabel = document.createElement('p');
+        orderedAtLabel.classList.add('kitchen-order__ordered-at');
+        orderedAtLabel.textContent = `Bestilt ${orderedAt}`;
+        tableDetails.append(orderedAtLabel);
+    }
+    header.append(tableDetails);
 
     header.append(createWaitingTime(order.waitingSeconds));
     return header;
@@ -56,7 +63,7 @@ export function createOrderItem(order, menu, onAction) {
     }
     dishes.classList.add('kitchen-order__dishes');
     dishes.append(...groupDishes(orderView.dishes).map(createDishItem));
-    item.append(createOrderHeader(order, orderView.table), dishes);
+    item.append(createOrderHeader(order, orderView.table, orderView.time), dishes);
     const nextAction = getKitchenAction(order);
     if (nextAction !== null) {
         const button = document.createElement('button');
