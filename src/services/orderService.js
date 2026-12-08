@@ -61,15 +61,15 @@ async function closeOrder(orderRepository, receiptRepository, id) {
         return result;
     }
 
-    const closedOrder = await orderRepository.close(id);
     await createReceipt({
-        id: closedOrder.id,
+        id: result.order.id,
         date: new Date().toISOString(),
-        dishIds: closedOrder.dishIds,
-        price: closedOrder.total,
-        table: closedOrder.tableNumber,
-        waiter: closedOrder.waiterId,
+        dishIds: result.order.dishIds,
+        price: result.order.total,
+        table: result.order.tableNumber,
+        waiter: result.order.waiterId,
     }, receiptRepository);
+    const closedOrder = await orderRepository.close(id);
     return { order: closedOrder };
 }
 

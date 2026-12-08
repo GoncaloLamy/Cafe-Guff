@@ -60,7 +60,12 @@ function createDependencies(options) {
         menuRepository: firstDefined(options.menuRepository, createInMemoryMenuRepository()),
         orderRepository: firstDefined(options.orderRepository, createInMemoryOrderRepository()),
         userRepository: firstDefined(options.userRepository, createInMemoryUserRepository()),
-        receiptRepository: firstDefined(options.receiptRepository, createInMemoryReceiptRepository()),
+        receiptRepository: options.failReceipts
+            ? {
+                ...firstDefined(options.receiptRepository, createInMemoryReceiptRepository()),
+                save: async () => { throw new Error('Receipt save failed'); },
+            }
+            : firstDefined(options.receiptRepository, createInMemoryReceiptRepository()),
         fetch: firstDefined(options.fetch, globalThis.fetch),
         authEnabled: firstDefined(options.authEnabled, false),
     };
