@@ -64,6 +64,18 @@ describe('buildOrderView', () => {
         // Assert
         expect(result.dishes[0].name).toBe('Ukendt ret');
     });
+
+    it('buildOrderView_orderWithCreatedAt_returnsTimeOfDay', () => {
+        // Arrange
+        const createdAt = new Date(2026, 11, 7, 14, 5).toISOString();
+        const order = { id: 'abc', table: 4, dishIds: ['1'], notes: [''], createdAt };
+
+        // Act
+        const result = buildOrderView(order, menu);
+
+        // Assert
+        expect(result.time).toBe('14:05');
+    });
 });
 
 describe('groupDishes', () => {

@@ -9,8 +9,13 @@ export function getKitchenOrderClass(indicator) {
 }
 
 export function buildOrderView(order, menu) {
+    const createdAt = order.createdAt ? new Date(order.createdAt) : null;
+    const time = createdAt && !Number.isNaN(createdAt.getTime())
+        ? `${String(createdAt.getHours()).padStart(2, '0')}:${String(createdAt.getMinutes()).padStart(2, '0')}`
+        : null;
     return {
         table: order.table,
+        time,
         dishes: order.dishIds.map((dishId, index) => ({
             ...(menu.find((dish) => dish.id === dishId) ?? { name: 'Ukendt ret' }),
             note: order.notes[index] || null,

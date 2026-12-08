@@ -1,6 +1,6 @@
 import { summarizeOrder } from '../modules/orderSummary.js';
 
-export function renderConfirmation(order) {
+export function renderConfirmation(order, sentToKitchen) {
     const confirmation = document.getElementById('order-confirmation');
     const heading = document.createElement('h2');
     const dishes = document.createElement('ul');
@@ -21,7 +21,14 @@ export function renderConfirmation(order) {
     const total = document.createElement('p');
     total.className = 'order-confirmation__total';
     total.textContent = `Samlet pris: ${order.total} kr`;
-    confirmation.replaceChildren(heading, dishes, total);
+    const content = [heading, dishes, total];
+    if (!sentToKitchen) {
+        const notice = document.createElement('p');
+        notice.className = 'order-confirmation__notice';
+        notice.textContent = 'Bestillingen er ikke sendt til køkkenet.';
+        content.push(notice);
+    }
+    confirmation.replaceChildren(...content);
     confirmation.hidden = false;
 }
 
