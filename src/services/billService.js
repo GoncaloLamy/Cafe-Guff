@@ -10,17 +10,17 @@ async function closeBill(orderRepository, receiptRepository, id) {
         return { error: 'bill-paid' };
     }
 
-    const closedBill = await orderRepository.closeBill(id);
     const orders = await orderRepository.findAll();
     const order = orders.find((item) => item.bills?.some((value) => value.id === id));
     await createReceipt({
         id: order?.id ?? bill.id,
         date: new Date().toISOString(),
-        dishIds: closedBill.dishIds,
-        price: closedBill.price,
-        table: closedBill.tableNumber,
+        dishIds: bill.dishIds,
+        price: bill.price,
+        table: bill.tableNumber,
         waiter: order?.waiterId,
     }, receiptRepository);
+    const closedBill = await orderRepository.closeBill(id);
     return { bill: closedBill };
 }
 
