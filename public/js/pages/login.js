@@ -1,5 +1,5 @@
 import { addDigit, removeLastDigit, isPinComplete } from '../modules/pinEntry.js';
-import { getLandingPage } from '../modules/landingPage.js';
+import { getLandingPage, redirectLoggedInUser } from '../modules/landingPage.js';
 import { getLoginErrorMessage } from '../modules/loginMessages.js';
 
 const loginForm = document.getElementById('login-form');
@@ -56,3 +56,11 @@ loginForm.addEventListener('submit', async (event) => {
         loginError.textContent = 'Login kunne ikke gennemføres lige nu.';
     }
 });
+
+redirectLoggedInUser(
+    () => fetch('/api/session'),
+    (url) => window.location.assign(url),
+    (message) => {
+        loginError.textContent = message;
+    },
+);

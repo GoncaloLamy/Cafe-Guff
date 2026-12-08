@@ -4,6 +4,18 @@ function getAuthMiddleware(enabled, requireAuth) {
     return enabled ? [requireAuth] : [];
 }
 
+function registerPageRoute(app, route, fileName, middleware) {
+    app.get(route, ...middleware, (req, res) => {
+        res.sendFile(path.join(import.meta.dirname, '..', 'public', fileName));
+    });
+}
+
+function registerLegacyPageRedirect(app, legacyRoute, route, middleware) {
+    app.get(legacyRoute, ...middleware, (req, res) => {
+        res.redirect(301, route);
+    });
+}
+
 export function registerLoginPageRoutes(app) {
     app.get('/login', (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'login.html'));
@@ -15,9 +27,8 @@ export function registerLoginPageRoutes(app) {
 
 export function registerFrontendPageRoutes(app, authEnabled, requireAuth, requireAdmin) {
     const pageAuth = getAuthMiddleware(authEnabled, requireAuth);
-    app.get('/kitchen.html', ...pageAuth, (req, res) => {
-        res.sendFile(path.join(import.meta.dirname, '..', 'public', 'kitchen.html'));
-    });
+    registerPageRoute(app, '/kitchen', 'kitchen.html', pageAuth);
+    registerLegacyPageRedirect(app, '/kitchen.html', '/kitchen', pageAuth);
     app.get('/', ...pageAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'index.html'));
     });
@@ -34,6 +45,8 @@ export function registerFrontendPageRoutes(app, authEnabled, requireAuth, requir
     app.get('/revenue.html', ...revenueAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'revenue.html'));
     });
-    app.get('/waiter.html', ...pageAuth, (req, res, next) => next());
-    app.get('/my-orders.html', ...pageAuth, (req, res, next) => next());
+    registerPageRoute(app, '/waiter', 'waiter.html', pageAuth);
+    registerLegacyPageRedirect(app, '/waiter.html', '/waiter', pageAuth);
+    registerPageRoute(app, '/my-orders', 'my-orders.html', pageAuth);
+    registerLegacyPageRedirect(app, '/my-orders.html', '/my-orders', pageAuth);
 }

@@ -22,17 +22,27 @@ describe('kitchen authentication', () => {
         expect(response.headers.location).toBe('/login');
     });
 
-    it('kitchenPage_chefLoggedIn_returnsKitchenPage', async () => {
+    it('kitchenPage_chefLoggedIn_returnsKitchenPageAtShortPath', async () => {
         const agent = request.agent(app);
         const login = await agent.post('/api/login').send({ accessCode: '1111' });
 
         expect(login.status).toBe(200);
         expect(login.body.role).toBe('chef');
 
-        const response = await agent.get('/kitchen.html');
+        const response = await agent.get('/kitchen');
 
         expect(response.status).toBe(200);
         expect(response.text).toContain('<h1 class="kitchen-header__title">Køkken</h1>');
+    });
+
+    it('kitchenPage_legacyPathLoggedIn_redirectsToShortPath', async () => {
+        const agent = request.agent(app);
+        await agent.post('/api/login').send({ accessCode: '1111' });
+
+        const response = await agent.get('/kitchen.html');
+
+        expect(response.status).toBe(301);
+        expect(response.headers.location).toBe('/kitchen');
     });
 
     it('register_chefAsAdmin_createsChefAccount', async () => {
