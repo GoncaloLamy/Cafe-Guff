@@ -1,4 +1,4 @@
-import { canSend } from '../modules/orderDraft.js';
+import { canSend, hasFood } from '../modules/orderDraft.js';
 import { clearBasket } from '../modules/orderBasket.js';
 import { addNewLine, addPieceToLine, removePieceFromLine, setLineNote } from '../modules/orderLines.js';
 import createWaiterOrderSender from '../modules/waiterOrderSender.js';
@@ -90,8 +90,9 @@ async function sendOrder() {
 
     try {
         clearWaiterError();
+        const sentToKitchen = hasFood(orderLines, menuItems);
         const confirmed = await orderSender.send(table, orderLines, menuItems);
-        renderConfirmation(confirmed);
+        renderConfirmation(confirmed, sentToKitchen);
         document.getElementById('table-input').value = '';
         orderLines = [];
         drawBasket();
