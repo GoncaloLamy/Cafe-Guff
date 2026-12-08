@@ -25,7 +25,8 @@ import createReceiptController from './controllers/receiptController.js';
 import createReceiptRouter from './routes/receiptRouter.js';
 import createReceiptService from './services/receiptService.js';
 import createInMemoryReceiptRepository from './repositories/inMemoryReceiptRepository.js';
-import { createOptionalAuth, createRequireAuth, createRequireRole } from './middleware/auth.js';
+import { createOptionalAuth, createRedirectAuthenticatedUser, createRequireAuth,
+    createRequirePageRole, createRequireRole } from './middleware/auth.js';
 
 function firstDefined(...values) {
     return values.find((value) => value !== undefined);
@@ -74,6 +75,8 @@ function createAuthMiddleware(authService, authEnabled) {
         optionalAuth,
         requireAuth,
         requireAdmin,
+        redirectAuthenticatedUser: createRedirectAuthenticatedUser(authService),
+        requireAdminPage: createRequirePageRole('admin'),
         orderAuth: authEnabled ? requireAuth : optionalAuth,
         authEnabled,
     };
@@ -81,12 +84,8 @@ function createAuthMiddleware(authService, authEnabled) {
 
 export function createApp(options = {}) {
     const {
-        menuRepository,
-        orderRepository,
-        userRepository,
-        fetch,
-        authEnabled,
-        receiptRepository,
+        menuRepository, orderRepository, userRepository,
+        fetch, authEnabled, receiptRepository,
     } = createDependencies(options);
     const app = express();
     const menuService = createMenuService(menuRepository);
@@ -101,16 +100,19 @@ export function createApp(options = {}) {
     app.use(express.json());
     app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
     registerApiRoutes(app, {
-        authService,
-        menuService,
-        orderService,
-        billService,
-        kitchenService,
-        weatherService,
+        authService, menuService, orderService, billService,
+        kitchenService, weatherService,
         receiptService: createReceiptService(receiptRepository, orderRepository),
     }, middleware);
-    registerLoginPageRoutes(app);
-    registerFrontendPageRoutes(app, authEnabled, middleware.requireAuth, middleware.requireAdmin);
+    registerLoginPageRoutes(app, {
+        authEnabled,
+        redirectAuthenticatedUser: middleware.redirectAuthenticatedUser,
+    });
+    registerFrontendPageRoutes(app, {
+        authEnabled,
+        requireAuth: middleware.requireAuth,
+        requireAdminPage: middleware.requireAdminPage,
+    });
     app.get('/admin-only-route', middleware.requireAuth, middleware.requireAdmin, (req, res) => {
         res.status(200).json({ message: 'Access granted' });
     });

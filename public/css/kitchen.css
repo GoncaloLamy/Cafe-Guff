@@ -50,6 +50,12 @@
     font-weight: 750;
 }
 
+.kitchen-header__session {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
 /* Kolonner */
 .kitchen-columns {
     flex: 1;
@@ -233,6 +239,51 @@
 
 /* Smal skærm: kolonnerne under hinanden */
 @media (max-width: 639px) {
+    .kitchen-header {
+        padding: 8px 10px;
+        gap: 8px;
+    }
+
+    .kitchen-header__actions {
+        flex-shrink: 0;
+        gap: 16px;
+    }
+
+    .kitchen-header__brand {
+        min-width: 0;
+        gap: 6px;
+    }
+
+    .kitchen-header__title {
+        font-size: 16px;
+    }
+
+    .kitchen-header__logout {
+        min-height: 40px;
+        padding: 0 8px;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .kitchen-header__actions .weather {
+        min-height: 40px;
+        padding: 0 8px;
+        gap: 4px;
+        font-size: 14px;
+    }
+
+    .kitchen-header__actions .weather__icon {
+        font-size: 1rem;
+    }
+
+    .kitchen-header__clock {
+        font-size: 16px;
+    }
+
+    .kitchen-header__session {
+        gap: 0;
+    }
+
     .kitchen-columns {
         grid-template-columns: 1fr;
         grid-template-rows: none;

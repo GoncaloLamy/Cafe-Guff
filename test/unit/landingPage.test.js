@@ -10,7 +10,7 @@ describe('getLandingPage', () => {
         const page = getLandingPage(role);
 
         // Assert
-        expect(page).toBe('/waiter.html');
+        expect(page).toBe('/waiter');
     });
 
     it('getLandingPage_chef_returnsKitchenPage', () => {
@@ -21,7 +21,7 @@ describe('getLandingPage', () => {
         const page = getLandingPage(role);
 
         // Assert
-        expect(page).toBe('/kitchen.html');
+        expect(page).toBe('/kitchen');
     });
 
     it('getLandingPage_admin_returnsFrontPage', () => {
@@ -45,4 +45,5 @@ describe('getLandingPage', () => {
         // Assert
         expect(page).toBe('/');
     });
+
 });

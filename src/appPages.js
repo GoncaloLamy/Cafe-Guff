@@ -4,24 +4,37 @@ function getAuthMiddleware(enabled, requireAuth) {
     return enabled ? [requireAuth] : [];
 }
 
-export function registerLoginPageRoutes(app) {
-    app.get('/login', (req, res) => {
+function registerPageRoute(app, route, fileName, middleware) {
+    app.get(route, ...middleware, (req, res) => {
+        res.sendFile(path.join(import.meta.dirname, '..', 'public', fileName));
+    });
+}
+
+function registerLegacyPageRedirect(app, legacyRoute, route, middleware) {
+    app.get(legacyRoute, ...middleware, (req, res) => {
+        res.redirect(301, route);
+    });
+}
+
+export function registerLoginPageRoutes(app, { authEnabled, redirectAuthenticatedUser }) {
+    const loginRedirect = authEnabled ? [redirectAuthenticatedUser] : [];
+    app.get('/login', ...loginRedirect, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'login.html'));
     });
-    app.get('/login.html', (req, res) => {
+    app.get('/login.html', ...loginRedirect, (req, res) => {
         res.redirect(301, '/login');
     });
 }
 
-export function registerFrontendPageRoutes(app, authEnabled, requireAuth, requireAdmin) {
+export function registerFrontendPageRoutes(app, { authEnabled, requireAuth, requireAdminPage }) {
     const pageAuth = getAuthMiddleware(authEnabled, requireAuth);
-    app.get('/kitchen.html', ...pageAuth, (req, res) => {
-        res.sendFile(path.join(import.meta.dirname, '..', 'public', 'kitchen.html'));
-    });
-    app.get('/', ...pageAuth, (req, res) => {
+    const adminPageAuth = authEnabled ? [requireAuth, requireAdminPage] : [];
+    registerPageRoute(app, '/kitchen', 'kitchen.html', pageAuth);
+    registerLegacyPageRedirect(app, '/kitchen.html', '/kitchen', pageAuth);
+    app.get('/', ...adminPageAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'index.html'));
     });
-    app.get('/index.html', ...pageAuth, (req, res) => {
+    app.get('/index.html', ...adminPageAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'index.html'));
     });
     app.get('/weather', ...pageAuth, (req, res) => {
@@ -30,10 +43,12 @@ export function registerFrontendPageRoutes(app, authEnabled, requireAuth, requir
     app.get('/weather.html', ...pageAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'weather.html'));
     });
-    const revenueAuth = authEnabled ? [requireAuth, requireAdmin] : [];
+    const revenueAuth = authEnabled ? [requireAuth, requireAdminPage] : [];
     app.get('/revenue.html', ...revenueAuth, (req, res) => {
         res.sendFile(path.join(import.meta.dirname, '..', 'public', 'revenue.html'));
     });
-    app.get('/waiter.html', ...pageAuth, (req, res, next) => next());
-    app.get('/my-orders.html', ...pageAuth, (req, res, next) => next());
+    registerPageRoute(app, '/waiter', 'waiter.html', pageAuth);
+    registerLegacyPageRedirect(app, '/waiter.html', '/waiter', pageAuth);
+    registerPageRoute(app, '/my-orders', 'my-orders.html', pageAuth);
+    registerLegacyPageRedirect(app, '/my-orders.html', '/my-orders', pageAuth);
 }

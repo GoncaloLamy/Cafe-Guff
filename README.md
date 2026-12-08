@@ -19,9 +19,9 @@ Bestillingssystem til en café i det centrale København. Tjenerne opretter best
 | Betaling | Luk en bestilling som betalt |
 | Del regningen | Del en bestilling op i flere regninger, og betal dem hver for sig |
 | Køkken | Køkkenordrer har en `indicator`: grøn indtil 15 minutter, gul fra 15 minutter og rød fra 30 minutter. Klare ordrer kan markeres `picked_up` med pickup |
-| Køkkenskærm | Siden `/kitchen.html` viser de sendte ordrer i tre sektioner (Ny, I gang og Klar) med bord, retter og noter i rødt. Hver ordre har én knap: Sæt i gang, Klar og Hentet. Hentet fjerner ordren fra skærmen. Siden henter nye ordrer hvert 3. sekund, så den ikke skal genindlæses |
-| Tjenerside | Siden `/waiter.html`: tjeneren skriver et bordnummer, vælger retter fra menuen (samme ret kan vælges flere gange), skriver en note pr. ret og sender bestillingen til køkkenet. Bagefter vises bord, retter og samlet pris. Knappen er kun aktiv, når der er et bord og mindst en ret |
-| Mine bestillinger | Siden `/my-orders.html` viser kun den indloggede tjeners egne åbne bestillinger. Tjeneren kan fjerne en ret fra en bestilling og afslutte den, når gæsten har betalt. Siden kræver login og har et link fra tjenersiden |
+| Køkkenskærm | Siden `/kitchen` viser de sendte ordrer i tre sektioner (Ny, I gang og Klar) med bord, retter og noter i rødt. Hver ordre har én knap: Sæt i gang, Klar og Hentet. Hentet fjerner ordren fra skærmen. Siden henter nye ordrer hvert 3. sekund, så den ikke skal genindlæses |
+| Tjenerside | Siden `/waiter`: tjeneren skriver et bordnummer, vælger retter fra menuen (samme ret kan vælges flere gange), skriver en note pr. ret og sender bestillingen til køkkenet. Bagefter vises bord, retter og samlet pris. Knappen er kun aktiv, når der er et bord og mindst en ret |
+| Mine bestillinger | Siden `/my-orders` viser kun den indloggede tjeners egne åbne bestillinger. Tjeneren kan fjerne en ret fra en bestilling og afslutte den, når gæsten har betalt. Siden kræver login og har et link fra tjenersiden |
 | Annullering | Annuller en bestilling, så længe den ikke er betalt eller allerede annulleret |
 | Notifikationer til køkkenet | Køkkenet får besked, når en bestilling annulleres, eller en ret fjernes fra den. Beskeden står som en tekstlinje på køkkenskærmen, til køkkenet trykker Kvitter. Beskeder fra mens siden var lukket vises ikke |
 | Login | Log ind med en firecifret adgangskode som ejer, tjener eller køkken. Forsiden, vejrsiden, tjenersiden, Mine bestillinger og køkkenskærmen kræver login. Køkkenets API kræver ikke login endnu (issue #133) |
@@ -79,7 +79,7 @@ Lad vinduet stå åbent. Serveren kører, så længe det er åbent, og du stoppe
 
 ### 4. Åbn systemet i browseren
 
-Skriv `http://localhost:3000` i en browser på den samme computer og log ind med ejerkoden. Vejrsiden ligger på `http://localhost:3000/weather`, køkkenskærmen på `http://localhost:3000/kitchen.html` og tjenersiden på `http://localhost:3000/waiter.html`. En anden port kan sættes med miljøvariablen `PORT`.
+Skriv `http://localhost:3000` i en browser på den samme computer og log ind med ejerkoden. Vejrsiden ligger på `http://localhost:3000/weather`, køkkenskærmen på `http://localhost:3000/kitchen`, tjenersiden på `http://localhost:3000/waiter` og Mine bestillinger på `http://localhost:3000/my-orders`. De gamle `.html`-adresser viderestiller til de nye. En anden port kan sættes med miljøvariablen `PORT`.
 
 Når appen bruger MongoDB, er menuen tom første gang. Log ind som ejer og opret retter med `POST /api/menu`, se API i overblik.
 

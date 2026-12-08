@@ -21,6 +21,7 @@
                 <span id="weather-temperature"></span>
             </a>
             <a class="order-header__link" href="/my-orders.html">Mine bestillinger</a>
+            <button id="logout-button" class="order-header__link" type="button">Log ud</button>
             <label class="sr-only" for="table-input">Bord</label>
             <select id="table-input" class="table-picker__input">
                 <option value="">Vælg bord</option>
@@ -32,6 +33,7 @@
             </select>
         </div>
     </header>
+    <p id="logout-error" class="order__error" role="alert" hidden></p>
     <p id="waiter-error" class="order__error" role="alert" hidden></p>
     <div class="order__content">
         <section class="menu" aria-labelledby="menu-heading">
@@ -56,6 +58,7 @@
     <section id="order-confirmation" class="order-confirmation card" aria-live="polite" hidden></section>
 </main>
 <script src="/js/app.js"></script>
+<script type="module" src="/js/pages/logout.js"></script>
 <script type="module" src="/js/pages/waiter.js"></script>
 </body>
 </html>
