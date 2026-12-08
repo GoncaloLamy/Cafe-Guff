@@ -33,7 +33,23 @@ Uden `MONGODB_URI` ligger data i hukommelsen og forsvinder, når serveren gensta
 
 ## Kom i gang
 
-Du skal have en nyere Node.js (projektet er udviklet med Node 24). Kommandoerne herunder kører du i en terminal.
+Du skal bruge Git og en nyere Node.js (projektet er udviklet med Node 24). Alle kommandoer herunder skriver du i et terminalvindue.
+
+### Åbn et terminalvindue
+
+* Windows: tryk på Windows tasten, skriv `PowerShell` og tryk Enter.
+* Mac: tryk Cmd og mellemrum, skriv `Terminal` og tryk Enter.
+* Linux: åbn Terminal fra programmenuen.
+* I VS Code og WebStorm kan du i stedet bruge editorens egen terminal.
+
+Tjek, at begge programmer er installeret. Begge kommandoer skal vise et versionsnummer:
+
+```bash
+git --version
+node -v
+```
+
+### 1. Hent koden
 
 ```bash
 git clone https://github.com/GoncaloLamy/Cafe-Guff.git
@@ -41,15 +57,44 @@ cd Cafe-Guff
 npm install
 ```
 
-Opret en fil `.env` i projektets rod med linjen `OWNER_ACCESS_CODE=` efterfulgt af en firecifret kode, fx `OWNER_ACCESS_CODE=4821`. Serveren opretter ejeren med den kode ved opstart, hvis der ikke findes en ejer, og starter ikke uden den. Start derefter serveren i terminalen:
+### 2. Opret filen .env
+
+Åbn mappen `Cafe-Guff` i en teksteditor (fx VS Code, WebStorm eller Notesblok) og opret en ny fil, der hedder `.env` (punktum foran og ingen endelse som `.txt`). Skriv én linje i den:
+
+```
+OWNER_ACCESS_CODE=4821
+```
+
+Tallet er den firecifrede kode, du logger ind med som ejer. Vælg selv en anden kode. Serveren opretter ejeren med den kode ved opstart, hvis der ikke findes en ejer, og starter ikke uden den.
+
+### 3. Start serveren
+
+Skriv i terminalvinduet, hvor du står i mappen `Cafe-Guff`:
 
 ```bash
 npm start
 ```
 
-Åbn derefter `http://localhost:3000`. Vejrsiden ligger på `http://localhost:3000/weather`, køkkenskærmen på `http://localhost:3000/kitchen.html` og tjenersiden på `http://localhost:3000/waiter.html`. En anden port kan sættes med miljøvariablen `PORT`.
+Lad vinduet stå åbent. Serveren kører, så længe det er åbent, og du stopper den med Ctrl og C.
+
+### 4. Åbn systemet i browseren
+
+Skriv `http://localhost:3000` i en browser på den samme computer og log ind med ejerkoden. Vejrsiden ligger på `http://localhost:3000/weather`, køkkenskærmen på `http://localhost:3000/kitchen.html` og tjenersiden på `http://localhost:3000/waiter.html`. En anden port kan sættes med miljøvariablen `PORT`.
 
 Når appen bruger MongoDB, er menuen tom første gang. Log ind som ejer og opret retter med `POST /api/menu`, se API i overblik.
+
+### Åbn systemet fra iPad'en
+
+iPad'en og computeren med serveren skal være på samme Wi-Fi, og serveren skal køre (trin 3).
+
+1. Åbn et ekstra terminalvindue, for det første bruges af serveren.
+2. Find computerens IP adresse. Den ligner fx `192.168.1.23` eller `10.200.1.5`:
+  * Windows: kør `ipconfig` og se efter "IPv4 Address" under Wi-Fi.
+  * Mac: kør `ipconfig getifaddr en0`.
+  * Linux: kør `hostname -I` og brug den adresse, der hører til Wi-Fi.
+3. Skriv `http://<IP adressen>:3000` i iPad'ens browser, fx `http://192.168.1.23:3000`.
+
+Kan siden ikke åbnes, er det som regel firewallen på computeren. På Windows skal du tillade Node.js på private netværk, når Windows spørger. På Linux med ufw kører du `sudo ufw allow 3000/tcp`. Tjek også, at begge enheder er på samme netværk.
 
 ## Database (MongoDB i Docker)
 
@@ -160,16 +205,6 @@ Reglerne for AI agenter står i [AGENTS.md](AGENTS.md), og vores prompts og vurd
 | Mattias | MatthFPS |
 | Jannik | jannikwk |
 | Nicklas | nicky4gun |
-
-## Åbn systemet fra iPad'en
-
-iPad'en og computeren med serveren skal være på samme Wi-Fi.
-
-1. Start serveren på computeren med `npm start`.
-2. Find computerens IP adresse. På Windows kører du `ipconfig` og kigger efter "IPv4 Address" under Wi-Fi, fx `192.168.1.23`.
-3. Skriv `http://<IP adressen>:3000` i iPad'ens browser, fx `http://192.168.1.23:3000`.
-
-Hvis siden ikke kan åbnes, er det som regel Windows Firewall, der blokerer. Tillad Node.js på private netværk, når Windows spørger, eller tjek at begge enheder er på samme netværk.
 
 ## Mappestruktur
 
